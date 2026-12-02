@@ -18,3 +18,17 @@ env/
 .env.*
 .idea/
 .vscode/
+
+# Этап 3: APK, бэкапы приставки, скриншоты
+/apks/
+/backup_*.apk
+/backup_*.txt
+/current_home.png
+/screen_before.png
+
+# Лаунчер — отдельный репозиторий (вложенный git), здесь только рабочая копия
+/launcher_repo/
+
+# Скриншоты проверок и локальные утилиты
+/launcher_*.png
+/tools/
