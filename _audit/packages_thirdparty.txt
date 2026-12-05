@@ -1,0 +1,9 @@
+﻿package:cm.aptoidetv.pt
+package:com.cetusplay.remoteservice
+package:com.clap.netflix
+package:com.metaxtv.amedia
+package:com.seraphic.openinet.amedia
+package:com.teamsmart.videomanager.tv
+package:com.yyt.zapptv
+package:org.courville.nova
+package:org.xbmc.kodi
