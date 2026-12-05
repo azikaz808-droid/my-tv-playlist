@@ -12,7 +12,7 @@ D:\AI\DeepSeek\mytvbox\
 ├─ deploy_new_box.py          ← этот скрипт
 ├─ HANDOFF.md                 ← инструкция
 ├─ apks\
-│   ├─ app-debug.apk          ← наш лаунчер (2.5.10+ — NoDpiTube как YouTube)
+│   ├─ app-debug.apk          ← наш лаунчер (2.6.0 — 3 виджета, спорт-тикер, пульт через root)
 │   ├─ NoDpiTube.apk          ← YouTube
 │   ├─ Seena.apk
 │   ├─ Alpac.apk
@@ -241,3 +241,60 @@ adb shell pm enable com.oranth.tvlauncher
 
 Эти два файла стоит сохранить вместе с образом: по `deploy_report.json`
 можно откатить debloat на конкретной приставке.
+
+---
+
+## 12. Что нового в 2.6.0 (лаунчер)
+
+**Главный экран.** Три симметричных виджета одной высоты (`WidgetHeight = 336.dp`):
+Погода · Крипта · Спорт. Плитки приложений уменьшены на 20% (`TileSize = 136.dp`).
+Справа сверху, рядом с микрофоном, две кнопки в стиле Liquid Glass:
+
+| Кнопка | Команда | Что делает |
+|---|---|---|
+| Power (красная) | `su 0 reboot -p` | выключает приставку |
+| Reboot (синяя) | `su 0 reboot` | перезагружает |
+
+Если root нет — тост «Нет root — выключение недоступно», приставка не трогается.
+
+**Виджет «Крипта».** Одна колонка, крупный шрифт: VTHO/VET (курс), BTC, ETH, VET,
+ETHFI, ENA, VTHO/USDT, DOGE/USDT, XMR/USDT. Источник — CoinGecko, обновление раз в 10 минут.
+
+**Виджет «Погода».** Компактная сцена: солнце, объёмные тучи, заснеженные хребты,
+осадки/туман анимацией. Open-Meteo, Смоленск, 7 дней, обновление раз в 10 минут.
+
+**Виджет «Спорт».** Вертикальная бегущая строка, время строго МСК. Источник —
+открытые фиды Flashscore (`local-global.flashscore.ninja`, заголовок `x-fsign: SW9D1eZo`):
+футбол (РПЛ, Ла Лига, АПЛ, Эредивизи, Серия А, Бундеслига, Лига 1), Кубок/ЧМ FIS
+(лыжные гонки), Кубок/ЧМ IBU (биатлон). Кэш — 10 минут, работает без ключей и регистрации.
+В настройках каждый из трёх виджетов можно выключить тумблером.
+
+**Пульт с телефона (web remote).** D-pad и OK теперь идут прямыми shell-командами
+`su 0 input keyevent <код>` — работают и в чужих приложениях, а не только в лончере.
+Кнопки «Пауза» и лишняя «Home» из интерфейса убраны (осталась одна Home).
+
+**Проверка после установки:**
+
+```bash
+adb -s <serial> shell pm list packages | grep mytvlauncher
+adb -s <serial> shell dumpsys package ru.azik.mytvlauncher | grep versionName   # 2.6.0
+curl http://<ip-приставки>:8080/status                                          # {"ok":true,...}
+```
+
+### Как собрать 2.6.0 без Android Studio
+
+JDK и Android SDK лежат в самой папке образа (`.toolchain\`), Gradle-кэш — в `.gradle-home\`
+(обе папки в `.gitignore`, на приставку не копируются):
+
+```powershell
+$env:JAVA_HOME       = "D:\AI\DeepSeek\mytvbox\.toolchain\jdk"
+$env:ANDROID_HOME    = "D:\AI\DeepSeek\mytvbox\.toolchain\sdk"
+$env:GRADLE_USER_HOME = "D:\AI\DeepSeek\mytvbox\.gradle-home"
+cd D:\AI\DeepSeek\mytvbox\launcher_repo
+cmd /c "gradlew.bat --no-daemon --console=plain assembleDebug"
+# APK: launcher_repo\app\build\outputs\apk\debug\app-debug.apk
+adb -s <serial> install -r launcher_repo\app\build\outputs\apk\debug\app-debug.apk
+```
+
+`local.properties` должен указывать на локальный SDK:
+`sdk.dir=D\:\\AI\\DeepSeek\\mytvbox\\.toolchain\\sdk` (сам файл в `.gitignore`).
