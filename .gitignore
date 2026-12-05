@@ -32,10 +32,12 @@ env/
 # Скриншоты проверок и локальные утилиты
 /launcher_*.png
 /tools/
+
 # zero-touch deploy temp / reports
 deploy_tmp_*/
 .deploy_tmp_*/
 deploy_new_box.log
+
 # Локальные скриншоты проверок (в корне)
 /*.png
 /deploy_report.json
@@ -50,10 +52,11 @@ deploy_new_box.log
 # Локальный toolchain для сборки лаунчера (JDK + Android SDK) и кэш Gradle
 /.toolchain/
 /.gradle-home/
-# Дампы uiautomator и тестовые скриншоты аудита
+
+# Дампы аудита: uiautomator, скриншоты, отчёты, разобранный бэкап Televizo
 /_audit/*.xml
 /_audit/*.png
-/_audit/*.json# Дампы разбора бэкапа Televizo
-/_audit/extract_*
+/_audit/*.json
 /_audit/*.log
-/_audit/*.d.xml/_audit/televizo.backup
+/_audit/extract_*
+/_audit/televizo.backup
