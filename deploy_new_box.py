@@ -119,11 +119,8 @@ PROTECT = {
     "com.google.android.ext.services",
     "com.google.android.ext.shared",
     "com.google.android.katniss",
-    "com.google.android.youtube.tv",
     "com.google.android.tv",
     "com.google.android.atv.widget",
-    "com.netflix.ninja",
-    "com.netflix.mediaclient",
     "com.droidlogic",
     "com.droidlogic.miracast",
     "com.droidlogic.overlay",
@@ -187,9 +184,29 @@ DEBLOAT_EXACT = [
     "com.android.bookmarkprovider",
 ]
 
+# Медиа-хлам и магазины, которых в «золотом образе» быть не должно.
+BLOAT_STORE = [
+    "cm.aptoidetv.pt",            # Aptoide TV
+    "com.cetusplay.remoteservice",  # CetusPlay
+    "com.yyt.zapptv",             # Zapp TV
+    "org.xbmc.kodi",              # Kodi
+    "org.courville.nova",         # Nova Video Player
+    "com.mxtech.videoplayer.ad",  # MX Player
+    "com.clap.netflix",           # Netflix (TV-сборка)
+    "com.netflix.ninja",
+    "com.netflix.mediaclient",
+    "com.vv.browser",             # стоковый «Open Browser»
+    "com.google.android.youtube.tv",   # родной YouTube (нам нужен NoDpiTube)
+]
+DEBLOAT_EXACT += BLOAT_STORE
+
+# Эти пакеты не просто отключаем, а сносим для пользователя 0:
+# `pm uninstall --user 0` убирает иконку из лаунчера и освобождает место,
+# при этом сам APK остаётся в системе (откат — `pm install-existing`).
+REMOVE_USER = BLOAT_STORE
+
 # Префиксы вендорского мусора (PROTECT имеет приоритет).
-DEBLOAT_PREFIX = [
-    "com.tanix.",
+DEBLOAT_PREFIX = [    "com.tanix.",
     "com.cskj.",
     "com.oranth.",
     "com.droidlogic.updater",
@@ -494,6 +511,8 @@ def stage_debloat(d: Deploy, enabled: bool) -> list[str]:
         d.log(f"    будет отключено до {len(set(DEBLOAT_EXACT))} точных пакетов + префиксы")
         for pkg in DEBLOAT_EXACT:
             d.log(f"    [dry] pm disable-user --user 0 {pkg}")
+        for pkg in REMOVE_USER:
+            d.log(f"    [dry] pm uninstall --user 0 {pkg}")
         return []
 
     all_pkgs = set()
@@ -504,6 +523,20 @@ def stage_debloat(d: Deploy, enabled: bool) -> list[str]:
     for line in d.sh("pm list packages -d").splitlines():
         if line.startswith("package:"):
             disabled_now.add(line.split(":", 1)[1].strip().removesuffix(" (disabled)"))
+
+    # 1) Сначала сносим магазины/плееры для пользователя 0 (быстрее отключаемого
+    #    disable-user: пропадает иконка и ярлык в лаунчере).
+    removed: list[str] = []
+    for pkg in REMOVE_USER:
+        if pkg not in all_pkgs:
+            continue
+        ok, out = d.sh_soft(f"pm uninstall --user 0 {pkg}")
+        if ok and "Success" in out:
+            removed.append(pkg)
+            d.log(f"    × удалён: {pkg}")
+        else:
+            d.log(f"    ~ {pkg}: не удалился ({out.strip().splitlines()[-1][:80] if out.strip() else '—'}), отключим")
+    d.report["removed_user0"] = removed
 
     targets: list[str] = []
     for pkg in sorted(all_pkgs):
