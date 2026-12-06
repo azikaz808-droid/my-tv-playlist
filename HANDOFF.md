@@ -298,3 +298,16 @@ adb -s <serial> install -r launcher_repo\app\build\outputs\apk\debug\app-debug.a
 
 `local.properties` должен указывать на локальный SDK:
 `sdk.dir=D\:\\AI\\DeepSeek\\mytvbox\\.toolchain\\sdk` (сам файл в `.gitignore`).
+
+## 13. Известное ограничение: кнопка микрофона на пульте (X96, Android 14)
+
+Прошивка X96 отдаёт звук с пульта только системному Google-сервису. Если лаунчер держит роль ASSISTANT и открывает свой оверлей по физической кнопке, распознаватель получает тишину (проверено 2.6.15–2.6.22: задержки до 2,6 с, удержание собственного `AudioRecord` всю сессию, до 3 автоповторов, `MODE_IN_COMMUNICATION`, warm-up 200 мс). Попытка «разбудить микрофон» через `SearchActivityTrampoline` тоже не помогает: Google забирает фокус и инъекция `keyevent` до лаунчера не доходит.
+
+Практическое решение (применено на приставке в 2.6.22):
+- `su 0 pm enable com.google.android.katniss`
+- `su 0 cmd role remove-role-holder android.app.role.ASSISTANT ru.azik.mytvlauncher` — роль Ассистента возвращается Google, физическая кнопка пульта открывает Google Ассистент (слышит надёжно);
+- голосовой поиск лаунчера остаётся на экранной кнопке микрофона (слышит с первого раза).
+
+Вернуть лаунчеру перехват кнопки (если понадобится):
+`su 0 cmd role add-role-holder android.app.role.ASSISTANT ru.azik.mytvlauncher`
++ `settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService`
