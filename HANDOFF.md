@@ -1,313 +1,493 @@
-# Золотой образ · Tanix W2 — Zero-Touch
+# HANDOFF · «Мой ТВ бокс» · лаунчер 2.6.22
 
-Один скрипт `deploy_new_box.py` превращает только что распакованную приставку
-в готовый «Мой ТВ бокс»: приложения, плитки, обои, Televizo, debloat, домашний лаунчер.
+> Файл для следующего агента (и для себя после паузы). Здесь всё, что нужно, чтобы
+> продолжить работу, не сломав уже работающую приставку.
+> Последнее обновление: 2026-12-06, ночь. Приставка у пользователя: **X96 M200A (Android 14)**.
 
 ---
 
-## 1. Что должно лежать в папке
+## 0. Главное в двух абзацах
+
+`D:\AI\DeepSeek\mytvbox` — «золотой образ»: один скрипт `deploy_new_box.py` разворачивает
+новую приставку (9 APK, плитки, обои, Televizo, debloat, наш лаунчер как HOME). Лаунчер
+живёт в отдельном репозитории `D:\AI\DeepSeek\mytvbox\launcher_repo`, текущая версия
+**2.6.22** (versionCode 59), собирается локально без Android Studio (JDK/SDK лежат в
+`.toolchain\`).
+
+Работает: главный экран с тремя виджетами (погода/крипта/спорт), темы (9), карусели
+Seena/ALPAC из системного Watch Next, YouTube-RSS, каналы Витрины, голос с экранной
+кнопки, пульт с телефона через root. **Единственная незакрытая проблема** — физическая
+кнопка микрофона на пульте: оверлей открывается, но звук с микрофона не приходит
+(подробности и варианты — раздел 8).
+
+---
+
+## 1. Что лежит в папке
 
 ```
 D:\AI\DeepSeek\mytvbox\
-├─ deploy_new_box.py          ← этот скрипт
-├─ HANDOFF.md                 ← инструкция
-├─ apks\
-│   ├─ app-debug.apk          ← наш лаунчер (2.6.0 — 3 виджета, спорт-тикер, пульт через root)
-│   ├─ NoDpiTube.apk          ← YouTube
-│   ├─ Seena.apk
-│   ├─ Alpac.apk
-│   ├─ Televizo.apk
-│   ├─ Витрина ТВ.apk
-│   ├─ Файловый менеджер + .apk
-│   ├─ NetFix.apk             ← ставится, но НЕ настраивается
-│   ├─ dddplaer.apk           ← ставится, но не на главном экране
-│   └─ televizo.backup        ← бэкап Televizo (плейлист + избранное)
-└─ wallpapers\                ← картинки (.jpg/.png/.webp), копируются на ТВ
+├─ HANDOFF.md                  ← этот файл
+├─ deploy_new_box.py           ← zero-touch развёртывание (753+ строк)
+├─ apks\                       ← 13 файлов (см. ниже)
+├─ wallpapers\                 ← 49 картинок для ТВ
+├─ launcher_repo\              ← исходники лаунчера (git, отдельный репозиторий)
+├─ _audit\                     ← мои рабочие скрипты (диагностика, push APK, тесты)
+├─ .toolchain\                 ← JDK 17 + Android SDK (в .gitignore, на ТВ не копируется)
+├─ .gradle-home\               ← кэш Gradle (в .gitignore)
+├─ tools\                      ← вспомогательные python-скрипты
+├─ deploy_report.json          ← отчёт последнего деплоя (откат debloat)
+└─ deploy_new_box.log          ← лог последнего деплоя
 ```
 
-> Если `televizo.backup` лежит в корне — тоже подойдёт: скрипт ищет его в корне и в `apks/`.
+`apks\`: `app-debug.apk` (наш лаунчер 2.6.22), `app-debug-2.6.13.apk`, `app-debug-2.6.12.apk`,
+`app-debug-2.5.10.apk` (архив), `NoDpiTube.apk` (43 МБ, YouTube), `Seena.apk` (79 МБ),
+`Alpac.apk`, `Телевизо`→`Televizo.apk`, `Витрина ТВ.apk`, `Файловый менеджер + .apk`,
+`NetFix.apk` (ставится, не настраивается), `dddplaer.apk` (ставится, не на плитках),
+`televizo.backup` (плейлист + «Избранное» + EPG).
 
 ---
 
-## 2. Подготовка приставки (5 минут, руками)
+## 2. Деплой новой приставки
 
-1. Подключите приставку к ТВ и к сети (Wi-Fi или Ethernet).
-2. Включите отладку по USB:
-   **Настройки → О системе (About) → 7 раз нажать OK на «Сборка»**
-   → появится «Для разработчиков» → **Отладка по USB = Вкл**.
-3. Подключите приставку к ПК **USB-кабелем** (USB-A ↔ USB-A, как для прошивки).
-4. На экране ТВ появится запрос **«Разрешить отладку по USB?»** —
-   поставьте галочку **«Всегда разрешать»** и нажмите **«Разрешить»**.
-
-Проверка с ПК:
-
-```powershell
-adb devices
-```
-
-Должно быть:
-
-```
-List of devices attached
-ap20116711945910e2a    device
-```
-
-Если написано `unauthorized` — повторите шаг 4 (выключите/включите отладку).
-
----
-
-## 3. Запуск
+### 2.1 USB (как в образе)
 
 ```powershell
 cd D:\AI\DeepSeek\mytvbox
 python deploy_new_box.py
 ```
 
-Полезные варианты:
+Флаги: `--dry-run`, `--serial <serial>`, `--no-debloat`, `--skip-install`,
+`--skip-televizo`, `--opacity 0.5`, `--restore deploy_report.json`.
 
-```powershell
-python deploy_new_box.py --dry-run          # только показать план, ничего не менять
-python deploy_new_box.py --serial <serial>  # если подключено несколько устройств
-python deploy_new_box.py --no-debloat       # без отключения системных пакетов
-python deploy_new_box.py --skip-install     # только настройки/обои/Televizo
-python deploy_new_box.py --opacity 0.5      # прозрачность виджетов 50 % (по умолчанию 35 %)
-```
+Этапы (`stage_*` в `deploy_new_box.py`):
 
-Время: **10–15 минут** (основное — установка Seena ~80 МБ и NoDpiTube ~45 МБ).
-Перезагрузка не требуется. Все действия пишутся в `deploy_new_box.log`.
-
-Если консоль показывает кракозябры в cmd:
-
-```cmd
-chcp 65001
-python deploy_new_box.py
-```
-
----
-
-## 4. Что делает скрипт (9 шагов)
-
-| # | Шаг | Результат |
-|---|-----|-----------|
-| 1 | Проверка устройства | модель/Android, будит экран |
-| 2 | Установка APK | все 9 APK из `apks/`, `adb install -r -d` |
-| 3 | Проверка пакетов | список установленного, предупреждение про SmartTube |
-| 4 | Debloat | `pm disable-user` для Tanix/Oranth/Google-мусора, журнал для отката |
-| 5 | Настройки лаунчера | плитки: NoDpiTube → Seena → Alpac → Televizo → Витрина → Файлы; прозрачность 35 % |
-| 6 | Обои | копирование `wallpapers/*` в `files/wallpapers/` лаунчера |
-| 7 | Televizo | `televizo.backup` в `files/` и `Download/`, запуск приложения |
-| 8 | Служба курсора | RemoteInputService **выключена** (как в образе) |
-| 9 | Домашний лаунчер | `cmd package set-home-activity ru.azik.mytvlauncher/.MainActivity` |
-
-После запуска проверьте глазами:
-
-- на главном экране **6 плиток**: YouTube (NoDpiTube), Seena, Alpac, Televizo, Витрина ТВ, Файлы;
-- в настройках лаунчера прозрачность **35 %**;
-- Wi-Fi, Bluetooth, звук, HDMI, Google-сервисы, штатные YouTube/Netflix работают;
-- dddplayer и NetFix **не** на главном экране (NetFix не настроен — это нормально).
-
----
-
-## 5. Если NoDpiTube не запускается сразу
-
-Это нормально для первого запуска — приложение может требовать первичной настройки.
-
-1. Откройте **NoDpiTube** с пульта.
-2. Если чёрный экран/ошибка сети:
-   - проверьте дату и время на приставке (должны быть автоматическими);
-   - `Настройки Android → Приложения → NoDpiTube → Очистить данные`, запустите снова;
-   - при необходимости переустановите APK вручную:
-     `adb install -r -d apks\NoDpiTube.apk`.
-3. Вход в аккаунт: следуйте подсказкам на экране (код на телефоне) —
-   если вход не требуется, приложение работает без аккаунта.
-4. Обновления NoDpiTube не ставятся автоматически — новый APK кладётся в `apks/`
-   и переустанавливается тем же `adb install -r -d`.
-
-> Голосовой поиск на новой приставке проверяйте отдельно: NoDpiTube может не
-> принимать `ACTION_VIEW` с YouTube-ссылкой (тогда голос ищет только в Seena/Alpac).
-
----
-
-## 6. Бэкап Televizo на Android 13/14 — рабочий способ
-
-**Проверено на Android 14 (X96).** Внутренний пункт Televizo
-«Загрузить данные приложения» на Android 14 **не работает**: у системы нет
-файлового пикера (`DocumentsUI` — заглушка `Stubs$DocumentsStub`), а
-`PhotoPicker` падает с `Theme.AppCompat`.
-
-Рабочая последовательность (30 секунд руками):
-
-1. `televizo.backup` лежит в **`/sdcard/Download/`** (скрипт уже кладёт его туда).
-2. Открыть **«Файловый менеджер +»** → **Загрузки** → нажать на `televizo.backup`.
-3. В диалоге «Открыть как» выбрать **«Текст»**.
-4. В списке «Открыть с помощью» выбрать **Televizo**
-   (первый тап только выделяет строку — нужен второй тап/OK).
-5. Подтвердить **«Восстановить резервную копию?» → «Да»**.
-
-После этого в приложении возвращаются плейлист, группы и **«Избранное»**.
-Проверка: `su 0 ls -l /data/data/com.ottplay.ottplay/files/mmkv/` — файлы
-`Favourites` и `mmkv.default` вырастают с 4 КБ до 65/32 КБ.
-
-Если ФМ+ ещё не получал доступ: экран «Запрос доступа» → **«ДАЛЕЕ»** →
-системный экран «Доступ ко всем файлам» → включить. Быстрее:
-`adb shell cmd appops set com.alphainventor.filemanager MANAGE_EXTERNAL_STORAGE allow`.
-
-Запасной вариант, если руками лень: добавить плейлист по ссылке
-`https://raw.githubusercontent.com/azikaz808-droid/my-tv-playlist/main/playlist/my_tv_clean.m3u`
-(каналы вернутся, но **«Избранное» и история — нет**).
-
-> Старый совет «Televizo → Настройки → Восстановить» на Android 14
-> бесполезен — этот путь упирается в отсутствующий файловый пикер.
-
----
-
-## 7. Обои
-
-Скрипт копирует **все** картинки из `wallpapers/` в
-`/sdcard/Android/data/ru.azik.mytvlauncher/files/wallpapers/`.
-Лаунчер выбирает случайную обоину при каждом возврате на главный экран.
-
-**Важно (Android 14):** после `adb push` файлы принадлежат пользователю
-`shell:shell`, а каталог имеет вид `drwxrws---` с группой `ext_data_rw`.
-Приложение `ru.azik.mytvlauncher` (uid 10113) не может даже прочитать
-содержимое каталога, поэтому обоев «нет». Лечение — сменить владельца:
-
-```powershell
-adb shell "su 0 chown -R 10113:10113 /sdcard/Android/data/ru.azik.mytvlauncher/files/wallpapers"
-adb shell "am force-stop ru.azik.mytvlauncher"
-```
-
-Скрипт делает это автоматически (шаг 6) после копирования обоев.
-Если root недоступен — обои придётся выбирать вручную.
-
-Добавить/заменить обои без полного деплоя:
-
-```powershell
-python deploy_new_box.py --skip-install --skip-televizo --no-debloat
-```
-
----
-
-## 8. Откат debloat
-
-Все отключённые пакеты записаны в `deploy_report.json` (`disabled`).
-Вернуть всё назад:
-
-```powershell
-python deploy_new_box.py --restore deploy_report.json
-```
-
-Или вручную один пакет:
-
-```powershell
-adb shell pm enable com.oranth.tvlauncher
-```
-
-Удаления приложений не происходит — только `disable-user`, поэтому откат безопасен.
-
----
-
-## 9. Траблшутинг
-
-| Симптом | Что делать |
-|---|---|
-| `adb: no devices` | Кабель в режиме «только зарядка»? Включите отладку, подтвердите запрос на ТВ. |
-| `unauthorized` | На ТВ: «Всегда разрешать» → «Разрешить». Переподключите USB. |
-| `more than one device` | `--serial <serial>` (список: `adb devices`). |
-| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | На ТВ удалите старую версию приложения вручную и запустите скрипт снова. |
-| `run-as: package not debuggable` | В `apks/` лежит release-APK лаунчера. Замените на `app-debug.apk` (debug) — иначе плитки/прозрачность выставите вручную в настройках лаунчера. |
-| HOME не переключился | `adb shell cmd package set-home-activity ru.azik.mytvlauncher/.MainActivity`, затем кнопка Home. |
-| Пропал Wi-Fi/звук | Скрипт не трогает сеть/аудио. Проверьте, что не отключили лишнее: `--restore deploy_report.json`. |
-| Обои не появились | Папка `wallpapers/` была пуста. Запустите шаг 7 из раздела «Обои». |
-
----
-
-## 10. Что скрипт НЕ делает (намеренно)
-
-- не включает службу доступности `RemoteInputService` (в образе она выключена);
-- не настраивает NetFix (только устанавливает);
-- не логинится в аккаунты Google/YouTube/Televizo;
-- не ставит SmartTube (вместо него — NoDpiTube);
-- не удаляет приложения — только отключает (`disable-user`).
-
----
-
-## 11. Артефакты после запуска
-
-| Файл | Что внутри |
-|---|---|
-| `deploy_report.json` | устройство, установленные пакеты, отключённые пакеты, предупреждения, флаги dry-run |
-| `deploy_new_box.log` | полный лог шагов (UTF-8) |
-
-Эти два файла стоит сохранить вместе с образом: по `deploy_report.json`
-можно откатить debloat на конкретной приставке.
-
----
-
-## 12. Что нового в 2.6.0 (лаунчер)
-
-**Главный экран.** Три симметричных виджета одной высоты (`WidgetHeight = 336.dp`):
-Погода · Крипта · Спорт. Плитки приложений уменьшены на 20% (`TileSize = 136.dp`).
-Справа сверху, рядом с микрофоном, две кнопки в стиле Liquid Glass:
-
-| Кнопка | Команда | Что делает |
+| # | Функция | Что делает |
 |---|---|---|
-| Power (красная) | `su 0 reboot -p` | выключает приставку |
-| Reboot (синяя) | `su 0 reboot` | перезагружает |
+| 1 | `stage_device` | проверка adb/root, артефакты, free space |
+| 2 | `stage_install` | 9 APK через `adb install -r -d` (fallback `-d -r`) |
+| 3 | `stage_verify_install` | проверка пакетов |
+| 4 | `stage_debloat` | `pm uninstall --user 0` для магазинного софта (`REMOVE_USER`) + `pm disable-user` для `DEBLOAT_EXACT` |
+| 5 | `stage_prefs` | плитки/виджеты через `run-as` + `launcher_ui.xml` (base64 в shell) |
+| 6 | `stage_wallpapers` | push обоев + `su 0 chown -R <uid>:<uid>` |
+| 7 | `stage_televizo` | backup в `/sdcard/Download/` + инструкция ручного восстановления |
+| 8 | `stage_accessibility_on` | включает `RemoteInputService`, роль ASSISTANT, `settings secure assistant` |
+| 9 | `stage_home` | `cmd package set-home-activity ru.azik.mytvlauncher/.MainActivity` |
 
-Если root нет — тост «Нет root — выключение недоступно», приставка не трогается.
-
-**Виджет «Крипта».** Одна колонка, крупный шрифт: VTHO/VET (курс), BTC, ETH, VET,
-ETHFI, ENA, VTHO/USDT, DOGE/USDT, XMR/USDT. Источник — CoinGecko, обновление раз в 10 минут.
-
-**Виджет «Погода».** Компактная сцена: солнце, объёмные тучи, заснеженные хребты,
-осадки/туман анимацией. Open-Meteo, Смоленск, 7 дней, обновление раз в 10 минут.
-
-**Виджет «Спорт».** Вертикальная бегущая строка, время строго МСК. Источник —
-открытые фиды Flashscore (`local-global.flashscore.ninja`, заголовок `x-fsign: SW9D1eZo`):
-футбол (РПЛ, Ла Лига, АПЛ, Эредивизи, Серия А, Бундеслига, Лига 1), Кубок/ЧМ FIS
-(лыжные гонки), Кубок/ЧМ IBU (биатлон). Кэш — 10 минут, работает без ключей и регистрации.
-В настройках каждый из трёх виджетов можно выключить тумблером.
-
-**Пульт с телефона (web remote).** D-pad и OK теперь идут прямыми shell-командами
-`su 0 input keyevent <код>` — работают и в чужих приложениях, а не только в лончере.
-Кнопки «Пауза» и лишняя «Home» из интерфейса убраны (осталась одна Home).
-
-**Проверка после установки:**
-
-```bash
-adb -s <serial> shell pm list packages | grep mytvlauncher
-adb -s <serial> shell dumpsys package ru.azik.mytvlauncher | grep versionName   # 2.6.0
-curl http://<ip-приставки>:8080/status                                          # {"ok":true,...}
-```
-
-### Как собрать 2.6.0 без Android Studio
-
-JDK и Android SDK лежат в самой папке образа (`.toolchain\`), Gradle-кэш — в `.gradle-home\`
-(обе папки в `.gitignore`, на приставку не копируются):
+### 2.2 Wi-Fi / Android TV (без USB-ADB)
 
 ```powershell
-$env:JAVA_HOME       = "D:\AI\DeepSeek\mytvbox\.toolchain\jdk"
-$env:ANDROID_HOME    = "D:\AI\DeepSeek\mytvbox\.toolchain\sdk"
+adb pair <ip>:<pair-port>      # код с экрана ТВ: Настройки → Отладка → Беспроводная отладка
+adb connect <ip>:<port>
+adb devices                    # должен появиться <ip>:<port>  device
+python deploy_new_box.py --serial <ip>:<port>
+```
+
+**Важно:** беспроводной adb нестабилен, `adb push` больших APK часто обрывается
+(`error: closed`). Рабочий рецепт — нарезка файла и склейка на устройстве:
+
+```powershell
+python _audit\push_apk.py launcher_repo\app\build\outputs\apk\debug\app-debug.apk mytv_v261
+```
+
+Скрипт режет APK по 2 МБ, кладёт в `/data/local/tmp/mytv_v261.partN`, склеивает
+`cat`-ом, сверяет MD5 и делает `su 0 pm install -r -d`.
+
+На X96 root есть всегда (`su 0 <cmd>`), проверено: `su -c` НЕ работает
+(`su: invalid uid/gid '-c'`), нужен синтаксис `su 0 ...`.
+
+---
+
+## 3. Архитектура лаунчера (2.6.22)
+
+Пакет: `ru.azik.mytvlauncher`, `compileSdk 34`, `minSdk 23`, `targetSdk 30`, Kotlin + Compose
+(BOM 2024.06.00), JVM 17. Подпись — debug keystore (`keystore.jks`, alias `mytv`).
+
+### 3.1 Карта файлов
+
+```
+app\src\main\java\ru\azik\mytvlauncher\
+├─ MainActivity.kt            Activity + watchdog пульта, immersive, само-починка a11y
+├─ AssistantActivity.kt       прозрачная активность для роли ASSISTANT (см. 8)
+├─ data\
+│   ├─ AppRepository.kt       список установленных приложений, имена/иконки
+│   ├─ ChannelsProvider.kt    каналы Витрины ТВ (интент с channel_title), SmartTube, deep links
+│   ├─ CryptoProvider.kt      CoinGecko: 17 монет, спарклайны, кэш 10 мин
+│   ├─ MoviesProvider.kt      TMDB (now_playing/top_rated) → фолбэк TVMaze, кэш по kind
+│   ├─ NetworkStatus.kt       Wi-Fi/Ethernet статус
+│   ├─ ShellActions.kt        su 0 обёртки: keyevent, reboot, reboot -p
+│   ├─ SportsProvider.kt      FotMob/Flashscore/IBU/FIS, кэш 10 мин, русские имена клубов
+│   ├─ SystemActions.kt       «Все приложения», голосовой поиск
+│   ├─ TilePrefs.kt           порядок/скрытые/extra плиток
+│   ├─ TvListingsProvider.kt  Watch Next: preview_program через android.media.tv
+│   ├─ VoiceButtonScript.kt   выкладывает assets/voice_button.sh и запускает его через su
+│   ├─ WallpaperProvider.kt   случайные обои из files/wallpapers
+│   ├─ WeatherProvider.kt     Open-Meteo, Смоленск, 7 дней
+│   └─ YouTubeProvider.kt     RSS канала → 3 видео
+├─ remote\RemoteInputService.kt  AccessibilityService: D-pad/голос с телефона + перехват клавиш
+├─ ui\                        HomeScreen (38 КБ!), Components, Icons, SettingsDialog,
+│                             MediaWidgets, SportsWidget, CryptoWidget, WeatherWidget,
+│                             VoiceOverlay, VoiceMenuDialog, TileMenuDialog, TileEditorDialog,
+│                             AllAppsScreen, CoinIcons, YouTubeLogo, theme\Theme.kt
+├─ voice\VoiceSearchController.kt  SpeechRecognizer + AudioRecord + аудио-фокус
+└─ web\RemoteServer.kt        HTTP-пульт на :8080 (HTML/JS внутри)
+```
+
+### 3.2 Главный экран
+
+- Часы 90sp + дата; справа 5 круглых/прямых кнопок: Микрофон, Wi-Fi/LAN, Настройки,
+  Power (`su 0 reboot -p`), Reboot (`su 0 reboot`) — всё в стиле Liquid Glass
+  (`GlassSurface`/`SquareChip`/`GlassCircle` в `Components.kt`).
+- Ряд виджетов: до 3 штук из пула `WidgetCatalog` (`ui\HomeScreen.kt`): `weather`,
+  `crypto`, `sport`, `youtube`, `movies_seena`, `movies_alpac`, `channels`. Выбор
+  хранится в `launcher_ui.xml` (`widgets=weather|crypto|sport`), лимит 3.
+- `widget_opacity` — 0.10…1.0, применяется контейнером `Box(cell.alpha())`;
+  `icon_opacity` — 0.10…1.0, применяется к подложке И иконке/подписи плитки, а также
+  ко всем верхним кнопкам и служебным плиткам «Трансляция»/«Все приложения».
+- Плитки: `TileSize = 136.dp`, карусель `LazyRow` с `contentPadding = 28.dp`,
+  фокус увеличивает на 5 %, рамка не клипается (padding на панели, а не на корне).
+- Режим перемещения: long-press по плитке → меню («Переместить»/«Скрыть»/«Отмена»);
+  в режиме перемещения фокус на оверлее, ← → двигают плитку на любое число позиций,
+  Back сохраняет порядок в `launcher_tiles.xml`.
+- Темы: 9 палитр в `ui\theme\Theme.kt` (`TvPalette` + `LocalTvPalette` + `MaterialTheme`):
+  Тёмно-синяя (по умолчанию), Чёрная (OLED), Светлая, Светло-бежевая, Малиновая,
+  Тёмно-коричневая, Неон, Изумруд, Графит. Хранится в `launcher_ui.xml`, ключ `theme`.
+- Обои: `WallpaperProvider` + нейтральный scrim (`0x40/0x26/0x4D 000000`) — цвет темы
+  обои НЕ тонирует.
+
+### 3.3 Пульт с телефона
+
+`web\RemoteServer.kt` слушает `:8080`: `/`, `/status`, `/key?c=`, `/tap?x&y`, `/swipe`,
+`/cursor`, `/voice`, `/home`, `/back`, `/vol`. Навигация идёт `ShellActions.keyEvent()`
+= `su 0 input keyevent <code>` (работает в чужих приложениях), фолбэк — `input keyevent`.
+Проверка: `curl http://<ip>:8080/status` → `{"ok":true,...}`.
+
+### 3.4 Голос
+
+- Экранная кнопка → `VoiceSearchController.start()`: аудио-фокус
+  `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE`, `MODE_IN_COMMUNICATION`, warm-up `AudioRecord`
+  (VOICE_RECOGNITION, 16 кГц) 200 мс, затем `SpeechRecognizer` (сервис — `com.google.android.tts`
+  / katniss в зависимости от того, что включено), `EXTRA_AUDIO_SOURCE = VOICE_RECOGNITION`,
+  таймауты тишины 2500/2500/800 мс, до 3 автоповторов.
+- `ui\VoiceOverlay.kt` — свой полупрозрачный оверлей («Слушаю…», «Не расслышал, попробуйте
+  ещё раз», кнопка «Сказать ещё раз»), без выброса в Google.
+- После распознавания `VoiceMenuDialog`: «YouTube (NoDpiTube)» / «Seena» / «Alpac»,
+  стрелки ↑↓ + яркая белая рамка фокуса.
+
+---
+
+## 4. Репозитории и сборка
+
+| Репозиторий | URL | Назначение |
+|---|---|---|
+| launcher | https://github.com/azikaz808-droid/my-tv-launcher.git | исходники лаунчера |
+| образ | https://github.com/azikaz808-droid/my-tv-playlist.git | deploy, HANDOFF, apks, обои |
+
+Локальные ветки: `main`. `git push` на этой машине НЕ работает
+(`schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS`) — нужен GitHub-токен
+или вход в браузере; коммиты делаются локально.
+
+### 4.1 Сборка без Android Studio
+
+```powershell
+$env:JAVA_HOME        = "D:\AI\DeepSeek\mytvbox\.toolchain\jdk"
+$env:ANDROID_HOME     = "D:\AI\DeepSeek\mytvbox\.toolchain\sdk"
 $env:GRADLE_USER_HOME = "D:\AI\DeepSeek\mytvbox\.gradle-home"
 cd D:\AI\DeepSeek\mytvbox\launcher_repo
 cmd /c "gradlew.bat --no-daemon --console=plain assembleDebug"
 # APK: launcher_repo\app\build\outputs\apk\debug\app-debug.apk
-adb -s <serial> install -r launcher_repo\app\build\outputs\apk\debug\app-debug.apk
 ```
 
-`local.properties` должен указывать на локальный SDK:
-`sdk.dir=D\:\\AI\\DeepSeek\\mytvbox\\.toolchain\\sdk` (сам файл в `.gitignore`).
+`local.properties` (в .gitignore):
+`sdk.dir=D\:\\AI\\DeepSeek\\mytvbox\\.toolchain\\sdk`.
 
-## 13. Известное ограничение: кнопка микрофона на пульте (X96, Android 14)
+Версия задаётся в `app\build.gradle.kts`: `versionCode` + `versionName`. Не забыть
+оба поля и скопировать APK в `..\apks\app-debug.apk` для деплой-скрипта.
 
-Прошивка X96 отдаёт звук с пульта только системному Google-сервису. Если лаунчер держит роль ASSISTANT и открывает свой оверлей по физической кнопке, распознаватель получает тишину (проверено 2.6.15–2.6.22: задержки до 2,6 с, удержание собственного `AudioRecord` всю сессию, до 3 автоповторов, `MODE_IN_COMMUNICATION`, warm-up 200 мс). Попытка «разбудить микрофон» через `SearchActivityTrampoline` тоже не помогает: Google забирает фокус и инъекция `keyevent` до лаунчера не доходит.
+### 4.2 Окружение этой машины (грабли)
 
-Практическое решение (применено на приставке в 2.6.22):
-- `su 0 pm enable com.google.android.katniss`
-- `su 0 cmd role remove-role-holder android.app.role.ASSISTANT ru.azik.mytvlauncher` — роль Ассистента возвращается Google, физическая кнопка пульта открывает Google Ассистент (слышит надёжно);
-- голосовой поиск лаунчера остаётся на экранной кнопке микрофона (слышит с первого раза).
+- `pwsh` в PATH НЕТ — есть только Windows PowerShell 5.1, скрипты запускать
+  `powershell -NoProfile -ExecutionPolicy Bypass -File ...`.
+- Файлы `.kt` с кириллицей НЕ сохранять через `Set-Content`/`WriteAllText` из PowerShell —
+  получается двойное перекодирование (мохнатый текст). Только инструменты write/edit.
+- `Expand-Archive` ломает структуру SDK-архивов (теряет `bin`) — распаковывать python-ом.
+- В `build.gradle.kts` комментарии УЖЕ в мохнатой кодировке — не «исправлять» их.
 
-Вернуть лаунчеру перехват кнопки (если понадобится):
-`su 0 cmd role add-role-holder android.app.role.ASSISTANT ru.azik.mytvlauncher`
-+ `settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService`
+---
+
+## 5. Находки и фиксы (что реально спасло проекты)
+
+### 5.1 Watch Next / системные подборки (Android TV)
+
+Seena и Alpac публикуют ленты в `content://android.media.tv/preview_program`:
+
+```bash
+su 0 content query --uri content://android.media.tv/preview_program
+# cc.alcopa.tv: title=«Мстители: Доктор Дум», intent_uri=alpac://title/movie/1003596, poster_art_uri=…
+# com.seena.app: title=«Галеристка», intent_uri=seena://movie/1379537/movie
+```
+
+- Право `android.permission.READ_TV_LISTINGS` — **dangerous**, запрашивается в
+  `MainActivity.onCreate` (строкой, `Manifest.permission.READ_TV_LISTINGS` не резолвится
+  при compileSdk 34) + в манифесте.
+- `TvProvider` не принимает selection (`SecurityException: Selection not allowed`) —
+  фильтр по `COLUMN_PACKAGE_NAME` делать на клиенте (`TvListingsProvider`).
+- Запуск: `Intent.parseUri(intent_uri, 0)` + `setPackage` → у Seena открывается карточка,
+  у Alpac `DetailsActivity`. Проверено на устройстве.
+- Карусели в `ui\MediaWidgets.kt` (`MoviesWidget`): LazyRow, 10 постеров, scale 1.06,
+  яркая рамка по accent, рейтинг ★, scrim снизу для читаемости.
+
+### 5.2 Android 14: обои не видны приложению
+
+`adb push` кладёт файлы как `shell:shell`, каталог `.../files/wallpapers` имеет
+`drwxrws--- ext_data_rw` → uid приложения (10113) не читает каталог, `listFiles()` пуст.
+Лечение:
+
+```bash
+su 0 chown -R 10113:10113 /sdcard/Android/data/ru.azik.mytvlauncher/files/wallpapers
+am force-stop ru.azik.mytvlauncher
+```
+
+`deploy_new_box.py` берёт uid динамически (`su 0 stat -c %u <dir>`) и делает chown сам.
+Признак проблемы: в `shared_prefs` нет `wallpaper_prefs.xml`.
+
+### 5.3 Televizo на Android 14
+
+Внутренний путь («Загрузить данные приложения» → файловый пикер) не работает: DocumentsUI
+подменён заглушкой `com.android.tv.frameworkpackagestubs/.Stubs$DocumentsStub`, а PhotoPicker
+падает (`Theme.AppCompat`). Рабочий способ:
+
+1. `televizo.backup` положить в `/sdcard/Download/`;
+2. открыть «Файловый менеджер +» (`MANAGE_EXTERNAL_STORAGE` через
+   `cmd appops set com.alphainventor.filemanager MANAGE_EXTERNAL_STORAGE allow`);
+3. Загрузки → файл → «Открыть как» → **«Текст»** → «Televizo» (в chooser он появляется
+   только при MIME `text/plain`; первый тап фокусирует, второй запускает);
+4. подтвердить «Восстановить резервную копию?» → «Да» (кнопка «Да» = bounds [972,541][1281,630]).
+
+Признак успеха: `mmkv/Favourites` 4096 → ~65536 байт, `mmkv.default` → ~32768,
+в приложении возвращается «Избранное».
+
+### 5.4 Аудио-фокус для распознавания
+
+Без `android.permission.MODIFY_AUDIO_SETTINGS` `setMode(MODE_IN_COMMUNICATION)` молча
+падает: `AudioService: Audio Settings Permission Denial: setMode()`. После добавления права
+и `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE` в логе: `audioFocus granted=true mode=3`,
+затем `starting listening client(TNG_TRANSCRIPTION)`.
+
+### 5.5 Перехват клавиш: AccessibilityService + инъекция
+
+- Служба `remote\RemoteInputService.kt`, `canRequestFilterKeyEvents="true"`,
+  `onKeyEvent` логирует `KeyCapture: KeyCode: N scan=M` и перехватывает голосовые коды.
+- Роль ассистента: `cmd role add-role-holder android.app.role.ASSISTANT ru.azik.mytvlauncher`,
+  `settings put secure assistant ru.azik.mytvlauncher/.AssistantActivity`, `assistant_type 1`.
+- Обновление APK СБРАСЫВАЕТ включённую службу доступности → `MainActivity.ensureAccessibilityService()`
+  сам включает её через root (лог `AccessibilityFix … fixed=true`); то же делает
+  `stage_accessibility_on` в deploy-скрипте.
+- `adb shell input keyevent 231/219` до приложения НЕ доходит: их забирает
+  `PhoneWindowManager` как глобальный ассистент. Доставляется `84` (SEARCH) и любые обычные
+  коды: `KeyDiag: key=84 scan=0 device=-1`.
+- Поэтом физическая кнопка «инжектится» скриптом `voice_button.sh`
+  (`su 0 sh /data/data/ru.azik.mytvlauncher/files/voice_button.sh` → `sleep 0.8` +
+  `input keyevent KEYCODE_SEARCH`), а `RemoteInputService` пропускает инъекции насквозь
+  (`deviceId < 0`), чтобы не было рекурсии.
+- Настоящие события (не инъекция) проверять `sendevent /dev/input/event1`: raw 217 →
+  KeyCode 84, raw 231 → KeyCode 5, raw 631 → KeyCode 20.
+
+### 5.6 Источники данных виджетов
+
+| Виджет | Источник | Ключ | Особенности |
+|---|---|---|---|
+| Крипта | CoinGecko `/coins/markets` | — | 17 монет, sparkline 7д, кэш 10 мин |
+| Погода | Open-Meteo | — | Смоленск (54.7818/32.0401), 7 дней, МСК |
+| Футбол топ-5 | football-data.org v4 | `fd_token` в `sports_prefs` | 10 зап./мин, `X-Auth-Token`; РПЛ там нет |
+| Футбол РПЛ | Flashscore `f_1_0_3` | — | заголовок `x-fsign: SW9D1eZo`, фильтр `RUSSIA:*` |
+| Биатлон | `biathlonresults.com/modules/sportapi/` | `apikey: 88a3ac6f-…-f77e73875` | сезон `2627` = 26/27, Level=1 |
+| Лыжи | `api.fis-ski.com/data-feeds/calendar?date=` | — | ZIP, `A_racecc.csv`, фильтр `Catcode == "WC"`; время в календаре — только дата, поэтому `timeKnown=false` |
+| Seena/ALPAC | Watch Next → TMDB → TVMaze | `tmdb_token` (пусто = TVMaze) | разные подборки: now/top |
+| YouTube | RSS `feeds/videos.xml?channel_id=` | `yt_channel` | 3 видео, клик → `youtube://play?v=` в NoDpiTube |
+| Витрина | интент с `channel_title` | — | логотипы в `res/drawable-nodpi/tv_*.png` |
+
+FotMob (`www.fotmob.com/api/data/matches?date=`) требует подписанный `x-mas`
+(SHA-256 от `{url, code, foo, buildTime}` + секрет из бандла); 20261205 отдал 200, но
+20261206 — 401, поэтому оставлен только как эксперимент в коде.
+
+---
+
+## 6. Проверки после установки (без скриншотов!)
+
+Пользователь смотрит телевизор сам — **скриншоты не делать и в чат не присылать**.
+Достаточно логов:
+
+```bash
+adb -s <serial> shell dumpsys package ru.azik.mytvlauncher | grep versionName
+adb -s <serial> shell dumpsys activity activities | grep -m1 topResumedActivity
+adb -s <serial> shell logcat -d | grep -E "FATAL|VoiceSearch|KeyDiag|SportsProvider"
+curl http://<ip>:8080/status
+adb -s <serial> shell dumpsys accessibility | grep -m1 "Bound services"
+```
+
+Тесты голоса — инъекцией (`am start -n ru.azik.mytvlauncher/.AssistantActivity`) и
+`sendevent`, а не `input keyevent 231` (не доходит).
+
+---
+
+## 7. Что сделано по версиям (кратко)
+
+| Версия | Ключевое |
+|---|---|
+| 2.5.10 | базовая, плитки/виджеты/пульт через `su -c` |
+| 2.6.0 | 3 виджета, спорт-тикер, Liquid Glass Power/Reboot, пульт через `su 0` |
+| 2.6.1 | темы (6), бесшовный тикер, immersive |
+| 2.6.2 | 9 тем, гибридные источники (Flashscore/IBU/FIS/FotMob) |
+| 2.6.3–2.6.5 | токен football-data, иконка Reboot, бежевая тема, виджет-менеджер, прозрачность иконок |
+| 2.6.6–2.6.9 | контентные виджеты (Seena/ALPAC/Витрина), SmartTube, Watch Next карусели, аудио-фокус |
+| 2.6.10–2.6.14 | роль ASSISTANT, warm-up микрофона, само-починка a11y, деплой-скрипт |
+| 2.6.15–2.6.22 | борьба за микрофон с кнопки пульта: задержки 900 мс, удержание `AudioRecord`, 3 автоповтора, `voice_button.sh` + инъекция SEARCH |
+
+---
+
+## 8. ТЕКУЩИЕ ПРОБЛЕМЫ / ЧТО НЕ ДОДЕЛАНО
+
+### 8.1 Физическая кнопка пульта: оверлей открывается, звука нет
+
+**Симптом.** Нажимаем кнопку микрофона на пульте → открывается наш оверлей «Слушаю…»,
+но распознавание получает тишину: `ERROR_NO_MATCH` (7) на всех попытках. С экранной
+кнопки микрофона всё работает с первого раза.
+
+**Что проверено (2.6.15–2.6.22) и не помогло:**
+
+| Гипотеза | Что делали | Результат |
+|---|---|---|
+| Мало времени на переключение аудио-тракта | задержки 400 → 900 → 2600 мс (`AssistantActivity` 900 + `voice_button.sh` 800 + launch 900) | без изменений |
+| Микрофон закрыт на момент `startListening` | `MODE_IN_COMMUNICATION` до/после, warm-up `AudioRecord` до 500 мс | `mic warmup reads=3 gotAudio=false` |
+| Вход засыпает, если отпустить | свой `AudioRecord` держим ВСЮ сессию (не отпускаем на `onReadyForSpeech`) | тишина |
+| Одна попытка «глохнет» | до 3 автоповторов в одном нажатии | все 3 — тишина |
+| Google разбудит микрофон | `SearchActivityTrampoline` + через 800 мс инъекция | Google забирает фокус `VoiceInteractionService`, наша инъекция до лаунчера НЕ доходит |
+| Может, katniss выключен | выключили/включили `com.google.android.katniss` | не влияет на кнопку |
+
+Вывод: прошивка X96 отдаёт аудио с пульта только внутри собственной Google-сессии
+(`KatnissVoiceInteractionService`). Как только микрофон открывает стороннее приложение
+по кнопке — HAL отдаёт нули.
+
+**Текущее состояние на приставке (рабочая конфигурация):**
+- `com.google.android.katniss` включён;
+- роль ASSISTANT возвращена Google (`cmd role remove-role-holder android.app.role.ASSISTANT
+  ru.azik.mytvlauncher`), `settings secure assistant` = `com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService`;
+- физическая кнопка открывает Google Ассистент (он слышит), голосовой поиск лаунчера —
+  экранной кнопкой.
+
+**Варианты решения на будущее (в порядке перспективности):**
+
+1. **Голосовой ввод через собственный `AudioRecord` + STT-сервис.** Взять PCM с
+   `AudioRecord`, отправить на внешний распознаватель (Yandex SpeechKit / Vosk / Whisper
+   локально). Публичного API «скормить поток в `SpeechRecognizer`» нет — только запись +
+   распознавание на нашей стороне. Минус: ключ/ресурсы, но полностью обходит HAL-затык.
+2. **Не перехватывать кнопку, а работать «в паре» с Google.** Оставить Google
+   ассистентом по умолчанию, а наш лаунчер слушать `VoiceInteractionService`-события
+   (нет публичного API) — тупик; либо использовать `ACTION_SEARCH` после того, как
+   пользователь закончил фразу (Google отдаёт текст только внутри своей сессии).
+3. **Смотреть `/dev/input` в обход Android.** Служба с root читает `event*` напрямую
+   (`getevent`), ловит код физической кнопки (в 2.6.12 приходил `KeyCode 231 scan=582`,
+   но это уже после маппинга; сырой код — 217 для SEARCH, проверено `sendevent`) — это
+   позволит открыть оверлей, но НЕ решает проблему тишины.
+4. **Проверить HAL-переключение.** `dumpsys media.audio_policy`/`audio_flinger` во время
+   нажатия: какой input device активен (`builtin_mic`, `hdmi_in`?), и не надо ли
+   принудительно `setPreferredDevice` у `AudioRecord`. Не проверено — следующий очевидный шаг.
+5. **Смириться** (текущая конфигурация): кнопка пульта → Google Ассистент, экранная
+   кнопка → наш поиск. Работоспособно и понятно пользователю.
+
+Логи для анализа (сохранить при воспроизведении):
+
+```bash
+adb -s <serial> logcat -c
+adb -s <serial> shell am start -n ru.azik.mytvlauncher/.AssistantActivity
+adb -s <serial> logcat -d | grep -E "KeyDiag|VoiceSearch|katniss|AudioRecord|TNG_TRANSCRIPTION"
+```
+
+Ожидаемая цепочка: `voice key injected=true` → `KeyDiag: key=84 … device=-1` →
+`VoiceSearch: trigger remote=true settle=900ms` → `audioFocus granted=true mode=3` →
+`holding AudioRecord … true` → `starting listening client(TNG_TRANSCRIPTION)` →
+дальше либо `onRms` с ненулевыми значениями (звук есть), либо `retry after error=7` (тишина).
+
+### 8.2 Мелочи, которые стоит доделать
+
+- В `ui\theme\Theme.kt` и `Components.kt` часть старых комментариев в мохнатой кодировке —
+  читаемость страдает, но на работу не влияет.
+- `deploy_new_box.py` не умеет включать сценарий «кнопка → Google Ассистент» явно
+  (сейчас это ручные команды, см. 8.1); можно добавить флаг.
+- В `SportsProvider` FotMob-ветка оставлена как эксперимент (401 на новые даты) — можно
+  удалить или включить при появлении стабильного токена.
+- Виджет YouTube зависит от `yt_channel` в настройках (по умолчанию канал Google);
+  для конкретного канала пользователь меняет ID в настройках.
+
+---
+
+## 9. Инструкция следующему агенту (как не сломать)
+
+1. **Сначала прочитай этот файл и `git log`** в обоих репозиториях. Не начинай с правок.
+2. **Скриншоты ТВ не делать.** Пользователь видит экран сам. Проверяй логами
+   (`logcat`, `dumpsys`, `uiautomator dump` при необходимости — только текстом).
+3. **Не трогай рабочие части без причины:** главный экран (`HomeScreen.kt` 39 КБ),
+   темы, плитки, камертоны источников (`SportsProvider`, `WeatherProvider`, `CryptoProvider`).
+   Любая правка — минимальная и точечная, сборка после каждой пачки.
+4. **Порядок изменения:** правишь файл → `gradlew assembleDebug` → `_audit\push_apk.py` →
+   `am force-stop` + запуск → `logcat` без `FATAL`. Только потом следующий шаг.
+5. **Коммит — после проверки.** Явные пути файлов (`git add app/...`), сообщение по делу;
+   `git --no-pager log --oneline -3` после. `git push` не работает без токена — оставить
+   пользователю команду.
+6. **Перед коммитом** убедись, что `versionCode`/`versionName` подняты и APK скопирован
+   в `..\apks\app-debug.apk`.
+7. **Если что-то сломалось на устройстве** — есть откат: `pm enable` для пакетов из
+   `deploy_report.json`, `adb install -r` архивного APK (`apks\app-debug-2.6.13.apk`,
+   `app-debug-2.5.10.apk`), тема возвращается командами `su 0 sed` по `launcher_ui.xml`
+   (см. `_audit\reset_floats.sh`).
+8. **База для теста голоса:** `_audit\setpref.sh` (включить виджеты), `_audit\push_apk.py`
+   (нарезка APK), `_audit\set_theme.sh` (переключить тему), `_audit\debloat_x96.py`
+   (отключение лишнего), `_audit\find_logos.py` (поиск логотипов).
+9. **Проверь после установки:** `topResumedActivity=ru.azik.mytvlauncher/.MainActivity`,
+   `FATAL EXCEPTION` = 0, `Bound services` для a11y (если работаешь с кнопкой).
+10. **Не отключай** `com.google.android.katniss` — на этой приставке он нужен для
+    голосового тракта и для физической кнопки.
+
+---
+
+## 10. Быстрый троблшутинг
+
+| Симптом | Причина/лечение |
+|---|---|
+| `more than one device` | `--serial` или `adb -s`; лишний TLS-транспорт отключать `adb disconnect` |
+| `adb push` рвётся | `_audit\push_apk.py` (нарезка + `cat` + `pm install`) |
+| Плитки/тема не применились | `run-as` работает только на debug-APK; проверь `launcher_ui.xml` |
+| Обои пропали | нет `wallpaper_prefs.xml` → chown (5.2) |
+| Пульт с телефона молчит | `curl :8080/status`; watchdog `ensureRunning()` перезапускает сервер каждые 15 с |
+| Кнопка пульта молчит | см. 8.1; служба a11y слетела → `MainActivity.ensureAccessibilityService()` |
+| Виджет Спорт пуст | `sports_prefs.xml` пуст → нет сети/токена; кэш живёт 10 мин |
+
+---
+
+## 11. Полезные команды
+
+```bash
+# устройство
+adb mdns services
+adb connect 192.168.1.187:5555
+
+# состояние
+adb shell dumpsys package ru.azik.mytvlauncher | grep versionName
+adb shell dumpsys accessibility | grep -m1 "Bound services"
+adb shell settings get secure enabled_accessibility_services
+adb shell cmd role get-role-holders android.app.role.ASSISTANT
+
+# вернуть наши плитки по умолчанию
+adb shell "su 0 sh /data/local/tmp/setpref.sh widgets 'weather|crypto|sport'"
+
+# чистка после тестов
+adb shell rm -f /data/local/tmp/mytv*.apk /data/local/tmp/mytv.part*
+```
+
+---
+
+## 12. Пожелание
+
+Пользователь устал и ушёл спать, приставка рабочая: Google Ассистент на кнопке пульта,
+наш лаунчер на экране. Всё, что сделано, закоммичено локально. Дальше — только аккуратно:
+сначала логи, потом одна правка, потом сборка и проверка. Спокойной ночи. 🌙
