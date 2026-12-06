@@ -694,19 +694,38 @@ def stage_televizo(d: Deploy, backup: Path | None, skip: bool) -> None:
     d.report["televizo_backup"] = backup.name
 
 
-def stage_accessibility_off(d: Deploy) -> None:
-    d.log("\n[8/9] Служба курсора RemoteInputService — выключена")
-    if d.dry_run:
-        d.log("    [dry] очистка enabled_accessibility_services")
-        return
+def stage_accessibility_on(d: Deploy) -> None:
+    d.log("\n[8/9] Служба клавиш RemoteInputService — включена")
     comp = f"{LAUNCHER}/ru.azik.mytvlauncher.remote.RemoteInputService"
+    assistant = f"{LAUNCHER}/.AssistantActivity"
+    if d.dry_run:
+        d.log(f"    [dry] settings put secure enabled_accessibility_services {comp}")
+        d.log("    [dry] settings put secure accessibility_enabled 1")
+        d.log(f"    [dry] cmd role add-role-holder android.app.role.ASSISTANT {LAUNCHER}")
+        d.log(f"    [dry] settings put secure assistant {assistant}")
+        return
+
+    # После обновления APK Android сам снимает флажок службы доступности,
+    # и кнопка микрофона на пульте перестаёт работать — включаем принудительно.
     current = d.sh("settings get secure enabled_accessibility_services").strip()
-    parts = [p for p in current.split(":") if p and p != comp and "null" not in p]
-    new_value = ":".join(parts)
-    d.sh(f"settings put secure enabled_accessibility_services '{new_value}'")
-    if not new_value:
-        d.sh("settings put secure accessibility_enabled 0")
-    d.log(f"    ✓ служба выключена (осталось других: {len(parts)})")
+    parts = [p for p in current.split(":") if p and "null" not in p and p != comp]
+    parts.append(comp)
+    d.sh(f"settings put secure enabled_accessibility_services '{':'.join(parts)}'")
+    d.sh("settings put secure accessibility_enabled 1")
+
+    # Роль ассистента: прошивки сбрасывают её на обновлении пакета.
+    d.sh_soft(f"cmd role add-role-holder android.app.role.ASSISTANT {LAUNCHER}")
+    d.sh(f"settings put secure assistant {assistant}")
+    holders = d.sh_soft("cmd role get-role-holders android.app.role.ASSISTANT")[1]
+
+    time.sleep(2)
+    enabled = d.sh("settings get secure enabled_accessibility_services").strip()
+    bound = d.sh("dumpsys accessibility | grep -m1 'Bound services'")
+    d.report["accessibility_ok"] = comp in enabled
+    d.report["accessibility_bound"] = "ru.azik.mytvlauncher" in bound
+    d.report["assistant_role"] = LAUNCHER in holders
+    d.log(f"    {'✓' if d.report['accessibility_ok'] else '!'} служба: {enabled or 'null'}")
+    d.log(f"    {'✓' if d.report['assistant_role'] else '!'} роль ASSISTANT: {holders.strip() or '—'}")
 
 
 def stage_home(d: Deploy) -> None:
@@ -787,7 +806,7 @@ def main(argv: list[str] | None = None) -> int:
         stage_prefs(d, opacity=args.opacity)
         stage_wallpapers(d, wall_dir, args.skip_wallpapers)
         stage_televizo(d, backup, args.skip_televizo)
-        stage_accessibility_off(d)
+        stage_accessibility_on(d)
         stage_home(d)
     except KeyboardInterrupt:
         d.log("\nПрервано пользователем.")
