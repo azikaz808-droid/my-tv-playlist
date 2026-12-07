@@ -113,6 +113,7 @@ PROTECT = {
     "com.android.providers.userdictionary",
     "com.android.localtransport",
     "com.android.sharedstoragebackup",
+    # Play Market оставляем по требованию пользователя (2.6.35): магазин в белом списке.
     "com.android.vending",
     "com.google.android.gms",
     "com.google.android.gsf",
@@ -184,19 +185,47 @@ DEBLOAT_EXACT = [
     "com.android.bookmarkprovider",
 ]
 
-# Медиа-хлам и магазины, которых в «золотом образе» быть не должно.
+# Медиа-хлам, магазины и браузеры, которых в «золотом образе» быть не должно.
+# Эти пакеты удаляются для пользователя 0 (`pm uninstall --user 0`), а если
+# система не даёт — отключаются (`pm disable-user --user 0`) как fallback.
 BLOAT_STORE = [
-    "cm.aptoidetv.pt",            # Aptoide TV
-    "com.cetusplay.remoteservice",  # CetusPlay
-    "com.yyt.zapptv",             # Zapp TV
-    "org.xbmc.kodi",              # Kodi
-    "org.courville.nova",         # Nova Video Player
-    "com.mxtech.videoplayer.ad",  # MX Player
-    "com.clap.netflix",           # Netflix (TV-сборка)
+    # ---- магазины приложений ----
+    "com.android.vending",            # Google Play Market
+    "cm.aptoidetv.pt",                # Aptoide TV
+    "com.aptoide.partners",
+    "ru.vk.store",                    # RuStore
+    "com.huawei.appmarket",
+    "com.amazon.venezia",             # Amazon Appstore
+    "com.aurora.store",
+    # ---- браузеры ----
+    "com.vv.browser",                 # стоковый «Open Browser»
+    "com.android.chrome",
+    "com.android.browser",
+    "org.mozilla.firefox",
+    "com.opera.browser",
+    "com.brave.browser",
+    "com.microsoft.emmx",
+    "com.uc.browser",
+    # ---- медиаплееры и стриминг ----
+    "org.xbmc.kodi",                  # Kodi
+    "org.courville.nova",             # Nova Video Player
+    "com.mxtech.videoplayer.ad",      # MX Player
+    "com.google.android.videos",      # Google TV «Фильмы»
+    "com.clap.netflix",               # Netflix (TV-сборка)
     "com.netflix.ninja",
     "com.netflix.mediaclient",
-    "com.vv.browser",             # стоковый «Open Browser»
-    "com.google.android.youtube.tv",   # родной YouTube (нам нужен NoDpiTube)
+    "com.amazon.avod.thirdpartyclient",
+    "com.disney.disneyplus",
+    "com.hulu.plus",
+    # ---- YouTube: нам нужен только NoDpiTube ----
+    "com.google.android.youtube.tv",
+    "com.google.android.youtube",
+    # ---- телеметрия/реклама Google TV ----
+    "com.google.android.feedback",
+    "com.google.android.tvads",
+    "com.google.android.gms.location.history",
+    "com.cetusplay.remoteservice",    # CetusPlay
+    "com.yyt.zapptv",                 # Zapp TV
 ]
 DEBLOAT_EXACT += BLOAT_STORE
 
@@ -206,9 +235,22 @@ DEBLOAT_EXACT += BLOAT_STORE
 REMOVE_USER = BLOAT_STORE
 
 # Префиксы вендорского мусора (PROTECT имеет приоритет).
-DEBLOAT_PREFIX = [    "com.tanix.",
+DEBLOAT_PREFIX = [
+    "com.tanix.",
+    "com.x96.",
+    "com.xgimi.",
     "com.cskj.",
     "com.oranth.",
+    "cm.aptoide.",
+    "com.aptoide.",
+    "com.mxtech.",
+    "com.netflix.",
+    "org.xbmc.",
+    "com.google.android.youtube",
+    "com.google.android.apps.youtube",
+    "com.google.android.tvads",
+    "com.amazon.avod",
+    "com.amazon.venezia",
     "com.droidlogic.updater",
     "com.droidlogic.FileBrower",
     "com.droidlogic.appinstall",
@@ -216,6 +258,99 @@ DEBLOAT_PREFIX = [    "com.tanix.",
     "com.droidlogic.wifion",
     "com.droidlogic.mediacenter",
 ]
+
+# ---------------------------------------------------------------------------
+# WHITELIST для --aggressive.
+#
+# В агрессивном режиме удаляется ВСЁ, что установлено и не попало сюда.
+# Список сознательно широкий: лучше оставить лишний пакет, чем окирпичить
+# приставку (SystemUI, Settings, Wi-Fi/Ethernet, Bluetooth, PackageInstaller,
+# провайдеры, HAL-обвязка Amlogic, GSF/GMS).
+# ---------------------------------------------------------------------------
+OUR_APPS = {
+    LAUNCHER, NO_DPI_TUBE, SEENA, ALPAC, TELEVIZO, VITRINA,
+    FILE_MANAGER, NETFIX, DDD_PLAYER,
+}
+
+AGGRESSIVE_PROTECT_PREFIXES = (
+    # ядро Android
+    "android",
+    "com.android.systemui",
+    "com.android.settings",
+    "com.android.tv.settings",
+    "com.android.tv.frameworkpackagestubs",
+    "com.android.server.",
+    "com.android.providers.",          # settings/media/downloads/telephony/contacts…
+    "com.android.phone",
+    "com.android.telephony",
+    "com.android.internal.",
+    "com.android.shell",
+    "com.android.keychain",
+    "com.android.se",
+    "com.android.webview",
+    "com.android.packageinstaller",
+    "com.android.permissioncontroller",
+    "com.google.android.packageinstaller",
+    "com.android.certinstaller",
+    "com.android.externalstorage",
+    "com.android.mtp",
+    "com.android.documentsui",
+    "com.android.dynsystem",
+    "com.android.modulemetadata",
+    "com.android.statementservice",
+    "com.android.localtransport",
+    "com.android.sharedstoragebackup",
+    "com.android.vpndialogs",
+    "com.android.inputmethod",         # экранная клавиатура/пульт
+    "com.google.android.inputmethod",  # Gboard/leanback-клавиатура
+    "com.android.intentresolver",      # выбор приложений (файлы/ссылки)
+    "com.android.appdrawer",           # системный экран «Приложения»
+    "com.android.rkpdapp",             # remote key provisioning (Widevine/DRM)
+    "com.android.pacprocessor",        # PAC-прокси
+    "com.android.connectivity",        # connectivity resources
+    "com.google.android.webview",
+    "com.google.android.overlay",      # RRO-оверлеи Google (webview/gtvs config)
+    "com.google.android.tts",          # синтез речи
+    "com.droidlogic.tv.settings",
+    "com.droidlogic.tvsettings",
+    "com.android.hotspot2",
+    "com.android.captiveportallogin",
+    # сеть
+    "com.android.networkstack",
+    "com.android.wifi",
+    "com.android.dhcp",
+    "com.android.dns",
+    "com.android.bluetooth",
+    "com.android.nfc",
+    "com.android.ims",
+    "com.android.modem",
+    # медиа-стек (кодеки/DECODER и HAL-обвязка Amlogic)
+    "com.android.media",
+    "com.android.audio",
+    "com.android.tv",
+    "com.google.android.tv",
+    "com.google.android.atv.widget",
+    "com.google.android.ext.services",
+    "com.google.android.ext.shared",
+    # системные фреймворки Google (без них ломается стабильность/ассистент)
+    "com.google.android.gsf",
+    "com.google.android.gms",
+    "com.google.android.katniss",
+    # наши приложения
+    "ru.azik.mytvlauncher",
+    "com.youtube.commensal",
+    "com.seena.app",
+    "cc.alcopa.tv",
+    "com.ottplay.ottplay",
+    "tv.vitrina.tvclient",
+    "com.alphainventor.filemanager",
+    "com.rupleide.netfix",
+    "top.rootu.dddplayer",
+)
+
+# Точный белый список (приоритетнее префиксов, пополняется PROTECT).
+AGGRESSIVE_PROTECT_EXACT = set(PROTECT) | OUR_APPS
+
 
 EXPECTED_PACKAGES = {
     "app-debug.apk": LAUNCHER,
@@ -458,14 +593,66 @@ def stage_device(d: Deploy) -> None:
     d.sh_soft("wm dismiss-keyguard")
 
 
+_MIN_SDK_CACHE: dict[str, int | None] = {}
+
+
+def _find_aapt() -> str | None:
+    """Ищет aapt2/aapt в тулчейне проекта или ANDROID_HOME (нужен для проверки minSdk)."""
+    candidates: list[Path] = []
+    for env_name in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
+        sdk = os.environ.get(env_name)
+        if sdk:
+            candidates.extend(Path(sdk).glob("build-tools/*/aapt2*"))
+            candidates.extend(Path(sdk).glob("build-tools/*/aapt*"))
+    candidates.extend((ROOT / ".toolchain" / "sdk").glob("build-tools/*/aapt2*"))
+    for path in candidates:
+        if path.is_file() and path.name.lower().startswith("aapt"):
+            return str(path)
+    found = shutil.which("aapt2") or shutil.which("aapt")
+    return found
+
+
+def apk_min_sdk(apk: Path) -> int | None:
+    """minSdkVersion APK по aapt badging; None, если aapt недоступен."""
+    key = str(apk)
+    if key in _MIN_SDK_CACHE:
+        return _MIN_SDK_CACHE[key]
+    result: int | None = None
+    aapt = _find_aapt()
+    if aapt:
+        try:
+            res = subprocess.run(
+                [aapt, "dump", "badging", str(apk)],
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=60,
+            )
+            match = re.search(r"sdkVersion:'(\d+)'", res.stdout)
+            if match:
+                result = int(match.group(1))
+        except (OSError, subprocess.SubprocessError):
+            result = None
+    _MIN_SDK_CACHE[key] = result
+    return result
+
+
 def stage_install(d: Deploy, apk_files: list[Path], skip: bool) -> list[str]:
     d.log(f"\n[2/9] Установка приложений ({len(apk_files)})")
     if skip:
         d.log("    пропущено (--skip-install)")
         return []
-    installed, failed = [], []
+    installed, failed, skipped = [], [], []
+    device_sdk = None
+    raw_sdk = str(d.report.get("device", {}).get("sdk") or "").strip()
+    if raw_sdk.isdigit():
+        device_sdk = int(raw_sdk)
     for apk in apk_files:
         pkg = EXPECTED_PACKAGES.get(apk.name) or Repo.read(apk)
+        need = apk_min_sdk(apk)
+        if need and device_sdk and need > device_sdk:
+            skipped.append({"apk": apk.name, "package": pkg or "", "min_sdk": need})
+            d.log(f"    • {apk.name}  [{pkg or 'package?'}] — пропущено: "
+                  f"требует Android API {need}, у устройства {device_sdk}")
+            continue
         d.log(f"    • {apk.name}  [{pkg or 'package?'}]")
         ok, msg = d.install(apk)
         if ok:
@@ -476,6 +663,7 @@ def stage_install(d: Deploy, apk_files: list[Path], skip: bool) -> list[str]:
             d.log(f"      ! ошибка: {msg}")
     d.report["installed"] = installed
     d.report["install_failures"] = failed
+    d.report["install_skipped"] = skipped
     if d.dry_run:
         d.log("    (dry-run: фактическая установка не выполнялась)")
     return installed
@@ -502,101 +690,175 @@ def stage_verify_install(d: Deploy, installed: list[str]) -> None:
         d.log("    ! на устройстве есть org.smarttube.stable — удалите вручную (мы ставим NoDpiTube).")
 
 
-def stage_debloat(d: Deploy, enabled: bool) -> list[str]:
-    d.log("\n[4/9] Debloat (отключение мусора)")
+def _is_protected(pkg: str, aggressive: bool) -> bool:
+    """Пакет из белого списка: его нельзя ни удалять, ни отключать."""
+    if pkg in AGGRESSIVE_PROTECT_EXACT or pkg in OUR_APPS:
+        return True
+    if not aggressive:
+        return pkg in PROTECT
+    # Любые «настройки» (в т.ч. OEM: com.oranth.settings, com.tanix.settings) не трогаем.
+    if ".settings" in pkg or pkg.endswith("settings"):
+        return True
+    return any(pkg == pref or pkg.startswith(pref) for pref in AGGRESSIVE_PROTECT_PREFIXES)
+
+
+def _installed_packages(d: Deploy) -> set[str]:
+    pkgs: set[str] = set()
+    out = d.sh("pm list packages --user 0")
+    for line in out.splitlines():
+        if line.startswith("package:"):
+            pkgs.add(line.split(":", 1)[1].strip().removesuffix(" (disabled)"))
+    return pkgs
+
+
+def stage_debloat(d: Deploy, enabled: bool, aggressive: bool = False,
+                  list_only: bool = False) -> list[str]:
+    mode = "--aggressive (whitelist)" if aggressive else "курируемый список"
+    d.log(f"\n[4/9] Debloat: {mode}")
     if not enabled:
         d.log("    пропущено (--no-debloat)")
         return []
+
     if d.dry_run:
-        d.log(f"    будет отключено до {len(set(DEBLOAT_EXACT))} точных пакетов + префиксы")
-        for pkg in DEBLOAT_EXACT:
-            d.log(f"    [dry] pm disable-user --user 0 {pkg}")
-        for pkg in REMOVE_USER:
-            d.log(f"    [dry] pm uninstall --user 0 {pkg}")
+        d.log(f"    белый список: {len(PROTECT)} точных пакетов + "
+              f"{len(AGGRESSIVE_PROTECT_PREFIXES)} префиксов")
+        d.log("    ЗАЩИЩЕНО (примеры): SystemUI, Settings, Wi-Fi/Ethernet, Bluetooth, "
+              "PackageInstaller, провайдеры, GSF/GMS, HAL Amlogic, наши приложения")
+        planned = sorted(set(DEBLOAT_EXACT) | set(REMOVE_USER))
+        d.log(f"    БУДЕТ УДАЛЕНО (курируемый список): {len(planned)}")
+        for pkg in planned:
+            d.log(f"    × {pkg}")
+        if aggressive:
+            d.log("    + ВСЁ остальное, что не входит в белый список (список увидим на устройстве)")
         return []
 
-    all_pkgs = set()
-    disabled_now = set()
-    for line in d.sh("pm list packages").splitlines():
-        if line.startswith("package:"):
-            all_pkgs.add(line.split(":", 1)[1].strip().removesuffix(" (disabled)"))
-    for line in d.sh("pm list packages -d").splitlines():
+    all_pkgs = _installed_packages(d)
+    disabled_now: set[str] = set()
+    for line in d.sh("pm list packages -d --user 0").splitlines():
         if line.startswith("package:"):
             disabled_now.add(line.split(":", 1)[1].strip().removesuffix(" (disabled)"))
 
-    # 1) Сначала сносим магазины/плееры для пользователя 0 (быстрее отключаемого
-    #    disable-user: пропадает иконка и ярлык в лаунчере).
+    if aggressive:
+        # Whitelist-подход: всё, что не защищено и не наше, — под нож.
+        targets = [
+            pkg for pkg in sorted(all_pkgs)
+            if pkg not in disabled_now and not _is_protected(pkg, True)
+        ]
+    else:
+        targets = [
+            pkg for pkg in sorted(all_pkgs)
+            if pkg not in disabled_now
+            and not _is_protected(pkg, False)
+            and (pkg in DEBLOAT_EXACT or any(pkg.startswith(pref) for pref in DEBLOAT_PREFIX))
+        ]
+
+    protected_installed = sorted(p for p in all_pkgs if _is_protected(p, aggressive))
+    d.log(f"    ЗАЩИЩЕНО (белый список): {len(protected_installed)}")
+    for pkg in protected_installed:
+        d.log(f"    ✓ {pkg}")
+    d.log(f"    БУДЕТ УДАЛЕНО: {len(targets)}")
+    for pkg in targets:
+        d.log(f"    × {pkg}")
+
+    if not targets:
+        d.log("    нечего удалять — всё уже вычищено.")
+        d.report["disabled"] = []
+        d.report["removed_user0"] = []
+        return []
+    if list_only:
+        d.log("    [--list-only] команды не выполнялись.")
+        d.report["planned"] = targets
+        d.report["protected"] = protected_installed
+        return []
+
     removed: list[str] = []
-    for pkg in REMOVE_USER:
-        if pkg not in all_pkgs:
-            continue
+    disabled: list[str] = []
+    failed: list[str] = []
+    for pkg in targets:
+        # 1) сносим для пользователя 0 (освобождает место и иконку в лаунчере),
+        # 2) если система не разрешает — отключаем.
         ok, out = d.sh_soft(f"pm uninstall --user 0 {pkg}")
         if ok and "Success" in out:
             removed.append(pkg)
             d.log(f"    × удалён: {pkg}")
-        else:
-            d.log(f"    ~ {pkg}: не удалился ({out.strip().splitlines()[-1][:80] if out.strip() else '—'}), отключим")
-    d.report["removed_user0"] = removed
-
-    targets: list[str] = []
-    for pkg in sorted(all_pkgs):
-        if pkg in PROTECT or pkg in disabled_now:
             continue
-        if pkg in DEBLOAT_EXACT or any(pkg.startswith(pref) for pref in DEBLOAT_PREFIX):
-            targets.append(pkg)
-
-    if not targets:
-        d.log("    нечего отключать — всё уже вычищено.")
-        return []
-
-    disabled: list[str] = []
-    failed: list[str] = []
-    for pkg in targets:
-        ok, out = d.sh_soft(f"pm disable-user --user 0 {pkg}")
-        if ok and "new state: disabled" in out:
+        ok2, out2 = d.sh_soft(f"pm disable-user --user 0 {pkg}")
+        if ok2 and "new state: disabled" in out2:
             disabled.append(pkg)
-            d.log(f"    − {pkg}")
+            d.log(f"    − отключён (fallback): {pkg}")
         else:
             failed.append(pkg)
-            d.log(f"    ! {pkg}: {(out or 'не отключился').strip().splitlines()[-1][:120]}")
+            detail = (out2 or out or "нет ответа").strip().splitlines()
+            d.log(f"    ! {pkg}: {detail[-1][:120] if detail else 'не удалось'}")
+
+    d.report["removed_user0"] = removed
     d.report["disabled"] = disabled
     d.report["debloat_failed"] = failed
     d.report["disabled_before"] = sorted(disabled_now)
-    d.log(f"    итог: отключено {len(disabled)}, защищено/нельзя {len(failed)}")
-    return disabled
+    d.report["protected"] = protected_installed
+    d.log(f"    итог: удалено {len(removed)}, отключено {len(disabled)}, не удалось {len(failed)}")
+    return removed + disabled
+
+
+def _read_launcher_prefs(d: Deploy, name: str) -> str:
+    ok, out = d.sh_soft(f"run-as {LAUNCHER} cat shared_prefs/{name}")
+    return out if ok and "<map>" in out else ""
+
+
+def _prefs_upsert(xml: str, values: dict[str, tuple[str, str]]) -> str:
+    """Меняет только указанные ключи, сохраняя остальные настройки пользователя."""
+    if "<map>" not in xml:
+        xml = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n"
+    for key, (kind, value) in values.items():
+        if kind == "string":
+            entry = f"    <string name=\"{key}\">{value}</string>"
+            pattern = rf"[ \t]*<string name=\"{re.escape(key)}\">.*?</string>"
+        else:
+            entry = f"    <{kind} name=\"{key}\" value=\"{value}\" />"
+            pattern = rf"[ \t]*<{kind} name=\"{re.escape(key)}\"[^>]*/>"
+        if re.search(pattern, xml, flags=re.S):
+            xml = re.sub(pattern, entry, xml, count=1, flags=re.S)
+        else:
+            xml = xml.replace("</map>", f"{entry}\n</map>")
+    return xml
+
+
+def _write_launcher_prefs(d: Deploy, name: str, xml: str) -> tuple[bool, str]:
+    b64 = base64.b64encode(xml.encode("utf-8")).decode("ascii")
+    cmd = (
+        f"run-as {LAUNCHER} sh -c 'mkdir -p shared_prefs && "
+        f"echo {b64} | base64 -d > shared_prefs/{name}'"
+    )
+    return d.sh_soft(cmd)
 
 
 def stage_prefs(d: Deploy, opacity: float) -> None:
-    d.log("\n[5/9] Настройки лаунчера (плитки, прозрачность)")
+    d.log("\n[5/9] Настройки лаунчера (тема, плитки, прозрачность)")
     if d.dry_run:
         d.log(f"    order: {'|'.join(GOLDEN_ORDER)}")
         d.log(f"    extra: {'|'.join(GOLDEN_EXTRA)}")
-        d.log(f"    widget_opacity: {opacity}")
+        d.log("    theme: black | widget_opacity: %.2f | icon_opacity: 1.00" % opacity)
         return
     d.sh_soft(f"am force-stop {LAUNCHER}")
-    tiles = (
-        "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
-        "<map>\n"
-        f"    <string name=\"order\">{'|'.join(GOLDEN_ORDER)}</string>\n"
-        f"    <string name=\"extra\">{'|'.join(GOLDEN_EXTRA)}</string>\n"
-        "</map>\n"
-    )
-    ui = (
-        "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
-        "<map>\n"
-        "    <boolean name=\"show_clock\" value=\"true\" />\n"
-        "    <boolean name=\"show_weather\" value=\"true\" />\n"
-        "    <boolean name=\"show_crypto\" value=\"true\" />\n"
-        f"    <float name=\"widget_opacity\" value=\"{opacity:.2f}\" />\n"
-        "</map>\n"
-    )
+
+    tiles_values = {
+        "order": ("string", "|".join(GOLDEN_ORDER)),
+        "extra": ("string", "|".join(GOLDEN_EXTRA)),
+    }
+    tiles = _prefs_upsert(_read_launcher_prefs(d, "launcher_tiles.xml"), tiles_values)
+
+    ui_values = {
+        "theme": ("string", "black"),          # алиас чёрной OLED-темы
+        "widget_opacity": ("float", f"{opacity:.2f}"),
+        "icon_opacity": ("float", "1.00"),
+        "show_clock": ("boolean", "true"),
+        "show_weather": ("boolean", "true"),
+        "show_crypto": ("boolean", "true"),
+    }
+    ui = _prefs_upsert(_read_launcher_prefs(d, "launcher_ui.xml"), ui_values)
+
     for name, xml in (("launcher_tiles.xml", tiles), ("launcher_ui.xml", ui)):
-        b64 = base64.b64encode(xml.encode("utf-8")).decode("ascii")
-        cmd = (
-            f"run-as {LAUNCHER} sh -c 'mkdir -p shared_prefs && "
-            f"echo {b64} | base64 -d > shared_prefs/{name}'"
-        )
-        ok, out = d.sh_soft(cmd)
+        ok, out = _write_launcher_prefs(d, name, xml)
         if not ok:
             d.report.setdefault("warnings", []).append(
                 f"run-as не смог записать {name}: {out}. Установите плитки вручную."
@@ -604,11 +866,19 @@ def stage_prefs(d: Deploy, opacity: float) -> None:
             d.log(f"    ! не удалось записать {name}: {out}")
             continue
         d.log(f"    ✓ {name}")
+
     # проверка
     ok, out = d.sh_soft(f"run-as {LAUNCHER} cat shared_prefs/launcher_tiles.xml")
     if ok:
         d.report["tiles_ok"] = "order" in out and NO_DPI_TUBE in out
         d.log(f"    проверка плиток: {'OK' if d.report['tiles_ok'] else 'НЕ ОК'}")
+    ok, out = d.sh_soft(f"run-as {LAUNCHER} cat shared_prefs/launcher_ui.xml")
+    if ok:
+        prefs_ok = ('name="theme">black<' in out
+                    and 'name="widget_opacity" value="%.2f"' % opacity in out
+                    and 'name="icon_opacity" value="1.00"' in out)
+        d.report["ui_prefs_ok"] = prefs_ok
+        d.log(f"    проверка темы/прозрачности: {'OK' if prefs_ok else 'НЕ ОК'}")
 
 
 def stage_wallpapers(d: Deploy, folder: Path, skip: bool) -> None:
@@ -729,7 +999,7 @@ def stage_accessibility_on(d: Deploy) -> None:
 
 
 def stage_home(d: Deploy) -> None:
-    d.log("\n[9/9] Домашний лаунчер")
+    d.log("\n[3.5/9] Домашний лаунчер (до удаления стоковых)")
     if d.dry_run:
         d.log(f"    [dry] cmd package set-home-activity {LAUNCHER_ACTIVITY}")
         return
@@ -750,9 +1020,13 @@ def stage_home(d: Deploy) -> None:
 
 def restore(d: Deploy, report_path: Path) -> None:
     data = json.loads(report_path.read_text(encoding="utf-8"))
-    pkgs = data.get("disabled", [])
-    d.log(f"Откат debloat: включить {len(pkgs)} пакетов…")
-    for pkg in pkgs:
+    removed = data.get("removed_user0", [])
+    disabled = data.get("disabled", [])
+    d.log(f"Откат debloat: вернуть {len(removed)} удалённых и включить {len(disabled)} пакетов…")
+    for pkg in removed:
+        ok, out = d.sh_soft(f"pm install-existing --user 0 {pkg}")
+        d.log(f"    {'✓' if ok and 'installed' in out.lower() else '!'} {pkg} (install-existing)")
+    for pkg in disabled:
         ok, out = d.sh_soft(f"pm enable {pkg}")
         d.log(f"    {'✓' if ok else '!'} {pkg}")
     d.log("Готово. Перезагрузите приставку.")
@@ -765,17 +1039,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--apks", default=str(DEFAULT_APKS), help="папка с APK")
     parser.add_argument("--wallpapers", default=str(DEFAULT_WALLPAPERS), help="папка с обоями")
     parser.add_argument("--televizo-backup", help="путь к televizo.backup")
-    parser.add_argument("--opacity", type=float, default=0.35, help="прозрачность виджетов (0.35–1.0)")
+    parser.add_argument("--opacity", type=float, default=1.0, help="прозрачность виджетов (0.0–1.0, по умолчанию 1.0 = непрозрачные)")
     parser.add_argument("--dry-run", action="store_true", help="только показать план")
     parser.add_argument("--skip-install", action="store_true")
     parser.add_argument("--skip-wallpapers", action="store_true")
     parser.add_argument("--skip-televizo", action="store_true")
     parser.add_argument("--no-debloat", action="store_true")
+    parser.add_argument(
+        "--aggressive",
+        action="store_true",
+        help="whitelist-режим: удалить ВСЁ, что не входит в белый список (SystemUI, "
+             "Settings, Wi-Fi/Ethernet, Bluetooth, PackageInstaller, GSF/GMS, наши приложения)",
+    )
+    parser.add_argument(
+        "--list-only",
+        action="store_true",
+        help="только показать, что будет удалено и что защищено (ничего не меняет)",
+    )
     parser.add_argument("--restore", metavar="REPORT_JSON", help="включить пакеты из отчёта деплоя")
     args = parser.parse_args(argv)
 
-    if not 0.35 <= args.opacity <= 1.0:
-        raise SystemExit("--opacity должен быть в диапазоне 0.35…1.0")
+    if not 0.0 <= args.opacity <= 1.0:
+        raise SystemExit("--opacity должен быть в диапазоне 0.0…1.0")
 
     adb = find_adb()
     serial = pick_serial(adb, args.serial)
@@ -792,6 +1077,12 @@ def main(argv: list[str] | None = None) -> int:
         restore(d, Path(args.restore))
         return 0
 
+    if args.list_only:
+        # Безопасный просмотр плана: ничего не устанавливаем и не удаляем.
+        stage_debloat(d, enabled=True, aggressive=args.aggressive, list_only=True)
+        _write_report(d, args)
+        return 0
+
     apks_dir, apk_files, backup = check_assets(args)
     d.log(f" APK: {len(apk_files)} шт. в {apks_dir}")
     d.log(f" televizo.backup: {backup or 'НЕ НАЙДЕН'}")
@@ -802,12 +1093,19 @@ def main(argv: list[str] | None = None) -> int:
         stage_device(d)
         stage_install(d, apk_files, args.skip_install)
         stage_verify_install(d, d.report.get("installed", []))
-        stage_debloat(d, enabled=not args.no_debloat)
+        # HOME назначаем ДО агрессивного удаления: стоковые лаунчеры исчезнут,
+        # и система не должна остаться без единого домашнего экрана.
+        stage_home(d)
+        stage_debloat(
+            d,
+            enabled=not args.no_debloat,
+            aggressive=args.aggressive,
+            list_only=args.list_only,
+        )
         stage_prefs(d, opacity=args.opacity)
         stage_wallpapers(d, wall_dir, args.skip_wallpapers)
         stage_televizo(d, backup, args.skip_televizo)
         stage_accessibility_on(d)
-        stage_home(d)
     except KeyboardInterrupt:
         d.log("\nПрервано пользователем.")
         return 130
