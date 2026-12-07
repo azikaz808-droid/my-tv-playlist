@@ -53,10 +53,8 @@ deploy_new_box.log
 /.toolchain/
 /.gradle-home/
 
-# Дампы аудита: uiautomator, скриншоты, отчёты, разобранный бэкап Televizo
-/_audit/*.xml
-/_audit/*.png
-/_audit/*.json
-/_audit/*.log
-/_audit/extract_*
-/_audit/televizo.backup
+# Аудит-скрипты и дампы — только локально, в репозиторий не идут
+/_audit/
+
+# Обои раздаются локально в образе, не тянем картинки в GitHub
+/wallpapers/
