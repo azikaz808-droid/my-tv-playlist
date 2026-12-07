@@ -1,8 +1,9 @@
-# HANDOFF · «Мой ТВ бокс» · лаунчер 2.6.22
+# HANDOFF · «Мой ТВ бокс» · лаунчер 2.6.31
 
 > Файл для следующего агента (и для себя после паузы). Здесь всё, что нужно, чтобы
 > продолжить работу, не сломав уже работающую приставку.
-> Последнее обновление: 2026-12-06, ночь. Приставка у пользователя: **X96 M200A (Android 14)**.
+> Последнее обновление: 2026-12-07, вечер (сборка 2.6.31 — вопрос с физической кнопкой
+> пульта закрыт). Приставка у пользователя: **X96 M200A (Android 14)**.
 
 ---
 
@@ -11,14 +12,14 @@
 `D:\AI\DeepSeek\mytvbox` — «золотой образ»: один скрипт `deploy_new_box.py` разворачивает
 новую приставку (9 APK, плитки, обои, Televizo, debloat, наш лаунчер как HOME). Лаунчер
 живёт в отдельном репозитории `D:\AI\DeepSeek\mytvbox\launcher_repo`, текущая версия
-**2.6.22** (versionCode 59), собирается локально без Android Studio (JDK/SDK лежат в
+**2.6.31** (versionCode 68), собирается локально без Android Studio (JDK/SDK лежат в
 `.toolchain\`).
 
 Работает: главный экран с тремя виджетами (погода/крипта/спорт), темы (9), карусели
 Seena/ALPAC из системного Watch Next, YouTube-RSS, каналы Витрины, голос с экранной
-кнопки, пульт с телефона через root. **Единственная незакрытая проблема** — физическая
-кнопка микрофона на пульте: оверлей открывается, но звук с микрофона не приходит
-(подробности и варианты — раздел 8).
+кнопки, пульт с телефона через root. **Физическая кнопка микрофона на пульте (с 2.6.31)
+отдана системному Google-ассистенту** — на прошивке X96 звук с пульта получает только
+Google-сессия, наш поиск остался на экранной кнопке. История — раздел 8.1.
 
 ---
 
@@ -107,7 +108,7 @@ python _audit\push_apk.py launcher_repo\app\build\outputs\apk\debug\app-debug.ap
 ```
 app\src\main\java\ru\azik\mytvlauncher\
 ├─ MainActivity.kt            Activity + watchdog пульта, immersive, само-починка a11y
-├─ AssistantActivity.kt       прозрачная активность для роли ASSISTANT (см. 8)
+├─ AssistantActivity.kt       легаси 2.6.15–2.6.25 (роль ASSISTANT); с 2.6.31 не запускается (см. 8.1)
 ├─ data\
 │   ├─ AppRepository.kt       список установленных приложений, имена/иконки
 │   ├─ ChannelsProvider.kt    каналы Витрины ТВ (интент с channel_title), SmartTube, deep links
@@ -119,7 +120,7 @@ app\src\main\java\ru\azik\mytvlauncher\
 │   ├─ SystemActions.kt       «Все приложения», голосовой поиск
 │   ├─ TilePrefs.kt           порядок/скрытые/extra плиток
 │   ├─ TvListingsProvider.kt  Watch Next: preview_program через android.media.tv
-│   ├─ VoiceButtonScript.kt   выкладывает assets/voice_button.sh и запускает его через su
+│   ├─ VoiceButtonScript.kt   легаси: выкладывает assets/voice_button.sh (инъекция SEARCH); с 2.6.31 не используется
 │   ├─ WallpaperProvider.kt   случайные обои из files/wallpapers
 │   ├─ WeatherProvider.kt     Open-Meteo, Смоленск, 7 дней
 │   └─ YouTubeProvider.kt     RSS канала → 3 видео
@@ -163,15 +164,25 @@ app\src\main\java\ru\azik\mytvlauncher\
 
 ### 3.4 Голос
 
-- Экранная кнопка → `VoiceSearchController.start()`: аудио-фокус
-  `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE`, `MODE_IN_COMMUNICATION`, warm-up `AudioRecord`
-  (VOICE_RECOGNITION, 16 кГц) 200 мс, затем `SpeechRecognizer` (сервис — `com.google.android.tts`
-  / katniss в зависимости от того, что включено), `EXTRA_AUDIO_SOURCE = VOICE_RECOGNITION`,
-  таймауты тишины 2500/2500/800 мс, до 3 автоповторов.
-- `ui\VoiceOverlay.kt` — свой полупрозрачный оверлей («Слушаю…», «Не расслышал, попробуйте
-  ещё раз», кнопка «Сказать ещё раз»), без выброса в Google.
-- После распознавания `VoiceMenuDialog`: «YouTube (NoDpiTube)» / «Seena» / «Alpac»,
-  стрелки ↑↓ + яркая белая рамка фокуса.
+С 2.6.31 это два независимых пути:
+
+- **Физическая кнопка пульта** (`KEYCODE_VOICE_ASSIST 231`, scan 582). `remote\RemoteInputService.kt`
+  в `onKeyEvent()` её больше НЕ перехватывает: пишет `KeyCapture: voice key 231 → system
+  assistant (pass through)` и возвращает `super.onKeyEvent(event)` → событие доходит до
+  системы → открывается **Google Ассистент** (`katniss_interactor_VoicePlateActivity`,
+  `KatnissVoiceInteractionService`). На X96 звук с пульта получает только Google-сессия,
+  сторонним приложениям HAL отдаёт нули (проверено 2.6.26–2.6.30, см. 8.1).
+- **Экранная кнопка** (чип микрофона, первый в верхнем ряду иконок): `beginVoice(false)` →
+  `VoiceSearchController.start()`: аудио-фокус `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE`,
+  `MODE_IN_COMMUNICATION`, прогрев `AudioRecord` (VOICE_RECOGNITION, 16 кГц,
+  `setPreferredDevice(BUILTIN_MIC)`) до первого ненулевого буфера (≤500 мс), затем
+  `SpeechRecognizer` (`EXTRA_AUDIO_SOURCE = VOICE_RECOGNITION`, ru-RU), таймауты тишины
+  2500/2500/800 мс, до 3 автоповторов. Логи: `beginVoice remote=false`, `mic warmup reads=..
+  gotAudio=..`, `readyForSpeech in Nms`.
+- `ui\VoiceOverlay.kt` — свой полупрозрачный оверлей («Слушаю…», «Не расслышал…»), без выброса в Google.
+- После распознавания `VoiceMenuDialog`: «YouTube (NoDpiTube)» / «Seena» / «Alpac».
+- `AssistantActivity` (инъекция `KEYCODE_SEARCH`) — легаси 2.6.15–2.6.25, больше не запускается;
+  файл оставлен как заготовка, если когда-нибудь захочется вернуть перехват.
 
 ---
 
@@ -276,21 +287,24 @@ am force-stop ru.azik.mytvlauncher
 ### 5.5 Перехват клавиш: AccessibilityService + инъекция
 
 - Служба `remote\RemoteInputService.kt`, `canRequestFilterKeyEvents="true"`,
-  `onKeyEvent` логирует `KeyCapture: KeyCode: N scan=M` и перехватывает голосовые коды.
-- Роль ассистента: `cmd role add-role-holder android.app.role.ASSISTANT ru.azik.mytvlauncher`,
-  `settings put secure assistant ru.azik.mytvlauncher/.AssistantActivity`, `assistant_type 1`.
+  `onKeyEvent` логирует `KeyCapture: KeyCode: N scan=M`.
+- **С 2.6.31 голосовые коды не перехватываются**: `SEARCH/ASSIST/VOICE_ASSIST/HEADSETHOOK`
+  пишутся в лог (`voice key N → system assistant (pass through)`) и уходят системе
+  (`super.onKeyEvent`) — кнопка пульта открывает Google Ассистент. Остальные клавиши
+  просто логируются.
+- **Роль ассистента — у Google (katniss)**: `cmd role get-role-holders android.app.role.ASSISTANT`
+  → `com.google.android.katniss`. Лаунчер роль не держит, `AssistantActivity` не запускается.
 - Обновление APK СБРАСЫВАЕТ включённую службу доступности → `MainActivity.ensureAccessibilityService()`
   сам включает её через root (лог `AccessibilityFix … fixed=true`); то же делает
   `stage_accessibility_on` в deploy-скрипте.
 - `adb shell input keyevent 231/219` до приложения НЕ доходит: их забирает
-  `PhoneWindowManager` как глобальный ассистент. Доставляется `84` (SEARCH) и любые обычные
-  коды: `KeyDiag: key=84 scan=0 device=-1`.
-- Поэтом физическая кнопка «инжектится» скриптом `voice_button.sh`
-  (`su 0 sh /data/data/ru.azik.mytvlauncher/files/voice_button.sh` → `sleep 0.8` +
-  `input keyevent KEYCODE_SEARCH`), а `RemoteInputService` пропускает инъекции насквозь
-  (`deviceId < 0`), чтобы не было рекурсии.
-- Настоящие события (не инъекция) проверять `sendevent /dev/input/event1`: raw 217 →
-  KeyCode 84, raw 231 → KeyCode 5, raw 631 → KeyCode 20.
+  `PhoneWindowManager` как глобальный ассистент (после установки 2.6.31 это и нужно: открывается Google).
+- Легаси 2.6.15–2.6.25: `voice_button.sh` + инъекция `KEYCODE_SEARCH` +
+  `AssistantActivity` — больше не используются, но файлы остались в `files/` на приставке.
+- Настоящие события (не инъекция) проверять `sendevent /dev/input/event1`: raw 217 → KeyCode 84,
+  raw 231 → KeyCode 5, raw 631 → KeyCode 20. Реальное нажатие кнопки микрофона пульта
+  (`Vendor_0001_Product_0001.kl`: `key 217 SEARCH`, `key 231 CALL`) приходит как
+  `KeyCapture: KeyCode: 231 scan=582 device=10`.
 
 ### 5.6 Источники данных виджетов
 
@@ -325,8 +339,11 @@ curl http://<ip>:8080/status
 adb -s <serial> shell dumpsys accessibility | grep -m1 "Bound services"
 ```
 
-Тесты голоса — инъекцией (`am start -n ru.azik.mytvlauncher/.AssistantActivity`) и
-`sendevent`, а не `input keyevent 231` (не доходит).
+Тесты голоса (2.6.31): кнопку пульта проверять реальным нажатием — должен открыться Google
+Ассистент (`katniss_interactor_VoicePlateActivity`); наш поиск — `input tap` по чипу микрофона
+(первая иконка верхнего ряда, bounds `[1326,18][1422,114]`) → `beginVoice remote=false`.
+`input keyevent 231` до лаунчера не доходит (его забирает система — так и задумано),
+`input keyevent 84` по-прежнему доставляется как `device=-1`.
 
 ---
 
@@ -342,16 +359,41 @@ adb -s <serial> shell dumpsys accessibility | grep -m1 "Bound services"
 | 2.6.6–2.6.9 | контентные виджеты (Seena/ALPAC/Витрина), SmartTube, Watch Next карусели, аудио-фокус |
 | 2.6.10–2.6.14 | роль ASSISTANT, warm-up микрофона, само-починка a11y, деплой-скрипт |
 | 2.6.15–2.6.22 | борьба за микрофон с кнопки пульта: задержки 900 мс, удержание `AudioRecord`, 3 автоповтора, `voice_button.sh` + инъекция SEARCH |
+| 2.6.23–2.6.25 | диагностика маршрута (`AudioRouteDiag`), прогрев на каждый запуск, кнопка → intent вместо инъекции |
+| 2.6.26–2.6.30 | эксперименты: режим связи до прогрева, фикс «убийцы» микрофона по таймеру, свой монитор входа, wake через `MIC` — звук с кнопки не воспроизводится |
+| **2.6.31** | кнопка пульта отдана Google-ассистенту (`pass through`), наш поиск — только с экрана; диагностика выключена |
 
 ---
 
 ## 8. ТЕКУЩИЕ ПРОБЛЕМЫ / ЧТО НЕ ДОДЕЛАНО
 
-### 8.1 Физическая кнопка пульта: оверлей открывается, звука нет
+### 8.1 Физическая кнопка пульта — РЕШЕНО в 2.6.31 (кнопка отдана Google)
+
+**Решение (подтверждено пользователем 2026-12-07, сборка 2.6.31):**
+- физическая кнопка пульта → **системный Google Ассистент** (он слышит; `pass through` из `RemoteInputService`);
+- **наш** голосовой поиск → только по экранной кнопке микрофона (работает с первого раза);
+- `com.google.android.katniss` включён, роль ASSISTANT у него же; наш APK роль не держит и
+  больше не поднимает `AssistantActivity` по кнопке.
+
+Ниже — история расследования 2.6.15–2.6.30, чтобы не ходить по второму кругу.
 
 **Симптом.** Нажимаем кнопку микрофона на пульте → открывается наш оверлей «Слушаю…»,
 но распознавание получает тишину: `ERROR_NO_MATCH` (7) на всех попытках. С экранной
 кнопки микрофона всё работает с первого раза.
+
+**Что дополнительно проверено в 2.6.23–2.6.30 (и не помогло):**
+
+| Проверка | Результат |
+|---|---|
+| `AudioRouteDiag`: входы и `setPreferredDevice` | вход один — `BUILTIN_MIC id=17 @:bottom`; маршрут и так `15/17`, подмена ничего не меняет |
+| пробы матрицы на экранном пути (`mode=0`) | речь слышна: MIC 20551, VOICE_RECOGNITION 25395, DEFAULT 21910, CAMCORDER 7070 (rms) |
+| пробы матрицы на пути кнопки (`mode=3`) | все нули |
+| прогрев на каждый запуск (2.6.24) | на кнопке `gotAudio=false`, на экране `gotAudio=true` |
+| собственный `AudioRecord`, чтение всё время удержания (2.6.29) | `held rms=0` все 20+ с |
+| пробуждение источником `MIC` (2.6.30) | `wake src=MIC nonzero=0`, далее снова `error=7` |
+
+Вывод подтверждён: на X96 вход с пульта активен только в системной Google-сессии,
+сторонним клиентам HAL отдаёт нули. Маршрут и тайминги тут не при чём.
 
 **Что проверено (2.6.15–2.6.22) и не помогло:**
 
@@ -368,52 +410,52 @@ adb -s <serial> shell dumpsys accessibility | grep -m1 "Bound services"
 (`KatnissVoiceInteractionService`). Как только микрофон открывает стороннее приложение
 по кнопке — HAL отдаёт нули.
 
-**Текущее состояние на приставке (рабочая конфигурация):**
+**Текущее состояние на приставке (рабочая конфигурация, 2.6.31):**
 - `com.google.android.katniss` включён;
-- роль ASSISTANT возвращена Google (`cmd role remove-role-holder android.app.role.ASSISTANT
-  ru.azik.mytvlauncher`), `settings secure assistant` = `com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService`;
-- физическая кнопка открывает Google Ассистент (он слышит), голосовой поиск лаунчера —
-  экранной кнопкой.
+- роль ASSISTANT у Google: `cmd role get-role-holders android.app.role.ASSISTANT` →
+  `com.google.android.katniss`; `settings secure assistant` =
+  `com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService`;
+- физическая кнопка (231/scan 582) открывает Google Ассистент (он слышит), голосовой поиск
+  лаунчера — экранной кнопкой;
+- наш лаунчер по кнопке больше ничего не перехватывает: `RemoteInputService` голосовые
+  клавиши пропускает (`pass through`).
 
-**Варианты решения на будущее (в порядке перспективности):**
+**Варианты на будущее (если когда-нибудь захочется наш поиск и с пульта):**
 
-1. **Голосовой ввод через собственный `AudioRecord` + STT-сервис.** Взять PCM с
-   `AudioRecord`, отправить на внешний распознаватель (Yandex SpeechKit / Vosk / Whisper
-   локально). Публичного API «скормить поток в `SpeechRecognizer`» нет — только запись +
-   распознавание на нашей стороне. Минус: ключ/ресурсы, но полностью обходит HAL-затык.
-2. **Не перехватывать кнопку, а работать «в паре» с Google.** Оставить Google
-   ассистентом по умолчанию, а наш лаунчер слушать `VoiceInteractionService`-события
-   (нет публичного API) — тупик; либо использовать `ACTION_SEARCH` после того, как
-   пользователь закончил фразу (Google отдаёт текст только внутри своей сессии).
-3. **Смотреть `/dev/input` в обход Android.** Служба с root читает `event*` напрямую
-   (`getevent`), ловит код физической кнопки (в 2.6.12 приходил `KeyCode 231 scan=582`,
-   но это уже после маппинга; сырой код — 217 для SEARCH, проверено `sendevent`) — это
-   позволит открыть оверлей, но НЕ решает проблему тишины.
-4. **Проверить HAL-переключение.** `dumpsys media.audio_policy`/`audio_flinger` во время
-   нажатия: какой input device активен (`builtin_mic`, `hdmi_in`?), и не надо ли
-   принудительно `setPreferredDevice` у `AudioRecord`. Не проверено — следующий очевидный шаг.
-5. **Смириться** (текущая конфигурация): кнопка пульта → Google Ассистент, экранная
-   кнопка → наш поиск. Работоспособно и понятно пользователю.
+1. ~~Проверить HAL-маршрут/`setPreferredDevice`~~ — проверено в 2.6.23, маршрут уже
+   `BUILTIN_MIC`, звук не появляется.
+2. **Свой `AudioRecord` + STT** (Vosk офлайн / Yandex SpeechKit): обходит `SpeechRecognizer`,
+   но сначала надо понять, почему даже собственный клиент на пути кнопки получает нули
+   (2.6.29–2.6.30) — вероятно, вход активен только в системном voice-interaction сеансе.
+3. **`/dev/input` через root (`getevent`)** — даст событие кнопки, но не звук; как триггер
+   уже не нужен.
+4. **`deploy_new_box.py`**: отдельный флаг «кнопка → Google» не нужен — это состояние
+   системы по умолчанию (katniss + роль ASSISTANT), наш APK его не ломает.
+5. **Смириться** — то, что сделано в 2.6.31: кнопка пульта → Google Ассистент,
+   экранная кнопка → наш поиск. Работоспособно и понятно пользователю.
 
-Логи для анализа (сохранить при воспроизведении):
+Логи для проверки (2.6.31):
 
 ```bash
 adb -s <serial> logcat -c
-adb -s <serial> shell am start -n ru.azik.mytvlauncher/.AssistantActivity
-adb -s <serial> logcat -d | grep -E "KeyDiag|VoiceSearch|katniss|AudioRecord|TNG_TRANSCRIPTION"
+# кнопка пульта → должен открыться Google Ассистент
+adb -s <serial> logcat -d | grep -E "KeyCapture|katniss_interactor|RecognitionState"
+# экранная кнопка (чип микрофона) → наш поиск
+adb -s <serial> logcat -d | grep -E "beginVoice|mic warmup|readyForSpeech|retry after error"
 ```
 
-Ожидаемая цепочка: `voice key injected=true` → `KeyDiag: key=84 … device=-1` →
-`VoiceSearch: trigger remote=true settle=900ms` → `audioFocus granted=true mode=3` →
-`holding AudioRecord … true` → `starting listening client(TNG_TRANSCRIPTION)` →
-дальше либо `onRms` с ненулевыми значениями (звук есть), либо `retry after error=7` (тишина).
+Ожидаемо на кнопку: `KeyCapture: voice key 231 → system assistant (pass through)` →
+`katniss_interactor_VoicePlateActivity … onLayoutChange` → `RecognitionStateChanged : state[STARTED]`.
+Ожидаемо на экран: `beginVoice remote=false` → `warmup preferredSet=true routed=15/17` →
+`mic warmup reads=.. gotAudio=true` → `audioFocus granted=true` → `readyForSpeech in Nms` →
+`onResults withSpeech: true` и beep `/raw/success`.
 
 ### 8.2 Мелочи, которые стоит доделать
 
 - В `ui\theme\Theme.kt` и `Components.kt` часть старых комментариев в мохнатой кодировке —
   читаемость страдает, но на работу не влияет.
-- `deploy_new_box.py` не умеет включать сценарий «кнопка → Google Ассистент» явно
-  (сейчас это ручные команды, см. 8.1); можно добавить флаг.
+- `deploy_new_box.py` специально ничего для кнопки не делает: «кнопка → Google Ассистент»
+  — состояние системы по умолчанию (katniss + роль ASSISTANT), наш APK его не меняет.
 - В `SportsProvider` FotMob-ветка оставлена как эксперимент (401 на новые даты) — можно
   удалить или включить при появлении стабильного токена.
 - Виджет YouTube зависит от `yt_channel` в настройках (по умолчанию канал Google);
@@ -459,7 +501,8 @@ adb -s <serial> logcat -d | grep -E "KeyDiag|VoiceSearch|katniss|AudioRecord|TNG
 | Плитки/тема не применились | `run-as` работает только на debug-APK; проверь `launcher_ui.xml` |
 | Обои пропали | нет `wallpaper_prefs.xml` → chown (5.2) |
 | Пульт с телефона молчит | `curl :8080/status`; watchdog `ensureRunning()` перезапускает сервер каждые 15 с |
-| Кнопка пульта молчит | см. 8.1; служба a11y слетела → `MainActivity.ensureAccessibilityService()` |
+| Кнопка пульта не открывает Google | katniss выключен или роль ASSISTANT увели → `cmd role add-role-holder android.app.role.ASSISTANT com.google.android.katniss`, `settings put secure assistant com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService` |
+| Наш поиск молчит с экрана | чип микрофона → `beginVoice remote=false`; проверь `mic warmup reads=… gotAudio=…`, разрешение RECORD_AUDIO, `katniss` включён |
 | Виджет Спорт пуст | `sports_prefs.xml` пуст → нет сети/токена; кэш живёт 10 мин |
 
 ---
@@ -488,6 +531,7 @@ adb shell rm -f /data/local/tmp/mytv*.apk /data/local/tmp/mytv.part*
 
 ## 12. Пожелание
 
-Пользователь устал и ушёл спать, приставка рабочая: Google Ассистент на кнопке пульта,
-наш лаунчер на экране. Всё, что сделано, закоммичено локально. Дальше — только аккуратно:
-сначала логи, потом одна правка, потом сборка и проверка. Спокойной ночи. 🌙
+Приставка рабочая: Google Ассистент на кнопке пульта, наш лаунчер на экране (сборка 2.6.31
+установлена и проверена пользователем 2026-12-07). Правки в `launcher_repo` готовы к коммиту —
+делать только после явного «ок» пользователя. Дальше — только аккуратно: сначала логи,
+потом одна правка, потом сборка и проверка. 🌙
