@@ -8,6 +8,7 @@
   4. копирует обои в files/wallpapers/ лаунчера;
   5. заливает televizo.backup и запускает Televizo;
   6. агрессивный debloat (Tanix/Oranth/Google-мусор), с журналом для отката;
+     на сертифицированных Google TV деблоат ПОЛНОСТЬЮ отключён (0 пакетов);
   7. назначает ru.azik.mytvlauncher домашним лаунчером.
 
 Запуск:
@@ -351,6 +352,43 @@ AGGRESSIVE_PROTECT_PREFIXES = (
 # Точный белый список (приоритетнее префиксов, пополняется PROTECT).
 AGGRESSIVE_PROTECT_EXACT = set(PROTECT) | OUR_APPS
 
+# ---------------------------------------------------------------------------
+# ПРОФИЛИ УСТРОЙСТВ.
+#
+# OPEN_ANDROID    — китайские приставки (Tanix W2, X96): можно удалять стоковые
+#                   лаунчеры и Google-обвязку, как описано в DEBLOAT_*.
+# GOOGLE_CERTIFIED — сертифицированные Android TV / Google TV (Google Streamer,
+#                   Sony, Philips…): деблоат ВЫКЛЮЧЕН ПОЛНОСТЬЮ (0 пакетов к
+#                   удалению). Удаление стоковых лаунчеров/Google-пакетов на
+#                   таких приставках приводило к кирпичу.
+# ---------------------------------------------------------------------------
+PROFILE_OPEN_ANDROID = "OPEN_ANDROID"
+PROFILE_GOOGLE_CERTIFIED = "GOOGLE_CERTIFIED"
+PROFILES = (PROFILE_GOOGLE_CERTIFIED, PROFILE_OPEN_ANDROID)
+
+# Жёсткая защита для сертифицированных устройств: не удаляем и не отключаем.
+GOOGLE_CERTIFIED_PROTECT = {
+    # Стоковый лаунчер Google TV (brick-риск при удалении).
+    "com.google.android.apps.tv.launcherx",
+    "com.google.android.tvlauncher",
+    "com.google.android.leanbacklauncher",
+    # Умный дом / Chromecast built-in / Google Home.
+    "com.google.android.apps.chromecast.app",
+    "com.google.android.apps.mediashell",
+    "com.google.android.chromecast.chromecastservice",
+    "com.google.android.chromecast.chromecastservice.kirkwood",
+    "com.google.android.chromecast.chromecastservice.kirkwoodaudio",
+    "com.google.android.chromecast.chromecastserviceoverlay",
+    "com.google.android.chromecast.appstate",
+    "com.google.android.chromecast.setupcustomization",
+    "com.google.tv.settings.chromecast",
+}
+
+# Признаки сертифицированного устройства (по установленным пакетам).
+CERTIFIED_LAUNCHERX = "com.google.android.apps.tv.launcherx"
+CERTIFIED_TVLAUNCHER = "com.google.android.tvlauncher"
+CERTIFIED_MEDIASHELL = "com.google.android.apps.mediashell"
+
 
 EXPECTED_PACKAGES = {
     "app-debug.apk": LAUNCHER,
@@ -442,6 +480,8 @@ class Deploy:
     serial: str
     adb: str
     dry_run: bool = False
+    profile: str = PROFILE_OPEN_ANDROID
+    profile_override: str | None = None
     report: dict = field(default_factory=dict)
 
     def log(self, text: str) -> None:
@@ -580,15 +620,25 @@ def check_assets(args: argparse.Namespace) -> tuple[Path, list[Path], Path | Non
 
 
 # ------------------------------------------------------------------ stages ---
-def stage_device(d: Deploy) -> None:
-    d.log("\n[1/9] Проверка устройства")
+def stage_identify(d: Deploy) -> None:
+    """Читает модель/SDK и определяет профиль устройства (без изменения состояния)."""
     model = d.sh("getprop ro.product.model").strip()
     sdk = d.sh("getprop ro.build.version.sdk").strip()
     product = d.sh("getprop ro.product.name").strip()
     d.report["device"] = {"serial": d.serial, "model": model, "sdk": sdk, "product": product}
     d.log(f"    модель: {model} ({product}), Android SDK {sdk}")
+    detect_profile(d, d.profile_override)
+    d.log(f"    профиль: {d.profile} — {d.report.get('profile_reason', '')}")
+
+
+def stage_device(d: Deploy) -> None:
+    d.log("\n[1/9] Проверка устройства")
+    stage_identify(d)
+    model = d.report["device"]["model"]
     if model.lower() not in {"p281", "w2", "tanix w2"}:
         d.log("    ! Модель не Tanix W2 — продолжаю, но образ проверен на p281.")
+    if d.profile == PROFILE_GOOGLE_CERTIFIED:
+        d.log("    сертифицированное устройство: стоковый лаунчер Google TV не будет удалён.")
     d.sh_soft("input keyevent 224")      # WAKEUP
     d.sh_soft("wm dismiss-keyguard")
 
@@ -690,8 +740,55 @@ def stage_verify_install(d: Deploy, installed: list[str]) -> None:
         d.log("    ! на устройстве есть org.smarttube.stable — удалите вручную (мы ставим NoDpiTube).")
 
 
-def _is_protected(pkg: str, aggressive: bool) -> bool:
+def _all_installed(d: Deploy) -> set[str]:
+    """Все установленные пакеты (включая отключённые) — для автоопределения профиля."""
+    if d.dry_run:
+        return set()
+    pkgs: set[str] = set()
+    for line in d.sh("pm list packages").splitlines():
+        if line.startswith("package:"):
+            pkgs.add(line.split(":", 1)[1].strip().removesuffix(" (disabled)"))
+    return pkgs
+
+
+def _profile_protect(profile: str) -> set[str]:
+    """Пакеты, дополнительно защищённые профилем устройства."""
+    if profile == PROFILE_GOOGLE_CERTIFIED:
+        return GOOGLE_CERTIFIED_PROTECT
+    return set()
+
+
+def detect_profile(d: Deploy, override: str | None = None) -> str:
+    """Автоопределение профиля устройства по установленным пакетам.
+
+    `launcherx` — однозначный признак Google TV / Streamer. Просто `tvlauncher`
+    встречается и на «серых» прошивках, поэтому вторым признаком требуем
+    `mediashell` (Chromecast built-in): на китайских приставках его обычно нет.
+    """
+    if override in PROFILES:
+        d.profile = override
+        reason = "задан вручную (--profile)"
+    else:
+        pkgs = _all_installed(d)
+        if CERTIFIED_LAUNCHERX in pkgs:
+            d.profile = PROFILE_GOOGLE_CERTIFIED
+            reason = f"найден {CERTIFIED_LAUNCHERX}"
+        elif CERTIFIED_TVLAUNCHER in pkgs and CERTIFIED_MEDIASHELL in pkgs:
+            d.profile = PROFILE_GOOGLE_CERTIFIED
+            reason = f"найдены {CERTIFIED_TVLAUNCHER} + {CERTIFIED_MEDIASHELL}"
+        else:
+            d.profile = PROFILE_OPEN_ANDROID
+            reason = "лаунчеров Google TV не найдено"
+    d.report["profile"] = d.profile
+    d.report["profile_reason"] = reason
+    return d.profile
+
+
+def _is_protected(pkg: str, aggressive: bool,
+                  profile: str = PROFILE_OPEN_ANDROID) -> bool:
     """Пакет из белого списка: его нельзя ни удалять, ни отключать."""
+    if pkg in _profile_protect(profile):
+        return True
     if pkg in AGGRESSIVE_PROTECT_EXACT or pkg in OUR_APPS:
         return True
     if not aggressive:
@@ -718,6 +815,20 @@ def stage_debloat(d: Deploy, enabled: bool, aggressive: bool = False,
     if not enabled:
         d.log("    пропущено (--no-debloat)")
         return []
+    if d.profile == PROFILE_GOOGLE_CERTIFIED:
+        # СЕРТИФИЦИРОВАННЫЕ УСТРОЙСТВА: деблоат выключен ПОЛНОСТЬЮ.
+        # В прошлом удаление Google-пакетов (видео, feedback, partnersetup…)
+        # превратило Google Streamer в кирпич, поэтому здесь мы не вызываем
+        # ни `pm uninstall`, ни `pm disable-user` ни для одного пакета.
+        d.log("    деблоат ОТКЛЮЧЁН: сертифицированное устройство (GOOGLE_CERTIFIED)")
+        d.log("    БУДЕТ УДАЛЕНО: 0 (на сертифицированных устройствах деблоат отключен в целях безопасности)")
+        d.report["debloat_disabled_by_profile"] = True
+        d.report["planned"] = []
+        d.report["removed_user0"] = []
+        d.report["disabled"] = []
+        return []
+
+    d.log("    профиль OPEN_ANDROID: стоковые лаунчеры не защищены (можно удалять)")
 
     if d.dry_run:
         d.log(f"    белый список: {len(PROTECT)} точных пакетов + "
@@ -742,17 +853,17 @@ def stage_debloat(d: Deploy, enabled: bool, aggressive: bool = False,
         # Whitelist-подход: всё, что не защищено и не наше, — под нож.
         targets = [
             pkg for pkg in sorted(all_pkgs)
-            if pkg not in disabled_now and not _is_protected(pkg, True)
+            if pkg not in disabled_now and not _is_protected(pkg, True, d.profile)
         ]
     else:
         targets = [
             pkg for pkg in sorted(all_pkgs)
             if pkg not in disabled_now
-            and not _is_protected(pkg, False)
+            and not _is_protected(pkg, False, d.profile)
             and (pkg in DEBLOAT_EXACT or any(pkg.startswith(pref) for pref in DEBLOAT_PREFIX))
         ]
 
-    protected_installed = sorted(p for p in all_pkgs if _is_protected(p, aggressive))
+    protected_installed = sorted(p for p in all_pkgs if _is_protected(p, aggressive, d.profile))
     d.log(f"    ЗАЩИЩЕНО (белый список): {len(protected_installed)}")
     for pkg in protected_installed:
         d.log(f"    ✓ {pkg}")
@@ -996,22 +1107,66 @@ def stage_accessibility_on(d: Deploy) -> None:
     d.report["assistant_role"] = LAUNCHER in holders
     d.log(f"    {'✓' if d.report['accessibility_ok'] else '!'} служба: {enabled or 'null'}")
     d.log(f"    {'✓' if d.report['assistant_role'] else '!'} роль ASSISTANT: {holders.strip() or '—'}")
+    if not d.report["accessibility_ok"]:
+        d.log("    ! служба выключена. На Android 14 без root включите вручную:")
+        d.log("      Настройки → Специальные возможности → «Мой ТВ — пульт» → Включить")
+        d.report.setdefault("manual_steps", []).append(
+            "Настройки → Специальные возможности → «Мой ТВ — пульт» → Включить"
+        )
+
+
+def stage_permissions(d: Deploy) -> None:
+    d.log("\n[9/9] Разрешения лаунчера")
+    if d.dry_run:
+        d.log(f"    [dry] pm grant {LAUNCHER} android.permission.RECORD_AUDIO")
+        return
+    # RECORD_AUDIO — dangerous-разрешение: на ТВ системный диалог неудобен, выдаём через adb.
+    ok, out = d.sh_soft(f"pm grant {LAUNCHER} android.permission.RECORD_AUDIO")
+    d.log(f"    {'✓' if ok else '!'} RECORD_AUDIO (микрофон для голосового поиска)")
+    if not ok:
+        d.log(f"      {out.strip()[:120]}")
+        d.report.setdefault("warnings", []).append("Не выдано разрешение RECORD_AUDIO")
+    granted = "granted=true" in d.sh_soft(
+        f"dumpsys package {LAUNCHER} | grep -m1 android.permission.RECORD_AUDIO"
+    )[1]
+    d.report["mic_granted"] = granted
+    d.log(f"    {'✓' if granted else '!'} проверка: RECORD_AUDIO granted={granted}")
 
 
 def stage_home(d: Deploy) -> None:
     d.log("\n[3.5/9] Домашний лаунчер (до удаления стоковых)")
     if d.dry_run:
         d.log(f"    [dry] cmd package set-home-activity {LAUNCHER_ACTIVITY}")
+        d.log(f"    [dry] cmd role add-role-holder android.app.role.HOME {LAUNCHER}")
         return
-    ok, out = d.sh_soft(f"cmd package set-home-activity {LAUNCHER_ACTIVITY}")
-    if not ok or "Success" not in out:
-        ok2, out2 = d.sh_soft(f"pm set-home-activity {LAUNCHER_ACTIVITY}")
-        if not ok2:
-            d.log(f"    ! не удалось назначить лаунчер: {out2}")
-            d.report.setdefault("warnings", []).append("Не назначен домашний лаунчер")
-    resolved = d.sh("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
-    d.report["home_resolved"] = LAUNCHER in resolved
+    # Android 9–14: сначала пробуем роль HOME, затем прямую команду пакетного менеджера.
+    # На Android 14 нужен и роль, и явный set-home-activity: одного мало.
+    commands = [
+        f"cmd role add-role-holder android.app.role.HOME {LAUNCHER}",
+        f"cmd package set-home-activity --user 0 {LAUNCHER_ACTIVITY}",
+        f"cmd package set-home-activity {LAUNCHER_ACTIVITY}",
+        f"pm set-home-activity {LAUNCHER_ACTIVITY}",
+    ]
+    for command in commands:
+        ok, out = d.sh_soft(command)
+        d.log(f"    {'✓' if ok else '·'} {command} → {(out.strip().splitlines() or [''])[-1][:90]}")
+        if ok and "Success" in out:
+            break
+    resolved = d.sh(
+        "cmd package resolve-activity --brief -a android.intent.action.MAIN "
+        "-c android.intent.category.HOME"
+    )
+    home_ok = LAUNCHER in resolved
+    d.report["home_resolved"] = home_ok
     d.log(f"    HOME → {resolved.strip().splitlines()[-1] if resolved.strip() else '?'}")
+    if not home_ok:
+        d.log("    ! лаунчер не назначен автоматически. Вручную на приставке:")
+        d.log("      Настройки → Приложения → Приложения по умолчанию → Домашний экран → «Мой ТВ».")
+        d.log("      Либо: Настройки → Система → Дом → «Мой ТВ» (название зависит от прошивки).")
+        d.report.setdefault("warnings", []).append("Не назначен домашний лаунчер")
+        d.report.setdefault("manual_steps", []).append(
+            "Настройки → Приложения по умолчанию → Домашний экран → «Мой ТВ»"
+        )
     d.sh_soft(f"am start -n {LAUNCHER_ACTIVITY}")
     time.sleep(4)
     resumed = d.sh_soft("dumpsys activity activities | grep -m1 mResumedActivity")[1]
@@ -1056,6 +1211,13 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="только показать, что будет удалено и что защищено (ничего не меняет)",
     )
+    parser.add_argument(
+        "--profile",
+        choices=("auto", "google", "open"),
+        default="auto",
+        help="профиль устройства: auto — определить по пакетам; google — сертифицированный "
+             "Google TV (лаунчер и умный дом защищены); open — китайская приставка",
+    )
     parser.add_argument("--restore", metavar="REPORT_JSON", help="включить пакеты из отчёта деплоя")
     args = parser.parse_args(argv)
 
@@ -1064,7 +1226,9 @@ def main(argv: list[str] | None = None) -> int:
 
     adb = find_adb()
     serial = pick_serial(adb, args.serial)
-    d = Deploy(serial=serial, adb=adb, dry_run=args.dry_run)
+    override = {"google": PROFILE_GOOGLE_CERTIFIED,
+                "open": PROFILE_OPEN_ANDROID}.get(args.profile)
+    d = Deploy(serial=serial, adb=adb, dry_run=args.dry_run, profile_override=override)
 
     if DEFAULT_LOG.exists():
         DEFAULT_LOG.write_text("", encoding="utf-8")
@@ -1079,6 +1243,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.list_only:
         # Безопасный просмотр плана: ничего не устанавливаем и не удаляем.
+        stage_identify(d)
         stage_debloat(d, enabled=True, aggressive=args.aggressive, list_only=True)
         _write_report(d, args)
         return 0
@@ -1106,6 +1271,7 @@ def main(argv: list[str] | None = None) -> int:
         stage_wallpapers(d, wall_dir, args.skip_wallpapers)
         stage_televizo(d, backup, args.skip_televizo)
         stage_accessibility_on(d)
+        stage_permissions(d)
     except KeyboardInterrupt:
         d.log("\nПрервано пользователем.")
         return 130

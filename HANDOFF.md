@@ -535,3 +535,23 @@ adb shell rm -f /data/local/tmp/mytv*.apk /data/local/tmp/mytv.part*
 установлена и проверена пользователем 2026-12-07). Правки в `launcher_repo` готовы к коммиту —
 делать только после явного «ок» пользователя. Дальше — только аккуратно: сначала логи,
 потом одна правка, потом сборка и проверка. 🌙
+
+## 13. Версия 3.1 — Google Streamer, Android 14 (08.12.2026)
+
+Что поменялось:
+- **Адаптивность (`ui/TvDensity.kt`, `TvAdaptive`)**: плотность подменяется так, чтобы логическая ширина всегда была 1280 dp. На Streamer поверхность 1920×1080 при density 320 dpi (960 dp) → принудительно 1280 dp (density 1.5), как на Tanix (1080p/240 dpi). Плитки/виджеты/шрифты (sp) масштабируются вместе.
+- **HOME на Android 14**: манифест уже содержит HOME-фильтр; добавлен `priority=1000`, но Android 14 на Google TV игнорирует priority и держит `com.google.android.apps.tv.launcherx` (её фильтр priority=2). `cmd package set-home-activity` пишет Success, но резолв не меняется; отключение launcherx уводит HOME в `setupwraith`, а не в нас. Поэтому при запуске лаунчер показывает диалог «Сделать „Мой ТВ“ домашним экраном?» (`HomeRole.request`: RoleManager → настройки Home). В `deploy_new_box.py` `stage_home` пробует role + set-home-activity и печатает ручную инструкцию; `stage_permissions` выдаёт RECORD_AUDIO.
+- **Power/Reboot**: `ShellActions.hasRoot` (su + `id`, таймаут 2 с) кэшируется; без root кнопки питания/перезагрузки на экране не показываются (на Streamer root нет).
+- **Служба доступности**: на Android 14 `settings put secure enabled_accessibility_services …` работает из shell без root; `deploy` делает это. `MainActivity` больше не пытается «самолечиться» без root (раньше `su`-команда тихо падала). Захват ленты NoDpiTube проверен: события приходят, парсер понимает формат Streamer («FastGoodCuisine   4,5 млн   9 мес. назад»).
+- **Виджет YouTube**: карточки без сети показывают нейтральную заглушку (тёмная плитка + ▶ и номер), а не красные буквы; обложки подтягиваются с i.ytimg.com через `YouTubeResolver` (innertube, таймауты 2.5/3.5 с, прокси NoDpiTube 127.0.0.1:8881 как запасной путь). **На Streamer без DPI-bypass (VPN/ByeByeDPI) запросы к youtube.com/i.ytimg.com и TMDB режутся провайдером** — тогда виджет честно пишет «Нет данных — проверьте сеть», как и фильмы.
+- Версия: versionCode 73 / versionName 3.1. APK: `apks/app-3.1.apk` (MD5 7E7CD894975220467102FC51FC4B338A).
+
+## 14. Версия 3.2 — HOME-перехват, баннеры фильмов, микрофон (08.12.2026)
+
+- **HOME на Google TV**: система не даёт сменить лаунчер ни role, ни set-home-activity. Перехватываем дома сами: RemoteInputService (a11y) получает KEYCODE_HOME в onKeyEvent и, главное, видит появление в фокусе com.google.android.apps.tv.launcherx/com.google.android.tvlauncher/setupwraith по TYPE_WINDOW_STATE_CHANGED — и сразу поднимает наш MainActivity (ringLauncherToFront, cooldown 1.2 с, не трогает выключенный экран). MainActivity: excludeFromRecents=true, lwaysRetainTaskState=true. Диалог «Сделать домашним» показывается один раз и запоминается в launcher_ui → home_prompt_shown.
+- **Seena/Alpac**: если Watch Next пуст, MoviesWidget рисует баннер EmptyAppBanner «Открыть Seena/ALPAC» (градиент, ▶, подпись), клик открывает само приложение; каталог TMDB/TVMaze обновляется каждые 10 минут (VPN/сеть поднимаются позже). На Streamer с VPN Watch Next уже отдаёт реальные карточки («Мстители: Доктор Дум», «Дюна: Часть третья» и т.п.).
+- **Микрофон на Streamer**: в VoiceSearchController.start() перед стартом отменяется прошлая сессия (cancel, 
+eleaseHeldRecord, bandonAudioFocus); фокус AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE и MODE_IN_COMMUNICATION берутся ДО прогрева; 
+eleaseAssistantMic() best-effort убивает фоновые процессы com.google.android.katniss и googlequicksearchbox (KILL_BACKGROUND_PROCESSES, root не нужен), прогрев до 1.2 с.
+- Версия: versionCode 74 / versionName 3.2. APK: pks/app-3.2.apk (MD5 F5A12435492802EBEE61955106BF699F).
+- Важно: после db install -r включить службу доступности заново — settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService и ccessibility_enabled 1 (иначе HOME-перехват и лента YouTube не работают).
