@@ -609,3 +609,12 @@ eleaseAssistantMic() best-effort убивает фоновые процессы 
   adb -s 61231HFAG1GTNX shell cmd appops set ru.azik.mytvlauncher WAKE_LOCK allow
   adb -s 61231HFAG1GTNX shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"
   ```
+
+## 18. Версия 3.5 — карусель виджетов, обложки, HOME-перехват (08.12.2026)
+
+- **Карусель**: на главном включённые виджеты показываются по одному, крупно (высота 316dp), и автоматически сменяются каждые `carousel_seconds` секунд (настройка: 5/10/15/30/Выкл, по умолчанию 10). Ручное управление: RIGHT/LEFT — остановить автосмену и переключить виджет (появляются точки-индикаторы), DOWN — войти в контент (карточки листаются RIGHT/LEFT), BACK из контента — вернуть фокус на виджет (карусель не меняется).
+- **Фокус**: карусель держит невидимый «якорь» `Box(1dp, focusRequester, onPreviewKeyEvent)`, а контент виджета — не `.focusable()`, поэтому DOWN с якоря попадает в карточки, а не на плитки приложений.
+- **Обложки новостей**: парсер выбирает картинку в порядке `media:content` (максимальная ширина) → `enclosure` → первое `<img>` в описании (с width ≥ 400 из атрибутов); на экран выводится только изображение шире 500px, иначе — тёмная подложка с иконкой газеты. `MediaThumb` ретраи 3×3 c (Wi-Fi Streamer просыпается позже первого кадра).
+- **HOME-перехват**: в настройках тумблер «Агрессивный перехват Home (Google TV)» (`launcher_ui/aggressive_home`, по умолчанию включён). `RemoteInputService` слушает `TYPE_WINDOW_STATE_CHANGED`: если launcherx/tvlauncher получает фокус — немедленно возвращает наш лаунчер либо через `performGlobalAction(GLOBAL_ACTION_HOME)`. На китайских ТВ-боксах тумблер можно выключить — обычный HOME работает через keep-alive.
+- **Проверено на Streamer**: сборка 3.5 (77) установлена; авто-смена Крипта→Витрина ТВ; RIGHT/LEFT переключают, DOWN входит в карточку новости, OK открывает `ArticleActivity` (лог `NewsWidget: open The Guardian: browser=false`), BACK возвращает фокус на карусель; 13 обложек новостей закэшированы (`files/coin-icons/news-*.png`); запуск launcherx вручную через 2 с возвращает наш лаунчер; FATAL нет.
+- Версия: versionCode 77 / versionName 3.5. APK: `apks/app-3.5.apk`.

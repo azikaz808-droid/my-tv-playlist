@@ -58,3 +58,7 @@ deploy_new_box.log
 
 # Обои раздаются локально в образе, не тянем картинки в GitHub
 /wallpapers/
+
+# SDK/toolchain, создаётся локально
+/.android-home/
+/.gradle-home/
