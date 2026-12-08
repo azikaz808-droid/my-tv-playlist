@@ -565,3 +565,23 @@ eleaseAssistantMic() best-effort убивает фоновые процессы 
 - **Лаунчер**: каталог виджетов + «news» первым, включён по умолчанию (versionCode 75); для существующих установок одноразовая миграция вставляет «Новости» в начало списка (флаг `widgets_news_migrated`). Фоновое обновление — при старте/возврате и далее каждые 30 минут (`LaunchedEffect(prefs.widgets, prefs.newsSources)`).
 - Проверено на Streamer: 4 ленты дают 30/100/40/45 новостей → merged 60; карточки с обложками (i.guim.co.uk, meduza.io) и подписями; клик открывает встроенную читалку, «Назад» возвращает на рабочий стол; FATAL нет.
 - Версия: versionCode 75 / versionName 3.3. APK: `apks/app-3.3.apk`.
+
+## 16. Версия 3.3.1 — закрепление HOME после обновления APK (08.12.2026)
+
+- **Симптом**: после `adb install -r apks/app-3.3.apk` Google Streamer (Android 14) перестал открывать наш лаунчер по HOME, хотя приложение работало из `am start`. Причина не в краше: при обновлении пакета система снимает флаг службы доступности (`enabled_accessibility_services` = `null`), а вместе с ним умирает HOME-перехват из 3.2 (роль HOME на Google TV системе не отдаёт — она остаётся у `com.google.android.apps.tv.launcherx`).
+- **`deploy_new_box.py`**: добавлен шаг `[9.5/9] stage_home_final` — выполняется в самом конце, после установки всех APK и разрешений:
+  - `cmd role add-role-holder android.app.role.HOME ru.azik.mytvlauncher`;
+  - `cmd package set-home-activity --user 0 ru.azik.mytvlauncher/.MainActivity` (и без `--user 0`, и `pm set-home-activity` как запасные);
+  - до трёх попыток с паузой 2 с и проверкой `resolve-activity -a MAIN -c HOME`;
+  - затем перепроверка службы доступности: если выключена — `settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService` и `accessibility_enabled 1`, лог `[9.5/9] служба доступности: …`;
+  - при неудаче печатает ручную инструкцию и добавляет её в `manual_steps` отчёта (`deploy_report.json`).
+- **Честная оговорка**: на Google Streamer команды `role add-role-holder` и `set-home-activity` отвечают `Success`, но `resolve-activity` продолжает возвращать `launcherx` (`isDefault=true`). Рабочий механизм остаётся прежним — перехват HOME службой доступности; поэтому главное после каждого `adb install -r` — снова включить службу.
+- **Ручная установка/обновление** (если без скрипта):
+  ```powershell
+  adb -s 61231HFAG1GTNX install -r apks/app-3.3.apk
+  adb -s 61231HFAG1GTNX shell cmd role add-role-holder android.app.role.HOME ru.azik.mytvlauncher
+  adb -s 61231HFAG1GTNX shell cmd package set-home-activity ru.azik.mytvlauncher/.MainActivity
+  adb -s 61231HFAG1GTNX shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"
+  ```
+  Либо на приставке: Настройки → Приложения → Приложения по умолчанию → Домашний экран → «Мой ТВ» (на Google TV: Настройки → Система → Дом).
+- **Проверено на Streamer**: виджет «Новости» — карточки Meduza («Телескоп «Нэнси Роман» прислал первые снимки…») и The Guardian с подписями «Meduza · 24 мин назад» / «The Guardian · 30 мин назад»; тап по карточке Meduza открыл `ArticleActivity` (WebView загрузил meduza.io, chromium-лог), BACK вернул на рабочий стол; после повторного включения службы доступности HOME снова открывает наш `MainActivity` (t162), FATAL нет.

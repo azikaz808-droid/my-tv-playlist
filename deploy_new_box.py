@@ -1133,14 +1133,8 @@ def stage_permissions(d: Deploy) -> None:
     d.log(f"    {'✓' if granted else '!'} проверка: RECORD_AUDIO granted={granted}")
 
 
-def stage_home(d: Deploy) -> None:
-    d.log("\n[3.5/9] Домашний лаунчер (до удаления стоковых)")
-    if d.dry_run:
-        d.log(f"    [dry] cmd package set-home-activity {LAUNCHER_ACTIVITY}")
-        d.log(f"    [dry] cmd role add-role-holder android.app.role.HOME {LAUNCHER}")
-        return
-    # Android 9–14: сначала пробуем роль HOME, затем прямую команду пакетного менеджера.
-    # На Android 14 нужен и роль, и явный set-home-activity: одного мало.
+def _assign_home(d: Deploy, quiet: bool = False) -> bool:
+    """Пробует назначить наш лаунчер HOME. Android 14: роль + явный set-home-activity."""
     commands = [
         f"cmd role add-role-holder android.app.role.HOME {LAUNCHER}",
         f"cmd package set-home-activity --user 0 {LAUNCHER_ACTIVITY}",
@@ -1149,28 +1143,89 @@ def stage_home(d: Deploy) -> None:
     ]
     for command in commands:
         ok, out = d.sh_soft(command)
-        d.log(f"    {'✓' if ok else '·'} {command} → {(out.strip().splitlines() or [''])[-1][:90]}")
-        if ok and "Success" in out:
-            break
+        if not quiet:
+            d.log(f"    {'✓' if ok else '·'} {command} → {(out.strip().splitlines() or [''])[-1][:90]}")
     resolved = d.sh(
         "cmd package resolve-activity --brief -a android.intent.action.MAIN "
         "-c android.intent.category.HOME"
     )
-    home_ok = LAUNCHER in resolved
+    return LAUNCHER in resolved
+
+
+def _home_manual_instructions(d: Deploy, reason: str) -> None:
+    """Печатает и сохраняет в отчёт ручную инструкцию по назначению HOME."""
+    d.log(f"    ! {reason}")
+    d.log("      Вручную через ADB:")
+    d.log(f"        adb -s {d.serial} shell cmd role add-role-holder android.app.role.HOME {LAUNCHER}")
+    d.log(f"        adb -s {d.serial} shell cmd package set-home-activity {LAUNCHER_ACTIVITY}")
+    d.log("      Либо на приставке: Настройки → Приложения → Приложения по умолчанию →")
+    d.log("      Домашний экран → «Мой ТВ» (на Google TV: Настройки → Система → Дом).")
+    d.report.setdefault("manual_steps", []).append(
+        f"Домашний экран: adb shell cmd package set-home-activity {LAUNCHER_ACTIVITY}; "
+        f"adb shell cmd role add-role-holder android.app.role.HOME {LAUNCHER}; "
+        f"если Home всё ещё чужой — включить службу: adb shell settings put secure "
+        f"enabled_accessibility_services {LAUNCHER}/ru.azik.mytvlauncher.remote.RemoteInputService"
+    )
+
+
+def stage_home(d: Deploy) -> None:
+    d.log("\n[3.5/9] Домашний лаунчер (до удаления стоковых)")
+    if d.dry_run:
+        d.log(f"    [dry] cmd role add-role-holder android.app.role.HOME {LAUNCHER}")
+        d.log(f"    [dry] cmd package set-home-activity {LAUNCHER_ACTIVITY}")
+        return
+    home_ok = _assign_home(d)
+    resolved = d.sh(
+        "cmd package resolve-activity --brief -a android.intent.action.MAIN "
+        "-c android.intent.category.HOME"
+    )
     d.report["home_resolved"] = home_ok
     d.log(f"    HOME → {resolved.strip().splitlines()[-1] if resolved.strip() else '?'}")
     if not home_ok:
-        d.log("    ! лаунчер не назначен автоматически. Вручную на приставке:")
-        d.log("      Настройки → Приложения → Приложения по умолчанию → Домашний экран → «Мой ТВ».")
-        d.log("      Либо: Настройки → Система → Дом → «Мой ТВ» (название зависит от прошивки).")
+        _home_manual_instructions(d, "лаунчер не назначен автоматически.")
         d.report.setdefault("warnings", []).append("Не назначен домашний лаунчер")
-        d.report.setdefault("manual_steps", []).append(
-            "Настройки → Приложения по умолчанию → Домашний экран → «Мой ТВ»"
-        )
     d.sh_soft(f"am start -n {LAUNCHER_ACTIVITY}")
     time.sleep(4)
     resumed = d.sh_soft("dumpsys activity activities | grep -m1 mResumedActivity")[1]
     d.report["launcher_resumed"] = LAUNCHER in resumed
+
+
+def stage_home_final(d: Deploy) -> None:
+    """Android 14 после обновления APK может сбросить роль HOME — закрепляем в конце."""
+    d.log("\n[9.5/9] Домашний лаунчер — финальное закрепление после установки")
+    if d.dry_run:
+        d.log(f"    [dry] cmd role add-role-holder android.app.role.HOME {LAUNCHER}")
+        d.log(f"    [dry] cmd package set-home-activity {LAUNCHER_ACTIVITY}")
+        return
+    home_ok = False
+    for attempt in range(1, 4):
+        home_ok = _assign_home(d, quiet=attempt > 1)
+        if home_ok:
+            break
+        d.log(f"    · попытка {attempt}: HOME ещё чужой, повтор через 2 с")
+        time.sleep(2)
+    d.report["home_resolved_final"] = home_ok
+    if home_ok:
+        d.log(f"    ✓ HOME → {LAUNCHER_ACTIVITY}")
+    else:
+        _home_manual_instructions(d, "после установки APK система всё ещё держит чужой HOME.")
+        d.report.setdefault("warnings", []).append("HOME после установки не закрепился")
+
+    # Android 14 снимает и флажок службы доступности при обновлении пакета. Без неё на
+    # Google Streamer HOME не перехватывается (роль HOME система не отдаёт) — включаем заново.
+    comp = f"{LAUNCHER}/ru.azik.mytvlauncher.remote.RemoteInputService"
+    enabled = d.sh("settings get secure enabled_accessibility_services").strip()
+    if comp not in enabled:
+        d.log("    · служба доступности выключена после обновления APK — включаем заново")
+        d.sh(f"settings put secure enabled_accessibility_services '{comp}'")
+        d.sh("settings put secure accessibility_enabled 1")
+        time.sleep(2)
+        enabled = d.sh("settings get secure enabled_accessibility_services").strip()
+    a11y_ok = comp in enabled
+    d.report["accessibility_ok_final"] = a11y_ok
+    d.log(f"    {'✓' if a11y_ok else '!'} служба доступности: {enabled or 'null'}")
+    if not a11y_ok:
+        d.report.setdefault("warnings", []).append("Служба доступности после установки не включилась")
 
 
 def restore(d: Deploy, report_path: Path) -> None:
@@ -1272,6 +1327,9 @@ def main(argv: list[str] | None = None) -> int:
         stage_televizo(d, backup, args.skip_televizo)
         stage_accessibility_on(d)
         stage_permissions(d)
+        # Android 14 после `adb install -r` может сбросить роль HOME — закрепляем в самом конце,
+        # когда все APK уже стоят и система перестала трогать выбор домашнего экрана.
+        stage_home_final(d)
     except KeyboardInterrupt:
         d.log("\nПрервано пользователем.")
         return 130
