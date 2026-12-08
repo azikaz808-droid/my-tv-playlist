@@ -555,3 +555,13 @@ eleaseHeldRecord, bandonAudioFocus); фокус AUDIOFOCUS_GAIN_TRANSIENT_EXCLU
 eleaseAssistantMic() best-effort убивает фоновые процессы com.google.android.katniss и googlequicksearchbox (KILL_BACKGROUND_PROCESSES, root не нужен), прогрев до 1.2 с.
 - Версия: versionCode 74 / versionName 3.2. APK: pks/app-3.2.apk (MD5 F5A12435492802EBEE61955106BF699F).
 - Важно: после db install -r включить службу доступности заново — settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService и ccessibility_enabled 1 (иначе HOME-перехват и лента YouTube не работают).
+
+## 15. Версия 3.3 — виджет «Новости» (08.12.2026)
+
+- **Источники RSS**: Meduza (`https://meduza.io/rss/all`), Novaya Gazeta Europe (`https://novayagazeta.eu/feed/rss`), BBC Russian (`https://feeds.bbci.co.uk/russian/rss.xml`), The Guardian World (`https://www.theguardian.com/world/rss`). В настройках лаунчера — раздел «Новости — RSS-источники» с тумблерами (минимум один включён).
+- **`data/NewsProvider.kt`**: разбор `XmlPullParser` (RSS 2.0 + Atom), заголовок/издание/ссылка/картинка/время; картинки — `enclosure`, `media:content`, `media:thumbnail`, а если нет — `<img src>` из `description`. Важно: парсер не namespace-aware, поэтому теги сравниваются по локальному имени (`parser.name.substringAfter(':')`), иначе `media:content` не находится. Слияние всех лент, дедуп по ссылке, сортировка по дате, кэш 60 новостей в SharedPreferences (`news_prefs`), TTL 30 минут.
+- **`ui/MediaWidgets.kt` → `NewsWidget`**: LazyRow до 7 карточек; картинка фоном под градиентом снизу, без картинки — градиент темы + иконка газеты (`LauncherIcons.Newspaper`); заголовок 3 строки, подпись «Издание · 2 ч назад»; фокус D-pad — scale 1.05, рамка accent и тень (Liquid Glass). Клик открывает статью.
+- **Браузера на Streamer нет**: `ACTION_VIEW` резолвится в `com.android.tv.frameworkpackagestubs/.Stubs$BrowserStub`. Поэтому `openNewsArticle()` сначала проверяет реальный браузер (`resolveActivity` + `<queries>` в манифесте), а если его нет — открывает `ArticleActivity` (WebView, тёмный фон, заголовок/источник, «Назад — закрыть»).
+- **Лаунчер**: каталог виджетов + «news» первым, включён по умолчанию (versionCode 75); для существующих установок одноразовая миграция вставляет «Новости» в начало списка (флаг `widgets_news_migrated`). Фоновое обновление — при старте/возврате и далее каждые 30 минут (`LaunchedEffect(prefs.widgets, prefs.newsSources)`).
+- Проверено на Streamer: 4 ленты дают 30/100/40/45 новостей → merged 60; карточки с обложками (i.guim.co.uk, meduza.io) и подписями; клик открывает встроенную читалку, «Назад» возвращает на рабочий стол; FATAL нет.
+- Версия: versionCode 75 / versionName 3.3. APK: `apks/app-3.3.apk`.
