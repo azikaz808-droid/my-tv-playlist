@@ -585,3 +585,27 @@ eleaseAssistantMic() best-effort убивает фоновые процессы 
   ```
   Либо на приставке: Настройки → Приложения → Приложения по умолчанию → Домашний экран → «Мой ТВ» (на Google TV: Настройки → Система → Дом).
 - **Проверено на Streamer**: виджет «Новости» — карточки Meduza («Телескоп «Нэнси Роман» прислал первые снимки…») и The Guardian с подписями «Meduza · 24 мин назад» / «The Guardian · 30 мин назад»; тап по карточке Meduza открыл `ArticleActivity` (WebView загрузил meduza.io, chromium-лог), BACK вернул на рабочий стол; после повторного включения службы доступности HOME снова открывает наш `MainActivity` (t162), FATAL нет.
+
+## 17. Версия 3.4 — Keep-Alive: HOME без ADB (08.12.2026)
+
+- **Симптом**: с подключённым ADB HOME открывает наш лаунчер идеально; стоит отключить ADB — Google TV (Android 14) «душит» приложение, служба доступности отваливается, HOME снова уходит в `launcherx`. Это не баг перехвата, а энергосбережение: процесс лаунчера выгружается, а вместе с ним умирает и `RemoteInputService` (роль HOME система нашему приложению не отдаёт).
+- **`keepalive/KeepAliveService.kt`** (новый): foreground-сервис «Мой ТВ работает», `START_STICKY`, низкоприоритетное молчаливое уведомление (канал `keep_alive`, `IMPORTANCE_MIN`, id 771, `VISIBILITY_SECRET`), `onTaskRemoved` перезапускает себя, если лаунчер вычистили из недавних. Ничего не делает в фоне — только держит процесс. На Android 14 стартует с типом `specialUse` (манифест: `foregroundServiceType="specialUse"` + `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`).
+- **Запуск**: из `MainActivity.onCreate` (после `ensureAccessibilityService()`) и best-effort из `RemoteInputService.onServiceConnected`. `enabled=true` по умолчанию.
+- **Манифест**: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`; в `<application>` добавлен `android:persistent="true"` (best-effort: на несистемных приложениях система может игнорировать, но установку не ломает — проверено).
+- **`deploy_new_box.py`**: новый шаг `[9.6/9] Энергосбережение` (после разрешений, до финального HOME):
+  - `dumpsys deviceidle whitelist +ru.azik.mytvlauncher`;
+  - `cmd appops set ru.azik.mytvlauncher RUN_IN_BACKGROUND allow`;
+  - `cmd appops set ru.azik.mytvlauncher WAKE_LOCK allow`;
+  - проверка `dumpsys deviceidle whitelist` и `appops get`, результат в отчёт (`battery_whitelisted`, `appops_run_in_background`, `appops_wake_lock`), предупреждение при неудаче;
+  - `stage_permissions` дополнительно выдаёт `POST_NOTIFICATIONS`.
+- **Проверено на Streamer**: `dumpsys activity services` → `isForeground=true foregroundId=771 types=0x40000000 (specialUse)`; whitelist `user,ru.azik.mytvlauncher,10119`; `RUN_IN_BACKGROUND: allow`, `WAKE_LOCK: allow`; `am kill ru.azik.mytvlauncher` процесс не убил (pid 4175 жив, сервис на месте); HOME → `ru.azik.mytvlauncher/.MainActivity`. FATAL нет.
+- Версия: versionCode 76 / versionName 3.4. APK: `apks/app-3.4.apk` (MD5 F58C25C64A752BA2DA3CC880EEF830A7).
+- **Ручные команды** (если без скрипта):
+  ```powershell
+  adb -s 61231HFAG1GTNX install -r apks/app-3.4.apk
+  adb -s 61231HFAG1GTNX shell pm grant ru.azik.mytvlauncher android.permission.POST_NOTIFICATIONS
+  adb -s 61231HFAG1GTNX shell dumpsys deviceidle whitelist +ru.azik.mytvlauncher
+  adb -s 61231HFAG1GTNX shell cmd appops set ru.azik.mytvlauncher RUN_IN_BACKGROUND allow
+  adb -s 61231HFAG1GTNX shell cmd appops set ru.azik.mytvlauncher WAKE_LOCK allow
+  adb -s 61231HFAG1GTNX shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"
+  ```

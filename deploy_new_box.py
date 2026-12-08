@@ -1120,6 +1120,9 @@ def stage_permissions(d: Deploy) -> None:
     if d.dry_run:
         d.log(f"    [dry] pm grant {LAUNCHER} android.permission.RECORD_AUDIO")
         return
+    # POST_NOTIFICATIONS (Android 13+): без него FGS-уведомление keep-alive не видно.
+    notif_ok, _ = d.sh_soft(f"pm grant {LAUNCHER} android.permission.POST_NOTIFICATIONS")
+    d.log(f"    {'✓' if notif_ok else '·'} POST_NOTIFICATIONS (keep-alive уведомление)")
     # RECORD_AUDIO — dangerous-разрешение: на ТВ системный диалог неудобен, выдаём через adb.
     ok, out = d.sh_soft(f"pm grant {LAUNCHER} android.permission.RECORD_AUDIO")
     d.log(f"    {'✓' if ok else '!'} RECORD_AUDIO (микрофон для голосового поиска)")
@@ -1188,6 +1191,45 @@ def stage_home(d: Deploy) -> None:
     time.sleep(4)
     resumed = d.sh_soft("dumpsys activity activities | grep -m1 mResumedActivity")[1]
     d.report["launcher_resumed"] = LAUNCHER in resumed
+
+
+def stage_battery(d: Deploy) -> None:
+    """Android 14 (Google TV) душит лаунчер без ADB: Doze + appops.
+
+    Whitelist Doze и разрешения appops не дают системе выгружать процесс лаунчера,
+    а вместе с ним — службу доступности, которая перехватывает HOME.
+    """
+    d.log("\n[9.6/9] Энергосбережение: Doze whitelist и appops")
+    if d.dry_run:
+        d.log(f"    [dry] dumpsys deviceidle whitelist +{LAUNCHER}")
+        d.log(f"    [dry] cmd appops set {LAUNCHER} RUN_IN_BACKGROUND allow")
+        d.log(f"    [dry] cmd appops set {LAUNCHER} WAKE_LOCK allow")
+        return
+    commands = [
+        f"dumpsys deviceidle whitelist +{LAUNCHER}",
+        f"cmd appops set {LAUNCHER} RUN_IN_BACKGROUND allow",
+        f"cmd appops set {LAUNCHER} WAKE_LOCK allow",
+    ]
+    for command in commands:
+        ok, out = d.sh_soft(command)
+        tail = (out.strip().splitlines() or [""])[-1][:80]
+        d.log(f"    {'✓' if ok else '·'} {command} → {tail}")
+
+    whitelisted = LAUNCHER in d.sh_soft("dumpsys deviceidle whitelist")[1]
+    run_bg = d.sh_soft(f"cmd appops get {LAUNCHER} RUN_IN_BACKGROUND")[1]
+    wake = d.sh_soft(f"cmd appops get {LAUNCHER} WAKE_LOCK")[1]
+    battery_ok = whitelisted and "allow" in run_bg and "allow" in wake
+    d.report["battery_whitelisted"] = whitelisted
+    d.report["appops_run_in_background"] = "allow" in run_bg
+    d.report["appops_wake_lock"] = "allow" in wake
+    d.log(
+        f"    {'✓' if battery_ok else '!'} whitelist={whitelisted} "
+        f"RUN_IN_BACKGROUND={'allow' in run_bg} WAKE_LOCK={'allow' in wake}"
+    )
+    if not battery_ok:
+        d.report.setdefault("warnings", []).append(
+            "Энергосбережение: не все ограничения сняты — HOME может слетать без ADB"
+        )
 
 
 def stage_home_final(d: Deploy) -> None:
@@ -1327,6 +1369,7 @@ def main(argv: list[str] | None = None) -> int:
         stage_televizo(d, backup, args.skip_televizo)
         stage_accessibility_on(d)
         stage_permissions(d)
+        stage_battery(d)
         # Android 14 после `adb install -r` может сбросить роль HOME — закрепляем в самом конце,
         # когда все APK уже стоят и система перестала трогать выбор домашнего экрана.
         stage_home_final(d)
