@@ -62,3 +62,5 @@ deploy_new_box.log
 # SDK/toolchain, создаётся локально
 /.android-home/
 /.gradle-home/
+
+selftest_result.json
