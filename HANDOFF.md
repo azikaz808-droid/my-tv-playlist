@@ -1,203 +1,203 @@
-# HANDOFF · «Мой ТВ бокс» · лаунчер 2.6.31
+﻿# HANDOFF В· В«РњРѕР№ РўР’ Р±РѕРєСЃВ» В· Р»Р°СѓРЅС‡РµСЂ 2.6.31
 
-> Файл для следующего агента (и для себя после паузы). Здесь всё, что нужно, чтобы
-> продолжить работу, не сломав уже работающую приставку.
-> Последнее обновление: 2026-12-07, вечер (сборка 2.6.31 — вопрос с физической кнопкой
-> пульта закрыт). Приставка у пользователя: **X96 M200A (Android 14)**.
+> Р¤Р°Р№Р» РґР»СЏ СЃР»РµРґСѓСЋС‰РµРіРѕ Р°РіРµРЅС‚Р° (Рё РґР»СЏ СЃРµР±СЏ РїРѕСЃР»Рµ РїР°СѓР·С‹). Р—РґРµСЃСЊ РІСЃС‘, С‡С‚Рѕ РЅСѓР¶РЅРѕ, С‡С‚РѕР±С‹
+> РїСЂРѕРґРѕР»Р¶РёС‚СЊ СЂР°Р±РѕС‚Сѓ, РЅРµ СЃР»РѕРјР°РІ СѓР¶Рµ СЂР°Р±РѕС‚Р°СЋС‰СѓСЋ РїСЂРёСЃС‚Р°РІРєСѓ.
+> РџРѕСЃР»РµРґРЅРµРµ РѕР±РЅРѕРІР»РµРЅРёРµ: 2026-12-07, РІРµС‡РµСЂ (СЃР±РѕСЂРєР° 2.6.31 вЂ” РІРѕРїСЂРѕСЃ СЃ С„РёР·РёС‡РµСЃРєРѕР№ РєРЅРѕРїРєРѕР№
+> РїСѓР»СЊС‚Р° Р·Р°РєСЂС‹С‚). РџСЂРёСЃС‚Р°РІРєР° Сѓ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ: **X96 M200A (Android 14)**.
 
 ---
 
-## 0. Главное в двух абзацах
+## 0. Р“Р»Р°РІРЅРѕРµ РІ РґРІСѓС… Р°Р±Р·Р°С†Р°С…
 
-`D:\AI\DeepSeek\mytvbox` — «золотой образ»: один скрипт `deploy_new_box.py` разворачивает
-новую приставку (9 APK, плитки, обои, Televizo, debloat, наш лаунчер как HOME). Лаунчер
-живёт в отдельном репозитории `D:\AI\DeepSeek\mytvbox\launcher_repo`, текущая версия
-**2.6.31** (versionCode 68), собирается локально без Android Studio (JDK/SDK лежат в
+`D:\AI\DeepSeek\mytvbox` вЂ” В«Р·РѕР»РѕС‚РѕР№ РѕР±СЂР°Р·В»: РѕРґРёРЅ СЃРєСЂРёРїС‚ `deploy_new_box.py` СЂР°Р·РІРѕСЂР°С‡РёРІР°РµС‚
+РЅРѕРІСѓСЋ РїСЂРёСЃС‚Р°РІРєСѓ (9 APK, РїР»РёС‚РєРё, РѕР±РѕРё, Televizo, debloat, РЅР°С€ Р»Р°СѓРЅС‡РµСЂ РєР°Рє HOME). Р›Р°СѓРЅС‡РµСЂ
+Р¶РёРІС‘С‚ РІ РѕС‚РґРµР»СЊРЅРѕРј СЂРµРїРѕР·РёС‚РѕСЂРёРё `D:\AI\DeepSeek\mytvbox\launcher_repo`, С‚РµРєСѓС‰Р°СЏ РІРµСЂСЃРёСЏ
+**2.6.31** (versionCode 68), СЃРѕР±РёСЂР°РµС‚СЃСЏ Р»РѕРєР°Р»СЊРЅРѕ Р±РµР· Android Studio (JDK/SDK Р»РµР¶Р°С‚ РІ
 `.toolchain\`).
 
-Работает: главный экран с тремя виджетами (погода/крипта/спорт), темы (9), карусели
-Seena/ALPAC из системного Watch Next, YouTube-RSS, каналы Витрины, голос с экранной
-кнопки, пульт с телефона через root. **Физическая кнопка микрофона на пульте (с 2.6.31)
-отдана системному Google-ассистенту** — на прошивке X96 звук с пульта получает только
-Google-сессия, наш поиск остался на экранной кнопке. История — раздел 8.1.
+Р Р°Р±РѕС‚Р°РµС‚: РіР»Р°РІРЅС‹Р№ СЌРєСЂР°РЅ СЃ С‚СЂРµРјСЏ РІРёРґР¶РµС‚Р°РјРё (РїРѕРіРѕРґР°/РєСЂРёРїС‚Р°/СЃРїРѕСЂС‚), С‚РµРјС‹ (9), РєР°СЂСѓСЃРµР»Рё
+Seena/ALPAC РёР· СЃРёСЃС‚РµРјРЅРѕРіРѕ Watch Next, YouTube-RSS, РєР°РЅР°Р»С‹ Р’РёС‚СЂРёРЅС‹, РіРѕР»РѕСЃ СЃ СЌРєСЂР°РЅРЅРѕР№
+РєРЅРѕРїРєРё, РїСѓР»СЊС‚ СЃ С‚РµР»РµС„РѕРЅР° С‡РµСЂРµР· root. **Р¤РёР·РёС‡РµСЃРєР°СЏ РєРЅРѕРїРєР° РјРёРєСЂРѕС„РѕРЅР° РЅР° РїСѓР»СЊС‚Рµ (СЃ 2.6.31)
+РѕС‚РґР°РЅР° СЃРёСЃС‚РµРјРЅРѕРјСѓ Google-Р°СЃСЃРёСЃС‚РµРЅС‚Сѓ** вЂ” РЅР° РїСЂРѕС€РёРІРєРµ X96 Р·РІСѓРє СЃ РїСѓР»СЊС‚Р° РїРѕР»СѓС‡Р°РµС‚ С‚РѕР»СЊРєРѕ
+Google-СЃРµСЃСЃРёСЏ, РЅР°С€ РїРѕРёСЃРє РѕСЃС‚Р°Р»СЃСЏ РЅР° СЌРєСЂР°РЅРЅРѕР№ РєРЅРѕРїРєРµ. РСЃС‚РѕСЂРёСЏ вЂ” СЂР°Р·РґРµР» 8.1.
 
 ---
 
-## 1. Что лежит в папке
+## 1. Р§С‚Рѕ Р»РµР¶РёС‚ РІ РїР°РїРєРµ
 
 ```
 D:\AI\DeepSeek\mytvbox\
-├─ HANDOFF.md                  ← этот файл
-├─ deploy_new_box.py           ← zero-touch развёртывание (753+ строк)
-├─ apks\                       ← 13 файлов (см. ниже)
-├─ wallpapers\                 ← 49 картинок для ТВ
-├─ launcher_repo\              ← исходники лаунчера (git, отдельный репозиторий)
-├─ _audit\                     ← мои рабочие скрипты (диагностика, push APK, тесты)
-├─ .toolchain\                 ← JDK 17 + Android SDK (в .gitignore, на ТВ не копируется)
-├─ .gradle-home\               ← кэш Gradle (в .gitignore)
-├─ tools\                      ← вспомогательные python-скрипты
-├─ deploy_report.json          ← отчёт последнего деплоя (откат debloat)
-└─ deploy_new_box.log          ← лог последнего деплоя
+в”њв”Ђ HANDOFF.md                  в†ђ СЌС‚РѕС‚ С„Р°Р№Р»
+в”њв”Ђ deploy_new_box.py           в†ђ zero-touch СЂР°Р·РІС‘СЂС‚С‹РІР°РЅРёРµ (753+ СЃС‚СЂРѕРє)
+в”њв”Ђ apks\                       в†ђ 13 С„Р°Р№Р»РѕРІ (СЃРј. РЅРёР¶Рµ)
+в”њв”Ђ wallpapers\                 в†ђ 49 РєР°СЂС‚РёРЅРѕРє РґР»СЏ РўР’
+в”њв”Ђ launcher_repo\              в†ђ РёСЃС…РѕРґРЅРёРєРё Р»Р°СѓРЅС‡РµСЂР° (git, РѕС‚РґРµР»СЊРЅС‹Р№ СЂРµРїРѕР·РёС‚РѕСЂРёР№)
+в”њв”Ђ _audit\                     в†ђ РјРѕРё СЂР°Р±РѕС‡РёРµ СЃРєСЂРёРїС‚С‹ (РґРёР°РіРЅРѕСЃС‚РёРєР°, push APK, С‚РµСЃС‚С‹)
+в”њв”Ђ .toolchain\                 в†ђ JDK 17 + Android SDK (РІ .gitignore, РЅР° РўР’ РЅРµ РєРѕРїРёСЂСѓРµС‚СЃСЏ)
+в”њв”Ђ .gradle-home\               в†ђ РєСЌС€ Gradle (РІ .gitignore)
+в”њв”Ђ tools\                      в†ђ РІСЃРїРѕРјРѕРіР°С‚РµР»СЊРЅС‹Рµ python-СЃРєСЂРёРїС‚С‹
+в”њв”Ђ deploy_report.json          в†ђ РѕС‚С‡С‘С‚ РїРѕСЃР»РµРґРЅРµРіРѕ РґРµРїР»РѕСЏ (РѕС‚РєР°С‚ debloat)
+в””в”Ђ deploy_new_box.log          в†ђ Р»РѕРі РїРѕСЃР»РµРґРЅРµРіРѕ РґРµРїР»РѕСЏ
 ```
 
-`apks\`: `app-debug.apk` (наш лаунчер 2.6.22), `app-debug-2.6.13.apk`, `app-debug-2.6.12.apk`,
-`app-debug-2.5.10.apk` (архив), `NoDpiTube.apk` (43 МБ, YouTube), `Seena.apk` (79 МБ),
-`Alpac.apk`, `Телевизо`→`Televizo.apk`, `Витрина ТВ.apk`, `Файловый менеджер + .apk`,
-`NetFix.apk` (ставится, не настраивается), `dddplaer.apk` (ставится, не на плитках),
-`televizo.backup` (плейлист + «Избранное» + EPG).
+`apks\`: `app-debug.apk` (РЅР°С€ Р»Р°СѓРЅС‡РµСЂ 2.6.22), `app-debug-2.6.13.apk`, `app-debug-2.6.12.apk`,
+`app-debug-2.5.10.apk` (Р°СЂС…РёРІ), `NoDpiTube.apk` (43 РњР‘, YouTube), `Seena.apk` (79 РњР‘),
+`Alpac.apk`, `РўРµР»РµРІРёР·Рѕ`в†’`Televizo.apk`, `Р’РёС‚СЂРёРЅР° РўР’.apk`, `Р¤Р°Р№Р»РѕРІС‹Р№ РјРµРЅРµРґР¶РµСЂ + .apk`,
+`NetFix.apk` (СЃС‚Р°РІРёС‚СЃСЏ, РЅРµ РЅР°СЃС‚СЂР°РёРІР°РµС‚СЃСЏ), `dddplaer.apk` (СЃС‚Р°РІРёС‚СЃСЏ, РЅРµ РЅР° РїР»РёС‚РєР°С…),
+`televizo.backup` (РїР»РµР№Р»РёСЃС‚ + В«РР·Р±СЂР°РЅРЅРѕРµВ» + EPG).
 
 ---
 
-## 2. Деплой новой приставки
+## 2. Р”РµРїР»РѕР№ РЅРѕРІРѕР№ РїСЂРёСЃС‚Р°РІРєРё
 
-### 2.1 USB (как в образе)
+### 2.1 USB (РєР°Рє РІ РѕР±СЂР°Р·Рµ)
 
 ```powershell
 cd D:\AI\DeepSeek\mytvbox
 python deploy_new_box.py
 ```
 
-Флаги: `--dry-run`, `--serial <serial>`, `--no-debloat`, `--skip-install`,
+Р¤Р»Р°РіРё: `--dry-run`, `--serial <serial>`, `--no-debloat`, `--skip-install`,
 `--skip-televizo`, `--opacity 0.5`, `--restore deploy_report.json`.
 
-Этапы (`stage_*` в `deploy_new_box.py`):
+Р­С‚Р°РїС‹ (`stage_*` РІ `deploy_new_box.py`):
 
-| # | Функция | Что делает |
+| # | Р¤СѓРЅРєС†РёСЏ | Р§С‚Рѕ РґРµР»Р°РµС‚ |
 |---|---|---|
-| 1 | `stage_device` | проверка adb/root, артефакты, free space |
-| 2 | `stage_install` | 9 APK через `adb install -r -d` (fallback `-d -r`) |
-| 3 | `stage_verify_install` | проверка пакетов |
-| 4 | `stage_debloat` | `pm uninstall --user 0` для магазинного софта (`REMOVE_USER`) + `pm disable-user` для `DEBLOAT_EXACT` |
-| 5 | `stage_prefs` | плитки/виджеты через `run-as` + `launcher_ui.xml` (base64 в shell) |
-| 6 | `stage_wallpapers` | push обоев + `su 0 chown -R <uid>:<uid>` |
-| 7 | `stage_televizo` | backup в `/sdcard/Download/` + инструкция ручного восстановления |
-| 8 | `stage_accessibility_on` | включает `RemoteInputService`, роль ASSISTANT, `settings secure assistant` |
+| 1 | `stage_device` | РїСЂРѕРІРµСЂРєР° adb/root, Р°СЂС‚РµС„Р°РєС‚С‹, free space |
+| 2 | `stage_install` | 9 APK С‡РµСЂРµР· `adb install -r -d` (fallback `-d -r`) |
+| 3 | `stage_verify_install` | РїСЂРѕРІРµСЂРєР° РїР°РєРµС‚РѕРІ |
+| 4 | `stage_debloat` | `pm uninstall --user 0` РґР»СЏ РјР°РіР°Р·РёРЅРЅРѕРіРѕ СЃРѕС„С‚Р° (`REMOVE_USER`) + `pm disable-user` РґР»СЏ `DEBLOAT_EXACT` |
+| 5 | `stage_prefs` | РїР»РёС‚РєРё/РІРёРґР¶РµС‚С‹ С‡РµСЂРµР· `run-as` + `launcher_ui.xml` (base64 РІ shell) |
+| 6 | `stage_wallpapers` | push РѕР±РѕРµРІ + `su 0 chown -R <uid>:<uid>` |
+| 7 | `stage_televizo` | backup РІ `/sdcard/Download/` + РёРЅСЃС‚СЂСѓРєС†РёСЏ СЂСѓС‡РЅРѕРіРѕ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёСЏ |
+| 8 | `stage_accessibility_on` | РІРєР»СЋС‡Р°РµС‚ `RemoteInputService`, СЂРѕР»СЊ ASSISTANT, `settings secure assistant` |
 | 9 | `stage_home` | `cmd package set-home-activity ru.azik.mytvlauncher/.MainActivity` |
 
-### 2.2 Wi-Fi / Android TV (без USB-ADB)
+### 2.2 Wi-Fi / Android TV (Р±РµР· USB-ADB)
 
 ```powershell
-adb pair <ip>:<pair-port>      # код с экрана ТВ: Настройки → Отладка → Беспроводная отладка
+adb pair <ip>:<pair-port>      # РєРѕРґ СЃ СЌРєСЂР°РЅР° РўР’: РќР°СЃС‚СЂРѕР№РєРё в†’ РћС‚Р»Р°РґРєР° в†’ Р‘РµСЃРїСЂРѕРІРѕРґРЅР°СЏ РѕС‚Р»Р°РґРєР°
 adb connect <ip>:<port>
-adb devices                    # должен появиться <ip>:<port>  device
+adb devices                    # РґРѕР»Р¶РµРЅ РїРѕСЏРІРёС‚СЊСЃСЏ <ip>:<port>  device
 python deploy_new_box.py --serial <ip>:<port>
 ```
 
-**Важно:** беспроводной adb нестабилен, `adb push` больших APK часто обрывается
-(`error: closed`). Рабочий рецепт — нарезка файла и склейка на устройстве:
+**Р’Р°Р¶РЅРѕ:** Р±РµСЃРїСЂРѕРІРѕРґРЅРѕР№ adb РЅРµСЃС‚Р°Р±РёР»РµРЅ, `adb push` Р±РѕР»СЊС€РёС… APK С‡Р°СЃС‚Рѕ РѕР±СЂС‹РІР°РµС‚СЃСЏ
+(`error: closed`). Р Р°Р±РѕС‡РёР№ СЂРµС†РµРїС‚ вЂ” РЅР°СЂРµР·РєР° С„Р°Р№Р»Р° Рё СЃРєР»РµР№РєР° РЅР° СѓСЃС‚СЂРѕР№СЃС‚РІРµ:
 
 ```powershell
 python _audit\push_apk.py launcher_repo\app\build\outputs\apk\debug\app-debug.apk mytv_v261
 ```
 
-Скрипт режет APK по 2 МБ, кладёт в `/data/local/tmp/mytv_v261.partN`, склеивает
-`cat`-ом, сверяет MD5 и делает `su 0 pm install -r -d`.
+РЎРєСЂРёРїС‚ СЂРµР¶РµС‚ APK РїРѕ 2 РњР‘, РєР»Р°РґС‘С‚ РІ `/data/local/tmp/mytv_v261.partN`, СЃРєР»РµРёРІР°РµС‚
+`cat`-РѕРј, СЃРІРµСЂСЏРµС‚ MD5 Рё РґРµР»Р°РµС‚ `su 0 pm install -r -d`.
 
-На X96 root есть всегда (`su 0 <cmd>`), проверено: `su -c` НЕ работает
-(`su: invalid uid/gid '-c'`), нужен синтаксис `su 0 ...`.
+РќР° X96 root РµСЃС‚СЊ РІСЃРµРіРґР° (`su 0 <cmd>`), РїСЂРѕРІРµСЂРµРЅРѕ: `su -c` РќР• СЂР°Р±РѕС‚Р°РµС‚
+(`su: invalid uid/gid '-c'`), РЅСѓР¶РµРЅ СЃРёРЅС‚Р°РєСЃРёСЃ `su 0 ...`.
 
 ---
 
-## 3. Архитектура лаунчера (2.6.22)
+## 3. РђСЂС…РёС‚РµРєС‚СѓСЂР° Р»Р°СѓРЅС‡РµСЂР° (2.6.22)
 
-Пакет: `ru.azik.mytvlauncher`, `compileSdk 34`, `minSdk 23`, `targetSdk 30`, Kotlin + Compose
-(BOM 2024.06.00), JVM 17. Подпись — debug keystore (`keystore.jks`, alias `mytv`).
+РџР°РєРµС‚: `ru.azik.mytvlauncher`, `compileSdk 34`, `minSdk 23`, `targetSdk 30`, Kotlin + Compose
+(BOM 2024.06.00), JVM 17. РџРѕРґРїРёСЃСЊ вЂ” debug keystore (`keystore.jks`, alias `mytv`).
 
-### 3.1 Карта файлов
+### 3.1 РљР°СЂС‚Р° С„Р°Р№Р»РѕРІ
 
 ```
 app\src\main\java\ru\azik\mytvlauncher\
-├─ MainActivity.kt            Activity + watchdog пульта, immersive, само-починка a11y
-├─ AssistantActivity.kt       легаси 2.6.15–2.6.25 (роль ASSISTANT); с 2.6.31 не запускается (см. 8.1)
-├─ data\
-│   ├─ AppRepository.kt       список установленных приложений, имена/иконки
-│   ├─ ChannelsProvider.kt    каналы Витрины ТВ (интент с channel_title), SmartTube, deep links
-│   ├─ CryptoProvider.kt      CoinGecko: 17 монет, спарклайны, кэш 10 мин
-│   ├─ MoviesProvider.kt      TMDB (now_playing/top_rated) → фолбэк TVMaze, кэш по kind
-│   ├─ NetworkStatus.kt       Wi-Fi/Ethernet статус
-│   ├─ ShellActions.kt        su 0 обёртки: keyevent, reboot, reboot -p
-│   ├─ SportsProvider.kt      FotMob/Flashscore/IBU/FIS, кэш 10 мин, русские имена клубов
-│   ├─ SystemActions.kt       «Все приложения», голосовой поиск
-│   ├─ TilePrefs.kt           порядок/скрытые/extra плиток
-│   ├─ TvListingsProvider.kt  Watch Next: preview_program через android.media.tv
-│   ├─ VoiceButtonScript.kt   легаси: выкладывает assets/voice_button.sh (инъекция SEARCH); с 2.6.31 не используется
-│   ├─ WallpaperProvider.kt   случайные обои из files/wallpapers
-│   ├─ WeatherProvider.kt     Open-Meteo, Смоленск, 7 дней
-│   └─ YouTubeProvider.kt     RSS канала → 3 видео
-├─ remote\RemoteInputService.kt  AccessibilityService: D-pad/голос с телефона + перехват клавиш
-├─ ui\                        HomeScreen (38 КБ!), Components, Icons, SettingsDialog,
-│                             MediaWidgets, SportsWidget, CryptoWidget, WeatherWidget,
-│                             VoiceOverlay, VoiceMenuDialog, TileMenuDialog, TileEditorDialog,
-│                             AllAppsScreen, CoinIcons, YouTubeLogo, theme\Theme.kt
-├─ voice\VoiceSearchController.kt  SpeechRecognizer + AudioRecord + аудио-фокус
-└─ web\RemoteServer.kt        HTTP-пульт на :8080 (HTML/JS внутри)
+в”њв”Ђ MainActivity.kt            Activity + watchdog РїСѓР»СЊС‚Р°, immersive, СЃР°РјРѕ-РїРѕС‡РёРЅРєР° a11y
+в”њв”Ђ AssistantActivity.kt       Р»РµРіР°СЃРё 2.6.15вЂ“2.6.25 (СЂРѕР»СЊ ASSISTANT); СЃ 2.6.31 РЅРµ Р·Р°РїСѓСЃРєР°РµС‚СЃСЏ (СЃРј. 8.1)
+в”њв”Ђ data\
+в”‚   в”њв”Ђ AppRepository.kt       СЃРїРёСЃРѕРє СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅС‹С… РїСЂРёР»РѕР¶РµРЅРёР№, РёРјРµРЅР°/РёРєРѕРЅРєРё
+в”‚   в”њв”Ђ ChannelsProvider.kt    РєР°РЅР°Р»С‹ Р’РёС‚СЂРёРЅС‹ РўР’ (РёРЅС‚РµРЅС‚ СЃ channel_title), SmartTube, deep links
+в”‚   в”њв”Ђ CryptoProvider.kt      CoinGecko: 17 РјРѕРЅРµС‚, СЃРїР°СЂРєР»Р°Р№РЅС‹, РєСЌС€ 10 РјРёРЅ
+в”‚   в”њв”Ђ MoviesProvider.kt      TMDB (now_playing/top_rated) в†’ С„РѕР»Р±СЌРє TVMaze, РєСЌС€ РїРѕ kind
+в”‚   в”њв”Ђ NetworkStatus.kt       Wi-Fi/Ethernet СЃС‚Р°С‚СѓСЃ
+в”‚   в”њв”Ђ ShellActions.kt        su 0 РѕР±С‘СЂС‚РєРё: keyevent, reboot, reboot -p
+в”‚   в”њв”Ђ SportsProvider.kt      FotMob/Flashscore/IBU/FIS, РєСЌС€ 10 РјРёРЅ, СЂСѓСЃСЃРєРёРµ РёРјРµРЅР° РєР»СѓР±РѕРІ
+в”‚   в”њв”Ђ SystemActions.kt       В«Р’СЃРµ РїСЂРёР»РѕР¶РµРЅРёСЏВ», РіРѕР»РѕСЃРѕРІРѕР№ РїРѕРёСЃРє
+в”‚   в”њв”Ђ TilePrefs.kt           РїРѕСЂСЏРґРѕРє/СЃРєСЂС‹С‚С‹Рµ/extra РїР»РёС‚РѕРє
+в”‚   в”њв”Ђ TvListingsProvider.kt  Watch Next: preview_program С‡РµСЂРµР· android.media.tv
+в”‚   в”њв”Ђ VoiceButtonScript.kt   Р»РµРіР°СЃРё: РІС‹РєР»Р°РґС‹РІР°РµС‚ assets/voice_button.sh (РёРЅСЉРµРєС†РёСЏ SEARCH); СЃ 2.6.31 РЅРµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ
+в”‚   в”њв”Ђ WallpaperProvider.kt   СЃР»СѓС‡Р°Р№РЅС‹Рµ РѕР±РѕРё РёР· files/wallpapers
+в”‚   в”њв”Ђ WeatherProvider.kt     Open-Meteo, РЎРјРѕР»РµРЅСЃРє, 7 РґРЅРµР№
+в”‚   в””в”Ђ YouTubeProvider.kt     RSS РєР°РЅР°Р»Р° в†’ 3 РІРёРґРµРѕ
+в”њв”Ђ remote\RemoteInputService.kt  AccessibilityService: D-pad/РіРѕР»РѕСЃ СЃ С‚РµР»РµС„РѕРЅР° + РїРµСЂРµС…РІР°С‚ РєР»Р°РІРёС€
+в”њв”Ђ ui\                        HomeScreen (38 РљР‘!), Components, Icons, SettingsDialog,
+в”‚                             MediaWidgets, SportsWidget, CryptoWidget, WeatherWidget,
+в”‚                             VoiceOverlay, VoiceMenuDialog, TileMenuDialog, TileEditorDialog,
+в”‚                             AllAppsScreen, CoinIcons, YouTubeLogo, theme\Theme.kt
+в”њв”Ђ voice\VoiceSearchController.kt  SpeechRecognizer + AudioRecord + Р°СѓРґРёРѕ-С„РѕРєСѓСЃ
+в””в”Ђ web\RemoteServer.kt        HTTP-РїСѓР»СЊС‚ РЅР° :8080 (HTML/JS РІРЅСѓС‚СЂРё)
 ```
 
-### 3.2 Главный экран
+### 3.2 Р“Р»Р°РІРЅС‹Р№ СЌРєСЂР°РЅ
 
-- Часы 90sp + дата; справа 5 круглых/прямых кнопок: Микрофон, Wi-Fi/LAN, Настройки,
-  Power (`su 0 reboot -p`), Reboot (`su 0 reboot`) — всё в стиле Liquid Glass
-  (`GlassSurface`/`SquareChip`/`GlassCircle` в `Components.kt`).
-- Ряд виджетов: до 3 штук из пула `WidgetCatalog` (`ui\HomeScreen.kt`): `weather`,
-  `crypto`, `sport`, `youtube`, `movies_seena`, `movies_alpac`, `channels`. Выбор
-  хранится в `launcher_ui.xml` (`widgets=weather|crypto|sport`), лимит 3.
-- `widget_opacity` — 0.10…1.0, применяется контейнером `Box(cell.alpha())`;
-  `icon_opacity` — 0.10…1.0, применяется к подложке И иконке/подписи плитки, а также
-  ко всем верхним кнопкам и служебным плиткам «Трансляция»/«Все приложения».
-- Плитки: `TileSize = 136.dp`, карусель `LazyRow` с `contentPadding = 28.dp`,
-  фокус увеличивает на 5 %, рамка не клипается (padding на панели, а не на корне).
-- Режим перемещения: long-press по плитке → меню («Переместить»/«Скрыть»/«Отмена»);
-  в режиме перемещения фокус на оверлее, ← → двигают плитку на любое число позиций,
-  Back сохраняет порядок в `launcher_tiles.xml`.
-- Темы: 9 палитр в `ui\theme\Theme.kt` (`TvPalette` + `LocalTvPalette` + `MaterialTheme`):
-  Тёмно-синяя (по умолчанию), Чёрная (OLED), Светлая, Светло-бежевая, Малиновая,
-  Тёмно-коричневая, Неон, Изумруд, Графит. Хранится в `launcher_ui.xml`, ключ `theme`.
-- Обои: `WallpaperProvider` + нейтральный scrim (`0x40/0x26/0x4D 000000`) — цвет темы
-  обои НЕ тонирует.
+- Р§Р°СЃС‹ 90sp + РґР°С‚Р°; СЃРїСЂР°РІР° 5 РєСЂСѓРіР»С‹С…/РїСЂСЏРјС‹С… РєРЅРѕРїРѕРє: РњРёРєСЂРѕС„РѕРЅ, Wi-Fi/LAN, РќР°СЃС‚СЂРѕР№РєРё,
+  Power (`su 0 reboot -p`), Reboot (`su 0 reboot`) вЂ” РІСЃС‘ РІ СЃС‚РёР»Рµ Liquid Glass
+  (`GlassSurface`/`SquareChip`/`GlassCircle` РІ `Components.kt`).
+- Р СЏРґ РІРёРґР¶РµС‚РѕРІ: РґРѕ 3 С€С‚СѓРє РёР· РїСѓР»Р° `WidgetCatalog` (`ui\HomeScreen.kt`): `weather`,
+  `crypto`, `sport`, `youtube`, `movies_seena`, `movies_alpac`, `channels`. Р’С‹Р±РѕСЂ
+  С…СЂР°РЅРёС‚СЃСЏ РІ `launcher_ui.xml` (`widgets=weather|crypto|sport`), Р»РёРјРёС‚ 3.
+- `widget_opacity` вЂ” 0.10вЂ¦1.0, РїСЂРёРјРµРЅСЏРµС‚СЃСЏ РєРѕРЅС‚РµР№РЅРµСЂРѕРј `Box(cell.alpha())`;
+  `icon_opacity` вЂ” 0.10вЂ¦1.0, РїСЂРёРјРµРЅСЏРµС‚СЃСЏ Рє РїРѕРґР»РѕР¶РєРµ Р РёРєРѕРЅРєРµ/РїРѕРґРїРёСЃРё РїР»РёС‚РєРё, Р° С‚Р°РєР¶Рµ
+  РєРѕ РІСЃРµРј РІРµСЂС…РЅРёРј РєРЅРѕРїРєР°Рј Рё СЃР»СѓР¶РµР±РЅС‹Рј РїР»РёС‚РєР°Рј В«РўСЂР°РЅСЃР»СЏС†РёСЏВ»/В«Р’СЃРµ РїСЂРёР»РѕР¶РµРЅРёСЏВ».
+- РџР»РёС‚РєРё: `TileSize = 136.dp`, РєР°СЂСѓСЃРµР»СЊ `LazyRow` СЃ `contentPadding = 28.dp`,
+  С„РѕРєСѓСЃ СѓРІРµР»РёС‡РёРІР°РµС‚ РЅР° 5 %, СЂР°РјРєР° РЅРµ РєР»РёРїР°РµС‚СЃСЏ (padding РЅР° РїР°РЅРµР»Рё, Р° РЅРµ РЅР° РєРѕСЂРЅРµ).
+- Р РµР¶РёРј РїРµСЂРµРјРµС‰РµРЅРёСЏ: long-press РїРѕ РїР»РёС‚РєРµ в†’ РјРµРЅСЋ (В«РџРµСЂРµРјРµСЃС‚РёС‚СЊВ»/В«РЎРєСЂС‹С‚СЊВ»/В«РћС‚РјРµРЅР°В»);
+  РІ СЂРµР¶РёРјРµ РїРµСЂРµРјРµС‰РµРЅРёСЏ С„РѕРєСѓСЃ РЅР° РѕРІРµСЂР»РµРµ, в†ђ в†’ РґРІРёРіР°СЋС‚ РїР»РёС‚РєСѓ РЅР° Р»СЋР±РѕРµ С‡РёСЃР»Рѕ РїРѕР·РёС†РёР№,
+  Back СЃРѕС…СЂР°РЅСЏРµС‚ РїРѕСЂСЏРґРѕРє РІ `launcher_tiles.xml`.
+- РўРµРјС‹: 9 РїР°Р»РёС‚СЂ РІ `ui\theme\Theme.kt` (`TvPalette` + `LocalTvPalette` + `MaterialTheme`):
+  РўС‘РјРЅРѕ-СЃРёРЅСЏСЏ (РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ), Р§С‘СЂРЅР°СЏ (OLED), РЎРІРµС‚Р»Р°СЏ, РЎРІРµС‚Р»Рѕ-Р±РµР¶РµРІР°СЏ, РњР°Р»РёРЅРѕРІР°СЏ,
+  РўС‘РјРЅРѕ-РєРѕСЂРёС‡РЅРµРІР°СЏ, РќРµРѕРЅ, РР·СѓРјСЂСѓРґ, Р“СЂР°С„РёС‚. РҐСЂР°РЅРёС‚СЃСЏ РІ `launcher_ui.xml`, РєР»СЋС‡ `theme`.
+- РћР±РѕРё: `WallpaperProvider` + РЅРµР№С‚СЂР°Р»СЊРЅС‹Р№ scrim (`0x40/0x26/0x4D 000000`) вЂ” С†РІРµС‚ С‚РµРјС‹
+  РѕР±РѕРё РќР• С‚РѕРЅРёСЂСѓРµС‚.
 
-### 3.3 Пульт с телефона
+### 3.3 РџСѓР»СЊС‚ СЃ С‚РµР»РµС„РѕРЅР°
 
-`web\RemoteServer.kt` слушает `:8080`: `/`, `/status`, `/key?c=`, `/tap?x&y`, `/swipe`,
-`/cursor`, `/voice`, `/home`, `/back`, `/vol`. Навигация идёт `ShellActions.keyEvent()`
-= `su 0 input keyevent <code>` (работает в чужих приложениях), фолбэк — `input keyevent`.
-Проверка: `curl http://<ip>:8080/status` → `{"ok":true,...}`.
+`web\RemoteServer.kt` СЃР»СѓС€Р°РµС‚ `:8080`: `/`, `/status`, `/key?c=`, `/tap?x&y`, `/swipe`,
+`/cursor`, `/voice`, `/home`, `/back`, `/vol`. РќР°РІРёРіР°С†РёСЏ РёРґС‘С‚ `ShellActions.keyEvent()`
+= `su 0 input keyevent <code>` (СЂР°Р±РѕС‚Р°РµС‚ РІ С‡СѓР¶РёС… РїСЂРёР»РѕР¶РµРЅРёСЏС…), С„РѕР»Р±СЌРє вЂ” `input keyevent`.
+РџСЂРѕРІРµСЂРєР°: `curl http://<ip>:8080/status` в†’ `{"ok":true,...}`.
 
-### 3.4 Голос
+### 3.4 Р“РѕР»РѕСЃ
 
-С 2.6.31 это два независимых пути:
+РЎ 2.6.31 СЌС‚Рѕ РґРІР° РЅРµР·Р°РІРёСЃРёРјС‹С… РїСѓС‚Рё:
 
-- **Физическая кнопка пульта** (`KEYCODE_VOICE_ASSIST 231`, scan 582). `remote\RemoteInputService.kt`
-  в `onKeyEvent()` её больше НЕ перехватывает: пишет `KeyCapture: voice key 231 → system
-  assistant (pass through)` и возвращает `super.onKeyEvent(event)` → событие доходит до
-  системы → открывается **Google Ассистент** (`katniss_interactor_VoicePlateActivity`,
-  `KatnissVoiceInteractionService`). На X96 звук с пульта получает только Google-сессия,
-  сторонним приложениям HAL отдаёт нули (проверено 2.6.26–2.6.30, см. 8.1).
-- **Экранная кнопка** (чип микрофона, первый в верхнем ряду иконок): `beginVoice(false)` →
-  `VoiceSearchController.start()`: аудио-фокус `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE`,
-  `MODE_IN_COMMUNICATION`, прогрев `AudioRecord` (VOICE_RECOGNITION, 16 кГц,
-  `setPreferredDevice(BUILTIN_MIC)`) до первого ненулевого буфера (≤500 мс), затем
-  `SpeechRecognizer` (`EXTRA_AUDIO_SOURCE = VOICE_RECOGNITION`, ru-RU), таймауты тишины
-  2500/2500/800 мс, до 3 автоповторов. Логи: `beginVoice remote=false`, `mic warmup reads=..
+- **Р¤РёР·РёС‡РµСЃРєР°СЏ РєРЅРѕРїРєР° РїСѓР»СЊС‚Р°** (`KEYCODE_VOICE_ASSIST 231`, scan 582). `remote\RemoteInputService.kt`
+  РІ `onKeyEvent()` РµС‘ Р±РѕР»СЊС€Рµ РќР• РїРµСЂРµС…РІР°С‚С‹РІР°РµС‚: РїРёС€РµС‚ `KeyCapture: voice key 231 в†’ system
+  assistant (pass through)` Рё РІРѕР·РІСЂР°С‰Р°РµС‚ `super.onKeyEvent(event)` в†’ СЃРѕР±С‹С‚РёРµ РґРѕС…РѕРґРёС‚ РґРѕ
+  СЃРёСЃС‚РµРјС‹ в†’ РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ **Google РђСЃСЃРёСЃС‚РµРЅС‚** (`katniss_interactor_VoicePlateActivity`,
+  `KatnissVoiceInteractionService`). РќР° X96 Р·РІСѓРє СЃ РїСѓР»СЊС‚Р° РїРѕР»СѓС‡Р°РµС‚ С‚РѕР»СЊРєРѕ Google-СЃРµСЃСЃРёСЏ,
+  СЃС‚РѕСЂРѕРЅРЅРёРј РїСЂРёР»РѕР¶РµРЅРёСЏРј HAL РѕС‚РґР°С‘С‚ РЅСѓР»Рё (РїСЂРѕРІРµСЂРµРЅРѕ 2.6.26вЂ“2.6.30, СЃРј. 8.1).
+- **Р­РєСЂР°РЅРЅР°СЏ РєРЅРѕРїРєР°** (С‡РёРї РјРёРєСЂРѕС„РѕРЅР°, РїРµСЂРІС‹Р№ РІ РІРµСЂС…РЅРµРј СЂСЏРґСѓ РёРєРѕРЅРѕРє): `beginVoice(false)` в†’
+  `VoiceSearchController.start()`: Р°СѓРґРёРѕ-С„РѕРєСѓСЃ `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE`,
+  `MODE_IN_COMMUNICATION`, РїСЂРѕРіСЂРµРІ `AudioRecord` (VOICE_RECOGNITION, 16 РєР“С†,
+  `setPreferredDevice(BUILTIN_MIC)`) РґРѕ РїРµСЂРІРѕРіРѕ РЅРµРЅСѓР»РµРІРѕРіРѕ Р±СѓС„РµСЂР° (в‰¤500 РјСЃ), Р·Р°С‚РµРј
+  `SpeechRecognizer` (`EXTRA_AUDIO_SOURCE = VOICE_RECOGNITION`, ru-RU), С‚Р°Р№РјР°СѓС‚С‹ С‚РёС€РёРЅС‹
+  2500/2500/800 РјСЃ, РґРѕ 3 Р°РІС‚РѕРїРѕРІС‚РѕСЂРѕРІ. Р›РѕРіРё: `beginVoice remote=false`, `mic warmup reads=..
   gotAudio=..`, `readyForSpeech in Nms`.
-- `ui\VoiceOverlay.kt` — свой полупрозрачный оверлей («Слушаю…», «Не расслышал…»), без выброса в Google.
-- После распознавания `VoiceMenuDialog`: «YouTube (NoDpiTube)» / «Seena» / «Alpac».
-- `AssistantActivity` (инъекция `KEYCODE_SEARCH`) — легаси 2.6.15–2.6.25, больше не запускается;
-  файл оставлен как заготовка, если когда-нибудь захочется вернуть перехват.
+- `ui\VoiceOverlay.kt` вЂ” СЃРІРѕР№ РїРѕР»СѓРїСЂРѕР·СЂР°С‡РЅС‹Р№ РѕРІРµСЂР»РµР№ (В«РЎР»СѓС€Р°СЋвЂ¦В», В«РќРµ СЂР°СЃСЃР»С‹С€Р°Р»вЂ¦В»), Р±РµР· РІС‹Р±СЂРѕСЃР° РІ Google.
+- РџРѕСЃР»Рµ СЂР°СЃРїРѕР·РЅР°РІР°РЅРёСЏ `VoiceMenuDialog`: В«YouTube (NoDpiTube)В» / В«SeenaВ» / В«AlpacВ».
+- `AssistantActivity` (РёРЅСЉРµРєС†РёСЏ `KEYCODE_SEARCH`) вЂ” Р»РµРіР°СЃРё 2.6.15вЂ“2.6.25, Р±РѕР»СЊС€Рµ РЅРµ Р·Р°РїСѓСЃРєР°РµС‚СЃСЏ;
+  С„Р°Р№Р» РѕСЃС‚Р°РІР»РµРЅ РєР°Рє Р·Р°РіРѕС‚РѕРІРєР°, РµСЃР»Рё РєРѕРіРґР°-РЅРёР±СѓРґСЊ Р·Р°С…РѕС‡РµС‚СЃСЏ РІРµСЂРЅСѓС‚СЊ РїРµСЂРµС…РІР°С‚.
 
 ---
 
-## 4. Репозитории и сборка
+## 4. Р РµРїРѕР·РёС‚РѕСЂРёРё Рё СЃР±РѕСЂРєР°
 
-| Репозиторий | URL | Назначение |
+| Р РµРїРѕР·РёС‚РѕСЂРёР№ | URL | РќР°Р·РЅР°С‡РµРЅРёРµ |
 |---|---|---|
-| launcher | https://github.com/azikaz808-droid/my-tv-launcher.git | исходники лаунчера |
-| образ | https://github.com/azikaz808-droid/my-tv-playlist.git | deploy, HANDOFF, apks, обои |
+| launcher | https://github.com/azikaz808-droid/my-tv-launcher.git | РёСЃС…РѕРґРЅРёРєРё Р»Р°СѓРЅС‡РµСЂР° |
+| РѕР±СЂР°Р· | https://github.com/azikaz808-droid/my-tv-playlist.git | deploy, HANDOFF, apks, РѕР±РѕРё |
 
-Локальные ветки: `main`. `git push` на этой машине НЕ работает
-(`schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS`) — нужен GitHub-токен
-или вход в браузере; коммиты делаются локально.
+Р›РѕРєР°Р»СЊРЅС‹Рµ РІРµС‚РєРё: `main`. `git push` РЅР° СЌС‚РѕР№ РјР°С€РёРЅРµ РќР• СЂР°Р±РѕС‚Р°РµС‚
+(`schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS`) вЂ” РЅСѓР¶РµРЅ GitHub-С‚РѕРєРµРЅ
+РёР»Рё РІС…РѕРґ РІ Р±СЂР°СѓР·РµСЂРµ; РєРѕРјРјРёС‚С‹ РґРµР»Р°СЋС‚СЃСЏ Р»РѕРєР°Р»СЊРЅРѕ.
 
-### 4.1 Сборка без Android Studio
+### 4.1 РЎР±РѕСЂРєР° Р±РµР· Android Studio
 
 ```powershell
 $env:JAVA_HOME        = "D:\AI\DeepSeek\mytvbox\.toolchain\jdk"
@@ -208,128 +208,128 @@ cmd /c "gradlew.bat --no-daemon --console=plain assembleDebug"
 # APK: launcher_repo\app\build\outputs\apk\debug\app-debug.apk
 ```
 
-`local.properties` (в .gitignore):
+`local.properties` (РІ .gitignore):
 `sdk.dir=D\:\\AI\\DeepSeek\\mytvbox\\.toolchain\\sdk`.
 
-Версия задаётся в `app\build.gradle.kts`: `versionCode` + `versionName`. Не забыть
-оба поля и скопировать APK в `..\apks\app-debug.apk` для деплой-скрипта.
+Р’РµСЂСЃРёСЏ Р·Р°РґР°С‘С‚СЃСЏ РІ `app\build.gradle.kts`: `versionCode` + `versionName`. РќРµ Р·Р°Р±С‹С‚СЊ
+РѕР±Р° РїРѕР»СЏ Рё СЃРєРѕРїРёСЂРѕРІР°С‚СЊ APK РІ `..\apks\app-debug.apk` РґР»СЏ РґРµРїР»РѕР№-СЃРєСЂРёРїС‚Р°.
 
-### 4.2 Окружение этой машины (грабли)
+### 4.2 РћРєСЂСѓР¶РµРЅРёРµ СЌС‚РѕР№ РјР°С€РёРЅС‹ (РіСЂР°Р±Р»Рё)
 
-- `pwsh` в PATH НЕТ — есть только Windows PowerShell 5.1, скрипты запускать
+- `pwsh` РІ PATH РќР•Рў вЂ” РµСЃС‚СЊ С‚РѕР»СЊРєРѕ Windows PowerShell 5.1, СЃРєСЂРёРїС‚С‹ Р·Р°РїСѓСЃРєР°С‚СЊ
   `powershell -NoProfile -ExecutionPolicy Bypass -File ...`.
-- Файлы `.kt` с кириллицей НЕ сохранять через `Set-Content`/`WriteAllText` из PowerShell —
-  получается двойное перекодирование (мохнатый текст). Только инструменты write/edit.
-- `Expand-Archive` ломает структуру SDK-архивов (теряет `bin`) — распаковывать python-ом.
-- В `build.gradle.kts` комментарии УЖЕ в мохнатой кодировке — не «исправлять» их.
+- Р¤Р°Р№Р»С‹ `.kt` СЃ РєРёСЂРёР»Р»РёС†РµР№ РќР• СЃРѕС…СЂР°РЅСЏС‚СЊ С‡РµСЂРµР· `Set-Content`/`WriteAllText` РёР· PowerShell вЂ”
+  РїРѕР»СѓС‡Р°РµС‚СЃСЏ РґРІРѕР№РЅРѕРµ РїРµСЂРµРєРѕРґРёСЂРѕРІР°РЅРёРµ (РјРѕС…РЅР°С‚С‹Р№ С‚РµРєСЃС‚). РўРѕР»СЊРєРѕ РёРЅСЃС‚СЂСѓРјРµРЅС‚С‹ write/edit.
+- `Expand-Archive` Р»РѕРјР°РµС‚ СЃС‚СЂСѓРєС‚СѓСЂСѓ SDK-Р°СЂС…РёРІРѕРІ (С‚РµСЂСЏРµС‚ `bin`) вЂ” СЂР°СЃРїР°РєРѕРІС‹РІР°С‚СЊ python-РѕРј.
+- Р’ `build.gradle.kts` РєРѕРјРјРµРЅС‚Р°СЂРёРё РЈР–Р• РІ РјРѕС…РЅР°С‚РѕР№ РєРѕРґРёСЂРѕРІРєРµ вЂ” РЅРµ В«РёСЃРїСЂР°РІР»СЏС‚СЊВ» РёС….
 
 ---
 
-## 5. Находки и фиксы (что реально спасло проекты)
+## 5. РќР°С…РѕРґРєРё Рё С„РёРєСЃС‹ (С‡С‚Рѕ СЂРµР°Р»СЊРЅРѕ СЃРїР°СЃР»Рѕ РїСЂРѕРµРєС‚С‹)
 
-### 5.1 Watch Next / системные подборки (Android TV)
+### 5.1 Watch Next / СЃРёСЃС‚РµРјРЅС‹Рµ РїРѕРґР±РѕСЂРєРё (Android TV)
 
-Seena и Alpac публикуют ленты в `content://android.media.tv/preview_program`:
+Seena Рё Alpac РїСѓР±Р»РёРєСѓСЋС‚ Р»РµРЅС‚С‹ РІ `content://android.media.tv/preview_program`:
 
 ```bash
 su 0 content query --uri content://android.media.tv/preview_program
-# cc.alcopa.tv: title=«Мстители: Доктор Дум», intent_uri=alpac://title/movie/1003596, poster_art_uri=…
-# com.seena.app: title=«Галеристка», intent_uri=seena://movie/1379537/movie
+# cc.alcopa.tv: title=В«РњСЃС‚РёС‚РµР»Рё: Р”РѕРєС‚РѕСЂ Р”СѓРјВ», intent_uri=alpac://title/movie/1003596, poster_art_uri=вЂ¦
+# com.seena.app: title=В«Р“Р°Р»РµСЂРёСЃС‚РєР°В», intent_uri=seena://movie/1379537/movie
 ```
 
-- Право `android.permission.READ_TV_LISTINGS` — **dangerous**, запрашивается в
-  `MainActivity.onCreate` (строкой, `Manifest.permission.READ_TV_LISTINGS` не резолвится
-  при compileSdk 34) + в манифесте.
-- `TvProvider` не принимает selection (`SecurityException: Selection not allowed`) —
-  фильтр по `COLUMN_PACKAGE_NAME` делать на клиенте (`TvListingsProvider`).
-- Запуск: `Intent.parseUri(intent_uri, 0)` + `setPackage` → у Seena открывается карточка,
-  у Alpac `DetailsActivity`. Проверено на устройстве.
-- Карусели в `ui\MediaWidgets.kt` (`MoviesWidget`): LazyRow, 10 постеров, scale 1.06,
-  яркая рамка по accent, рейтинг ★, scrim снизу для читаемости.
+- РџСЂР°РІРѕ `android.permission.READ_TV_LISTINGS` вЂ” **dangerous**, Р·Р°РїСЂР°С€РёРІР°РµС‚СЃСЏ РІ
+  `MainActivity.onCreate` (СЃС‚СЂРѕРєРѕР№, `Manifest.permission.READ_TV_LISTINGS` РЅРµ СЂРµР·РѕР»РІРёС‚СЃСЏ
+  РїСЂРё compileSdk 34) + РІ РјР°РЅРёС„РµСЃС‚Рµ.
+- `TvProvider` РЅРµ РїСЂРёРЅРёРјР°РµС‚ selection (`SecurityException: Selection not allowed`) вЂ”
+  С„РёР»СЊС‚СЂ РїРѕ `COLUMN_PACKAGE_NAME` РґРµР»Р°С‚СЊ РЅР° РєР»РёРµРЅС‚Рµ (`TvListingsProvider`).
+- Р—Р°РїСѓСЃРє: `Intent.parseUri(intent_uri, 0)` + `setPackage` в†’ Сѓ Seena РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ РєР°СЂС‚РѕС‡РєР°,
+  Сѓ Alpac `DetailsActivity`. РџСЂРѕРІРµСЂРµРЅРѕ РЅР° СѓСЃС‚СЂРѕР№СЃС‚РІРµ.
+- РљР°СЂСѓСЃРµР»Рё РІ `ui\MediaWidgets.kt` (`MoviesWidget`): LazyRow, 10 РїРѕСЃС‚РµСЂРѕРІ, scale 1.06,
+  СЏСЂРєР°СЏ СЂР°РјРєР° РїРѕ accent, СЂРµР№С‚РёРЅРі в…, scrim СЃРЅРёР·Сѓ РґР»СЏ С‡РёС‚Р°РµРјРѕСЃС‚Рё.
 
-### 5.2 Android 14: обои не видны приложению
+### 5.2 Android 14: РѕР±РѕРё РЅРµ РІРёРґРЅС‹ РїСЂРёР»РѕР¶РµРЅРёСЋ
 
-`adb push` кладёт файлы как `shell:shell`, каталог `.../files/wallpapers` имеет
-`drwxrws--- ext_data_rw` → uid приложения (10113) не читает каталог, `listFiles()` пуст.
-Лечение:
+`adb push` РєР»Р°РґС‘С‚ С„Р°Р№Р»С‹ РєР°Рє `shell:shell`, РєР°С‚Р°Р»РѕРі `.../files/wallpapers` РёРјРµРµС‚
+`drwxrws--- ext_data_rw` в†’ uid РїСЂРёР»РѕР¶РµРЅРёСЏ (10113) РЅРµ С‡РёС‚Р°РµС‚ РєР°С‚Р°Р»РѕРі, `listFiles()` РїСѓСЃС‚.
+Р›РµС‡РµРЅРёРµ:
 
 ```bash
 su 0 chown -R 10113:10113 /sdcard/Android/data/ru.azik.mytvlauncher/files/wallpapers
 am force-stop ru.azik.mytvlauncher
 ```
 
-`deploy_new_box.py` берёт uid динамически (`su 0 stat -c %u <dir>`) и делает chown сам.
-Признак проблемы: в `shared_prefs` нет `wallpaper_prefs.xml`.
+`deploy_new_box.py` Р±РµСЂС‘С‚ uid РґРёРЅР°РјРёС‡РµСЃРєРё (`su 0 stat -c %u <dir>`) Рё РґРµР»Р°РµС‚ chown СЃР°Рј.
+РџСЂРёР·РЅР°Рє РїСЂРѕР±Р»РµРјС‹: РІ `shared_prefs` РЅРµС‚ `wallpaper_prefs.xml`.
 
-### 5.3 Televizo на Android 14
+### 5.3 Televizo РЅР° Android 14
 
-Внутренний путь («Загрузить данные приложения» → файловый пикер) не работает: DocumentsUI
-подменён заглушкой `com.android.tv.frameworkpackagestubs/.Stubs$DocumentsStub`, а PhotoPicker
-падает (`Theme.AppCompat`). Рабочий способ:
+Р’РЅСѓС‚СЂРµРЅРЅРёР№ РїСѓС‚СЊ (В«Р—Р°РіСЂСѓР·РёС‚СЊ РґР°РЅРЅС‹Рµ РїСЂРёР»РѕР¶РµРЅРёСЏВ» в†’ С„Р°Р№Р»РѕРІС‹Р№ РїРёРєРµСЂ) РЅРµ СЂР°Р±РѕС‚Р°РµС‚: DocumentsUI
+РїРѕРґРјРµРЅС‘РЅ Р·Р°РіР»СѓС€РєРѕР№ `com.android.tv.frameworkpackagestubs/.Stubs$DocumentsStub`, Р° PhotoPicker
+РїР°РґР°РµС‚ (`Theme.AppCompat`). Р Р°Р±РѕС‡РёР№ СЃРїРѕСЃРѕР±:
 
-1. `televizo.backup` положить в `/sdcard/Download/`;
-2. открыть «Файловый менеджер +» (`MANAGE_EXTERNAL_STORAGE` через
+1. `televizo.backup` РїРѕР»РѕР¶РёС‚СЊ РІ `/sdcard/Download/`;
+2. РѕС‚РєСЂС‹С‚СЊ В«Р¤Р°Р№Р»РѕРІС‹Р№ РјРµРЅРµРґР¶РµСЂ +В» (`MANAGE_EXTERNAL_STORAGE` С‡РµСЂРµР·
    `cmd appops set com.alphainventor.filemanager MANAGE_EXTERNAL_STORAGE allow`);
-3. Загрузки → файл → «Открыть как» → **«Текст»** → «Televizo» (в chooser он появляется
-   только при MIME `text/plain`; первый тап фокусирует, второй запускает);
-4. подтвердить «Восстановить резервную копию?» → «Да» (кнопка «Да» = bounds [972,541][1281,630]).
+3. Р—Р°РіСЂСѓР·РєРё в†’ С„Р°Р№Р» в†’ В«РћС‚РєСЂС‹С‚СЊ РєР°РєВ» в†’ **В«РўРµРєСЃС‚В»** в†’ В«TelevizoВ» (РІ chooser РѕРЅ РїРѕСЏРІР»СЏРµС‚СЃСЏ
+   С‚РѕР»СЊРєРѕ РїСЂРё MIME `text/plain`; РїРµСЂРІС‹Р№ С‚Р°Рї С„РѕРєСѓСЃРёСЂСѓРµС‚, РІС‚РѕСЂРѕР№ Р·Р°РїСѓСЃРєР°РµС‚);
+4. РїРѕРґС‚РІРµСЂРґРёС‚СЊ В«Р’РѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ СЂРµР·РµСЂРІРЅСѓСЋ РєРѕРїРёСЋ?В» в†’ В«Р”Р°В» (РєРЅРѕРїРєР° В«Р”Р°В» = bounds [972,541][1281,630]).
 
-Признак успеха: `mmkv/Favourites` 4096 → ~65536 байт, `mmkv.default` → ~32768,
-в приложении возвращается «Избранное».
+РџСЂРёР·РЅР°Рє СѓСЃРїРµС…Р°: `mmkv/Favourites` 4096 в†’ ~65536 Р±Р°Р№С‚, `mmkv.default` в†’ ~32768,
+РІ РїСЂРёР»РѕР¶РµРЅРёРё РІРѕР·РІСЂР°С‰Р°РµС‚СЃСЏ В«РР·Р±СЂР°РЅРЅРѕРµВ».
 
-### 5.4 Аудио-фокус для распознавания
+### 5.4 РђСѓРґРёРѕ-С„РѕРєСѓСЃ РґР»СЏ СЂР°СЃРїРѕР·РЅР°РІР°РЅРёСЏ
 
-Без `android.permission.MODIFY_AUDIO_SETTINGS` `setMode(MODE_IN_COMMUNICATION)` молча
-падает: `AudioService: Audio Settings Permission Denial: setMode()`. После добавления права
-и `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE` в логе: `audioFocus granted=true mode=3`,
-затем `starting listening client(TNG_TRANSCRIPTION)`.
+Р‘РµР· `android.permission.MODIFY_AUDIO_SETTINGS` `setMode(MODE_IN_COMMUNICATION)` РјРѕР»С‡Р°
+РїР°РґР°РµС‚: `AudioService: Audio Settings Permission Denial: setMode()`. РџРѕСЃР»Рµ РґРѕР±Р°РІР»РµРЅРёСЏ РїСЂР°РІР°
+Рё `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE` РІ Р»РѕРіРµ: `audioFocus granted=true mode=3`,
+Р·Р°С‚РµРј `starting listening client(TNG_TRANSCRIPTION)`.
 
-### 5.5 Перехват клавиш: AccessibilityService + инъекция
+### 5.5 РџРµСЂРµС…РІР°С‚ РєР»Р°РІРёС€: AccessibilityService + РёРЅСЉРµРєС†РёСЏ
 
-- Служба `remote\RemoteInputService.kt`, `canRequestFilterKeyEvents="true"`,
-  `onKeyEvent` логирует `KeyCapture: KeyCode: N scan=M`.
-- **С 2.6.31 голосовые коды не перехватываются**: `SEARCH/ASSIST/VOICE_ASSIST/HEADSETHOOK`
-  пишутся в лог (`voice key N → system assistant (pass through)`) и уходят системе
-  (`super.onKeyEvent`) — кнопка пульта открывает Google Ассистент. Остальные клавиши
-  просто логируются.
-- **Роль ассистента — у Google (katniss)**: `cmd role get-role-holders android.app.role.ASSISTANT`
-  → `com.google.android.katniss`. Лаунчер роль не держит, `AssistantActivity` не запускается.
-- Обновление APK СБРАСЫВАЕТ включённую службу доступности → `MainActivity.ensureAccessibilityService()`
-  сам включает её через root (лог `AccessibilityFix … fixed=true`); то же делает
-  `stage_accessibility_on` в deploy-скрипте.
-- `adb shell input keyevent 231/219` до приложения НЕ доходит: их забирает
-  `PhoneWindowManager` как глобальный ассистент (после установки 2.6.31 это и нужно: открывается Google).
-- Легаси 2.6.15–2.6.25: `voice_button.sh` + инъекция `KEYCODE_SEARCH` +
-  `AssistantActivity` — больше не используются, но файлы остались в `files/` на приставке.
-- Настоящие события (не инъекция) проверять `sendevent /dev/input/event1`: raw 217 → KeyCode 84,
-  raw 231 → KeyCode 5, raw 631 → KeyCode 20. Реальное нажатие кнопки микрофона пульта
-  (`Vendor_0001_Product_0001.kl`: `key 217 SEARCH`, `key 231 CALL`) приходит как
+- РЎР»СѓР¶Р±Р° `remote\RemoteInputService.kt`, `canRequestFilterKeyEvents="true"`,
+  `onKeyEvent` Р»РѕРіРёСЂСѓРµС‚ `KeyCapture: KeyCode: N scan=M`.
+- **РЎ 2.6.31 РіРѕР»РѕСЃРѕРІС‹Рµ РєРѕРґС‹ РЅРµ РїРµСЂРµС…РІР°С‚С‹РІР°СЋС‚СЃСЏ**: `SEARCH/ASSIST/VOICE_ASSIST/HEADSETHOOK`
+  РїРёС€СѓС‚СЃСЏ РІ Р»РѕРі (`voice key N в†’ system assistant (pass through)`) Рё СѓС…РѕРґСЏС‚ СЃРёСЃС‚РµРјРµ
+  (`super.onKeyEvent`) вЂ” РєРЅРѕРїРєР° РїСѓР»СЊС‚Р° РѕС‚РєСЂС‹РІР°РµС‚ Google РђСЃСЃРёСЃС‚РµРЅС‚. РћСЃС‚Р°Р»СЊРЅС‹Рµ РєР»Р°РІРёС€Рё
+  РїСЂРѕСЃС‚Рѕ Р»РѕРіРёСЂСѓСЋС‚СЃСЏ.
+- **Р РѕР»СЊ Р°СЃСЃРёСЃС‚РµРЅС‚Р° вЂ” Сѓ Google (katniss)**: `cmd role get-role-holders android.app.role.ASSISTANT`
+  в†’ `com.google.android.katniss`. Р›Р°СѓРЅС‡РµСЂ СЂРѕР»СЊ РЅРµ РґРµСЂР¶РёС‚, `AssistantActivity` РЅРµ Р·Р°РїСѓСЃРєР°РµС‚СЃСЏ.
+- РћР±РЅРѕРІР»РµРЅРёРµ APK РЎР‘Р РђРЎР«Р’РђР•Рў РІРєР»СЋС‡С‘РЅРЅСѓСЋ СЃР»СѓР¶Р±Сѓ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё в†’ `MainActivity.ensureAccessibilityService()`
+  СЃР°Рј РІРєР»СЋС‡Р°РµС‚ РµС‘ С‡РµСЂРµР· root (Р»РѕРі `AccessibilityFix вЂ¦ fixed=true`); С‚Рѕ Р¶Рµ РґРµР»Р°РµС‚
+  `stage_accessibility_on` РІ deploy-СЃРєСЂРёРїС‚Рµ.
+- `adb shell input keyevent 231/219` РґРѕ РїСЂРёР»РѕР¶РµРЅРёСЏ РќР• РґРѕС…РѕРґРёС‚: РёС… Р·Р°Р±РёСЂР°РµС‚
+  `PhoneWindowManager` РєР°Рє РіР»РѕР±Р°Р»СЊРЅС‹Р№ Р°СЃСЃРёСЃС‚РµРЅС‚ (РїРѕСЃР»Рµ СѓСЃС‚Р°РЅРѕРІРєРё 2.6.31 СЌС‚Рѕ Рё РЅСѓР¶РЅРѕ: РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ Google).
+- Р›РµРіР°СЃРё 2.6.15вЂ“2.6.25: `voice_button.sh` + РёРЅСЉРµРєС†РёСЏ `KEYCODE_SEARCH` +
+  `AssistantActivity` вЂ” Р±РѕР»СЊС€Рµ РЅРµ РёСЃРїРѕР»СЊР·СѓСЋС‚СЃСЏ, РЅРѕ С„Р°Р№Р»С‹ РѕСЃС‚Р°Р»РёСЃСЊ РІ `files/` РЅР° РїСЂРёСЃС‚Р°РІРєРµ.
+- РќР°СЃС‚РѕСЏС‰РёРµ СЃРѕР±С‹С‚РёСЏ (РЅРµ РёРЅСЉРµРєС†РёСЏ) РїСЂРѕРІРµСЂСЏС‚СЊ `sendevent /dev/input/event1`: raw 217 в†’ KeyCode 84,
+  raw 231 в†’ KeyCode 5, raw 631 в†’ KeyCode 20. Р РµР°Р»СЊРЅРѕРµ РЅР°Р¶Р°С‚РёРµ РєРЅРѕРїРєРё РјРёРєСЂРѕС„РѕРЅР° РїСѓР»СЊС‚Р°
+  (`Vendor_0001_Product_0001.kl`: `key 217 SEARCH`, `key 231 CALL`) РїСЂРёС…РѕРґРёС‚ РєР°Рє
   `KeyCapture: KeyCode: 231 scan=582 device=10`.
 
-### 5.6 Источники данных виджетов
+### 5.6 РСЃС‚РѕС‡РЅРёРєРё РґР°РЅРЅС‹С… РІРёРґР¶РµС‚РѕРІ
 
-| Виджет | Источник | Ключ | Особенности |
+| Р’РёРґР¶РµС‚ | РСЃС‚РѕС‡РЅРёРє | РљР»СЋС‡ | РћСЃРѕР±РµРЅРЅРѕСЃС‚Рё |
 |---|---|---|---|
-| Крипта | CoinGecko `/coins/markets` | — | 17 монет, sparkline 7д, кэш 10 мин |
-| Погода | Open-Meteo | — | Смоленск (54.7818/32.0401), 7 дней, МСК |
-| Футбол топ-5 | football-data.org v4 | `fd_token` в `sports_prefs` | 10 зап./мин, `X-Auth-Token`; РПЛ там нет |
-| Футбол РПЛ | Flashscore `f_1_0_3` | — | заголовок `x-fsign: SW9D1eZo`, фильтр `RUSSIA:*` |
-| Биатлон | `biathlonresults.com/modules/sportapi/` | `apikey: 88a3ac6f-…-f77e73875` | сезон `2627` = 26/27, Level=1 |
-| Лыжи | `api.fis-ski.com/data-feeds/calendar?date=` | — | ZIP, `A_racecc.csv`, фильтр `Catcode == "WC"`; время в календаре — только дата, поэтому `timeKnown=false` |
-| Seena/ALPAC | Watch Next → TMDB → TVMaze | `tmdb_token` (пусто = TVMaze) | разные подборки: now/top |
-| YouTube | RSS `feeds/videos.xml?channel_id=` | `yt_channel` | 3 видео, клик → `youtube://play?v=` в NoDpiTube |
-| Витрина | интент с `channel_title` | — | логотипы в `res/drawable-nodpi/tv_*.png` |
+| РљСЂРёРїС‚Р° | CoinGecko `/coins/markets` | вЂ” | 17 РјРѕРЅРµС‚, sparkline 7Рґ, РєСЌС€ 10 РјРёРЅ |
+| РџРѕРіРѕРґР° | Open-Meteo | вЂ” | РЎРјРѕР»РµРЅСЃРє (54.7818/32.0401), 7 РґРЅРµР№, РњРЎРљ |
+| Р¤СѓС‚Р±РѕР» С‚РѕРї-5 | football-data.org v4 | `fd_token` РІ `sports_prefs` | 10 Р·Р°Рї./РјРёРЅ, `X-Auth-Token`; Р РџР› С‚Р°Рј РЅРµС‚ |
+| Р¤СѓС‚Р±РѕР» Р РџР› | Flashscore `f_1_0_3` | вЂ” | Р·Р°РіРѕР»РѕРІРѕРє `x-fsign: SW9D1eZo`, С„РёР»СЊС‚СЂ `RUSSIA:*` |
+| Р‘РёР°С‚Р»РѕРЅ | `biathlonresults.com/modules/sportapi/` | `apikey: 88a3ac6f-вЂ¦-f77e73875` | СЃРµР·РѕРЅ `2627` = 26/27, Level=1 |
+| Р›С‹Р¶Рё | `api.fis-ski.com/data-feeds/calendar?date=` | вЂ” | ZIP, `A_racecc.csv`, С„РёР»СЊС‚СЂ `Catcode == "WC"`; РІСЂРµРјСЏ РІ РєР°Р»РµРЅРґР°СЂРµ вЂ” С‚РѕР»СЊРєРѕ РґР°С‚Р°, РїРѕСЌС‚РѕРјСѓ `timeKnown=false` |
+| Seena/ALPAC | Watch Next в†’ TMDB в†’ TVMaze | `tmdb_token` (РїСѓСЃС‚Рѕ = TVMaze) | СЂР°Р·РЅС‹Рµ РїРѕРґР±РѕСЂРєРё: now/top |
+| YouTube | RSS `feeds/videos.xml?channel_id=` | `yt_channel` | 3 РІРёРґРµРѕ, РєР»РёРє в†’ `youtube://play?v=` РІ NoDpiTube |
+| Р’РёС‚СЂРёРЅР° | РёРЅС‚РµРЅС‚ СЃ `channel_title` | вЂ” | Р»РѕРіРѕС‚РёРїС‹ РІ `res/drawable-nodpi/tv_*.png` |
 
-FotMob (`www.fotmob.com/api/data/matches?date=`) требует подписанный `x-mas`
-(SHA-256 от `{url, code, foo, buildTime}` + секрет из бандла); 20261205 отдал 200, но
-20261206 — 401, поэтому оставлен только как эксперимент в коде.
+FotMob (`www.fotmob.com/api/data/matches?date=`) С‚СЂРµР±СѓРµС‚ РїРѕРґРїРёСЃР°РЅРЅС‹Р№ `x-mas`
+(SHA-256 РѕС‚ `{url, code, foo, buildTime}` + СЃРµРєСЂРµС‚ РёР· Р±Р°РЅРґР»Р°); 20261205 РѕС‚РґР°Р» 200, РЅРѕ
+20261206 вЂ” 401, РїРѕСЌС‚РѕРјСѓ РѕСЃС‚Р°РІР»РµРЅ С‚РѕР»СЊРєРѕ РєР°Рє СЌРєСЃРїРµСЂРёРјРµРЅС‚ РІ РєРѕРґРµ.
 
 ---
 
-## 6. Проверки после установки (без скриншотов!)
+## 6. РџСЂРѕРІРµСЂРєРё РїРѕСЃР»Рµ СѓСЃС‚Р°РЅРѕРІРєРё (Р±РµР· СЃРєСЂРёРЅС€РѕС‚РѕРІ!)
 
-Пользователь смотрит телевизор сам — **скриншоты не делать и в чат не присылать**.
-Достаточно логов:
+РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ СЃРјРѕС‚СЂРёС‚ С‚РµР»РµРІРёР·РѕСЂ СЃР°Рј вЂ” **СЃРєСЂРёРЅС€РѕС‚С‹ РЅРµ РґРµР»Р°С‚СЊ Рё РІ С‡Р°С‚ РЅРµ РїСЂРёСЃС‹Р»Р°С‚СЊ**.
+Р”РѕСЃС‚Р°С‚РѕС‡РЅРѕ Р»РѕРіРѕРІ:
 
 ```bash
 adb -s <serial> shell dumpsys package ru.azik.mytvlauncher | grep versionName
@@ -339,268 +339,268 @@ curl http://<ip>:8080/status
 adb -s <serial> shell dumpsys accessibility | grep -m1 "Bound services"
 ```
 
-Тесты голоса (2.6.31): кнопку пульта проверять реальным нажатием — должен открыться Google
-Ассистент (`katniss_interactor_VoicePlateActivity`); наш поиск — `input tap` по чипу микрофона
-(первая иконка верхнего ряда, bounds `[1326,18][1422,114]`) → `beginVoice remote=false`.
-`input keyevent 231` до лаунчера не доходит (его забирает система — так и задумано),
-`input keyevent 84` по-прежнему доставляется как `device=-1`.
+РўРµСЃС‚С‹ РіРѕР»РѕСЃР° (2.6.31): РєРЅРѕРїРєСѓ РїСѓР»СЊС‚Р° РїСЂРѕРІРµСЂСЏС‚СЊ СЂРµР°Р»СЊРЅС‹Рј РЅР°Р¶Р°С‚РёРµРј вЂ” РґРѕР»Р¶РµРЅ РѕС‚РєСЂС‹С‚СЊСЃСЏ Google
+РђСЃСЃРёСЃС‚РµРЅС‚ (`katniss_interactor_VoicePlateActivity`); РЅР°С€ РїРѕРёСЃРє вЂ” `input tap` РїРѕ С‡РёРїСѓ РјРёРєСЂРѕС„РѕРЅР°
+(РїРµСЂРІР°СЏ РёРєРѕРЅРєР° РІРµСЂС…РЅРµРіРѕ СЂСЏРґР°, bounds `[1326,18][1422,114]`) в†’ `beginVoice remote=false`.
+`input keyevent 231` РґРѕ Р»Р°СѓРЅС‡РµСЂР° РЅРµ РґРѕС…РѕРґРёС‚ (РµРіРѕ Р·Р°Р±РёСЂР°РµС‚ СЃРёСЃС‚РµРјР° вЂ” С‚Р°Рє Рё Р·Р°РґСѓРјР°РЅРѕ),
+`input keyevent 84` РїРѕ-РїСЂРµР¶РЅРµРјСѓ РґРѕСЃС‚Р°РІР»СЏРµС‚СЃСЏ РєР°Рє `device=-1`.
 
 ---
 
-## 7. Что сделано по версиям (кратко)
+## 7. Р§С‚Рѕ СЃРґРµР»Р°РЅРѕ РїРѕ РІРµСЂСЃРёСЏРј (РєСЂР°С‚РєРѕ)
 
-| Версия | Ключевое |
+| Р’РµСЂСЃРёСЏ | РљР»СЋС‡РµРІРѕРµ |
 |---|---|
-| 2.5.10 | базовая, плитки/виджеты/пульт через `su -c` |
-| 2.6.0 | 3 виджета, спорт-тикер, Liquid Glass Power/Reboot, пульт через `su 0` |
-| 2.6.1 | темы (6), бесшовный тикер, immersive |
-| 2.6.2 | 9 тем, гибридные источники (Flashscore/IBU/FIS/FotMob) |
-| 2.6.3–2.6.5 | токен football-data, иконка Reboot, бежевая тема, виджет-менеджер, прозрачность иконок |
-| 2.6.6–2.6.9 | контентные виджеты (Seena/ALPAC/Витрина), SmartTube, Watch Next карусели, аудио-фокус |
-| 2.6.10–2.6.14 | роль ASSISTANT, warm-up микрофона, само-починка a11y, деплой-скрипт |
-| 2.6.15–2.6.22 | борьба за микрофон с кнопки пульта: задержки 900 мс, удержание `AudioRecord`, 3 автоповтора, `voice_button.sh` + инъекция SEARCH |
-| 2.6.23–2.6.25 | диагностика маршрута (`AudioRouteDiag`), прогрев на каждый запуск, кнопка → intent вместо инъекции |
-| 2.6.26–2.6.30 | эксперименты: режим связи до прогрева, фикс «убийцы» микрофона по таймеру, свой монитор входа, wake через `MIC` — звук с кнопки не воспроизводится |
-| **2.6.31** | кнопка пульта отдана Google-ассистенту (`pass through`), наш поиск — только с экрана; диагностика выключена |
+| 2.5.10 | Р±Р°Р·РѕРІР°СЏ, РїР»РёС‚РєРё/РІРёРґР¶РµС‚С‹/РїСѓР»СЊС‚ С‡РµСЂРµР· `su -c` |
+| 2.6.0 | 3 РІРёРґР¶РµС‚Р°, СЃРїРѕСЂС‚-С‚РёРєРµСЂ, Liquid Glass Power/Reboot, РїСѓР»СЊС‚ С‡РµСЂРµР· `su 0` |
+| 2.6.1 | С‚РµРјС‹ (6), Р±РµСЃС€РѕРІРЅС‹Р№ С‚РёРєРµСЂ, immersive |
+| 2.6.2 | 9 С‚РµРј, РіРёР±СЂРёРґРЅС‹Рµ РёСЃС‚РѕС‡РЅРёРєРё (Flashscore/IBU/FIS/FotMob) |
+| 2.6.3вЂ“2.6.5 | С‚РѕРєРµРЅ football-data, РёРєРѕРЅРєР° Reboot, Р±РµР¶РµРІР°СЏ С‚РµРјР°, РІРёРґР¶РµС‚-РјРµРЅРµРґР¶РµСЂ, РїСЂРѕР·СЂР°С‡РЅРѕСЃС‚СЊ РёРєРѕРЅРѕРє |
+| 2.6.6вЂ“2.6.9 | РєРѕРЅС‚РµРЅС‚РЅС‹Рµ РІРёРґР¶РµС‚С‹ (Seena/ALPAC/Р’РёС‚СЂРёРЅР°), SmartTube, Watch Next РєР°СЂСѓСЃРµР»Рё, Р°СѓРґРёРѕ-С„РѕРєСѓСЃ |
+| 2.6.10вЂ“2.6.14 | СЂРѕР»СЊ ASSISTANT, warm-up РјРёРєСЂРѕС„РѕРЅР°, СЃР°РјРѕ-РїРѕС‡РёРЅРєР° a11y, РґРµРїР»РѕР№-СЃРєСЂРёРїС‚ |
+| 2.6.15вЂ“2.6.22 | Р±РѕСЂСЊР±Р° Р·Р° РјРёРєСЂРѕС„РѕРЅ СЃ РєРЅРѕРїРєРё РїСѓР»СЊС‚Р°: Р·Р°РґРµСЂР¶РєРё 900 РјСЃ, СѓРґРµСЂР¶Р°РЅРёРµ `AudioRecord`, 3 Р°РІС‚РѕРїРѕРІС‚РѕСЂР°, `voice_button.sh` + РёРЅСЉРµРєС†РёСЏ SEARCH |
+| 2.6.23вЂ“2.6.25 | РґРёР°РіРЅРѕСЃС‚РёРєР° РјР°СЂС€СЂСѓС‚Р° (`AudioRouteDiag`), РїСЂРѕРіСЂРµРІ РЅР° РєР°Р¶РґС‹Р№ Р·Р°РїСѓСЃРє, РєРЅРѕРїРєР° в†’ intent РІРјРµСЃС‚Рѕ РёРЅСЉРµРєС†РёРё |
+| 2.6.26вЂ“2.6.30 | СЌРєСЃРїРµСЂРёРјРµРЅС‚С‹: СЂРµР¶РёРј СЃРІСЏР·Рё РґРѕ РїСЂРѕРіСЂРµРІР°, С„РёРєСЃ В«СѓР±РёР№С†С‹В» РјРёРєСЂРѕС„РѕРЅР° РїРѕ С‚Р°Р№РјРµСЂСѓ, СЃРІРѕР№ РјРѕРЅРёС‚РѕСЂ РІС…РѕРґР°, wake С‡РµСЂРµР· `MIC` вЂ” Р·РІСѓРє СЃ РєРЅРѕРїРєРё РЅРµ РІРѕСЃРїСЂРѕРёР·РІРѕРґРёС‚СЃСЏ |
+| **2.6.31** | РєРЅРѕРїРєР° РїСѓР»СЊС‚Р° РѕС‚РґР°РЅР° Google-Р°СЃСЃРёСЃС‚РµРЅС‚Сѓ (`pass through`), РЅР°С€ РїРѕРёСЃРє вЂ” С‚РѕР»СЊРєРѕ СЃ СЌРєСЂР°РЅР°; РґРёР°РіРЅРѕСЃС‚РёРєР° РІС‹РєР»СЋС‡РµРЅР° |
 
 ---
 
-## 8. ТЕКУЩИЕ ПРОБЛЕМЫ / ЧТО НЕ ДОДЕЛАНО
+## 8. РўР•РљРЈР©РР• РџР РћР‘Р›Р•РњР« / Р§РўРћ РќР• Р”РћР”Р•Р›РђРќРћ
 
-### 8.1 Физическая кнопка пульта — РЕШЕНО в 2.6.31 (кнопка отдана Google)
+### 8.1 Р¤РёР·РёС‡РµСЃРєР°СЏ РєРЅРѕРїРєР° РїСѓР»СЊС‚Р° вЂ” Р Р•РЁР•РќРћ РІ 2.6.31 (РєРЅРѕРїРєР° РѕС‚РґР°РЅР° Google)
 
-**Решение (подтверждено пользователем 2026-12-07, сборка 2.6.31):**
-- физическая кнопка пульта → **системный Google Ассистент** (он слышит; `pass through` из `RemoteInputService`);
-- **наш** голосовой поиск → только по экранной кнопке микрофона (работает с первого раза);
-- `com.google.android.katniss` включён, роль ASSISTANT у него же; наш APK роль не держит и
-  больше не поднимает `AssistantActivity` по кнопке.
+**Р РµС€РµРЅРёРµ (РїРѕРґС‚РІРµСЂР¶РґРµРЅРѕ РїРѕР»СЊР·РѕРІР°С‚РµР»РµРј 2026-12-07, СЃР±РѕСЂРєР° 2.6.31):**
+- С„РёР·РёС‡РµСЃРєР°СЏ РєРЅРѕРїРєР° РїСѓР»СЊС‚Р° в†’ **СЃРёСЃС‚РµРјРЅС‹Р№ Google РђСЃСЃРёСЃС‚РµРЅС‚** (РѕРЅ СЃР»С‹С€РёС‚; `pass through` РёР· `RemoteInputService`);
+- **РЅР°С€** РіРѕР»РѕСЃРѕРІРѕР№ РїРѕРёСЃРє в†’ С‚РѕР»СЊРєРѕ РїРѕ СЌРєСЂР°РЅРЅРѕР№ РєРЅРѕРїРєРµ РјРёРєСЂРѕС„РѕРЅР° (СЂР°Р±РѕС‚Р°РµС‚ СЃ РїРµСЂРІРѕРіРѕ СЂР°Р·Р°);
+- `com.google.android.katniss` РІРєР»СЋС‡С‘РЅ, СЂРѕР»СЊ ASSISTANT Сѓ РЅРµРіРѕ Р¶Рµ; РЅР°С€ APK СЂРѕР»СЊ РЅРµ РґРµСЂР¶РёС‚ Рё
+  Р±РѕР»СЊС€Рµ РЅРµ РїРѕРґРЅРёРјР°РµС‚ `AssistantActivity` РїРѕ РєРЅРѕРїРєРµ.
 
-Ниже — история расследования 2.6.15–2.6.30, чтобы не ходить по второму кругу.
+РќРёР¶Рµ вЂ” РёСЃС‚РѕСЂРёСЏ СЂР°СЃСЃР»РµРґРѕРІР°РЅРёСЏ 2.6.15вЂ“2.6.30, С‡С‚РѕР±С‹ РЅРµ С…РѕРґРёС‚СЊ РїРѕ РІС‚РѕСЂРѕРјСѓ РєСЂСѓРіСѓ.
 
-**Симптом.** Нажимаем кнопку микрофона на пульте → открывается наш оверлей «Слушаю…»,
-но распознавание получает тишину: `ERROR_NO_MATCH` (7) на всех попытках. С экранной
-кнопки микрофона всё работает с первого раза.
+**РЎРёРјРїС‚РѕРј.** РќР°Р¶РёРјР°РµРј РєРЅРѕРїРєСѓ РјРёРєСЂРѕС„РѕРЅР° РЅР° РїСѓР»СЊС‚Рµ в†’ РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ РЅР°С€ РѕРІРµСЂР»РµР№ В«РЎР»СѓС€Р°СЋвЂ¦В»,
+РЅРѕ СЂР°СЃРїРѕР·РЅР°РІР°РЅРёРµ РїРѕР»СѓС‡Р°РµС‚ С‚РёС€РёРЅСѓ: `ERROR_NO_MATCH` (7) РЅР° РІСЃРµС… РїРѕРїС‹С‚РєР°С…. РЎ СЌРєСЂР°РЅРЅРѕР№
+РєРЅРѕРїРєРё РјРёРєСЂРѕС„РѕРЅР° РІСЃС‘ СЂР°Р±РѕС‚Р°РµС‚ СЃ РїРµСЂРІРѕРіРѕ СЂР°Р·Р°.
 
-**Что дополнительно проверено в 2.6.23–2.6.30 (и не помогло):**
+**Р§С‚Рѕ РґРѕРїРѕР»РЅРёС‚РµР»СЊРЅРѕ РїСЂРѕРІРµСЂРµРЅРѕ РІ 2.6.23вЂ“2.6.30 (Рё РЅРµ РїРѕРјРѕРіР»Рѕ):**
 
-| Проверка | Результат |
+| РџСЂРѕРІРµСЂРєР° | Р РµР·СѓР»СЊС‚Р°С‚ |
 |---|---|
-| `AudioRouteDiag`: входы и `setPreferredDevice` | вход один — `BUILTIN_MIC id=17 @:bottom`; маршрут и так `15/17`, подмена ничего не меняет |
-| пробы матрицы на экранном пути (`mode=0`) | речь слышна: MIC 20551, VOICE_RECOGNITION 25395, DEFAULT 21910, CAMCORDER 7070 (rms) |
-| пробы матрицы на пути кнопки (`mode=3`) | все нули |
-| прогрев на каждый запуск (2.6.24) | на кнопке `gotAudio=false`, на экране `gotAudio=true` |
-| собственный `AudioRecord`, чтение всё время удержания (2.6.29) | `held rms=0` все 20+ с |
-| пробуждение источником `MIC` (2.6.30) | `wake src=MIC nonzero=0`, далее снова `error=7` |
+| `AudioRouteDiag`: РІС…РѕРґС‹ Рё `setPreferredDevice` | РІС…РѕРґ РѕРґРёРЅ вЂ” `BUILTIN_MIC id=17 @:bottom`; РјР°СЂС€СЂСѓС‚ Рё С‚Р°Рє `15/17`, РїРѕРґРјРµРЅР° РЅРёС‡РµРіРѕ РЅРµ РјРµРЅСЏРµС‚ |
+| РїСЂРѕР±С‹ РјР°С‚СЂРёС†С‹ РЅР° СЌРєСЂР°РЅРЅРѕРј РїСѓС‚Рё (`mode=0`) | СЂРµС‡СЊ СЃР»С‹С€РЅР°: MIC 20551, VOICE_RECOGNITION 25395, DEFAULT 21910, CAMCORDER 7070 (rms) |
+| РїСЂРѕР±С‹ РјР°С‚СЂРёС†С‹ РЅР° РїСѓС‚Рё РєРЅРѕРїРєРё (`mode=3`) | РІСЃРµ РЅСѓР»Рё |
+| РїСЂРѕРіСЂРµРІ РЅР° РєР°Р¶РґС‹Р№ Р·Р°РїСѓСЃРє (2.6.24) | РЅР° РєРЅРѕРїРєРµ `gotAudio=false`, РЅР° СЌРєСЂР°РЅРµ `gotAudio=true` |
+| СЃРѕР±СЃС‚РІРµРЅРЅС‹Р№ `AudioRecord`, С‡С‚РµРЅРёРµ РІСЃС‘ РІСЂРµРјСЏ СѓРґРµСЂР¶Р°РЅРёСЏ (2.6.29) | `held rms=0` РІСЃРµ 20+ СЃ |
+| РїСЂРѕР±СѓР¶РґРµРЅРёРµ РёСЃС‚РѕС‡РЅРёРєРѕРј `MIC` (2.6.30) | `wake src=MIC nonzero=0`, РґР°Р»РµРµ СЃРЅРѕРІР° `error=7` |
 
-Вывод подтверждён: на X96 вход с пульта активен только в системной Google-сессии,
-сторонним клиентам HAL отдаёт нули. Маршрут и тайминги тут не при чём.
+Р’С‹РІРѕРґ РїРѕРґС‚РІРµСЂР¶РґС‘РЅ: РЅР° X96 РІС…РѕРґ СЃ РїСѓР»СЊС‚Р° Р°РєС‚РёРІРµРЅ С‚РѕР»СЊРєРѕ РІ СЃРёСЃС‚РµРјРЅРѕР№ Google-СЃРµСЃСЃРёРё,
+СЃС‚РѕСЂРѕРЅРЅРёРј РєР»РёРµРЅС‚Р°Рј HAL РѕС‚РґР°С‘С‚ РЅСѓР»Рё. РњР°СЂС€СЂСѓС‚ Рё С‚Р°Р№РјРёРЅРіРё С‚СѓС‚ РЅРµ РїСЂРё С‡С‘Рј.
 
-**Что проверено (2.6.15–2.6.22) и не помогло:**
+**Р§С‚Рѕ РїСЂРѕРІРµСЂРµРЅРѕ (2.6.15вЂ“2.6.22) Рё РЅРµ РїРѕРјРѕРіР»Рѕ:**
 
-| Гипотеза | Что делали | Результат |
+| Р“РёРїРѕС‚РµР·Р° | Р§С‚Рѕ РґРµР»Р°Р»Рё | Р РµР·СѓР»СЊС‚Р°С‚ |
 |---|---|---|
-| Мало времени на переключение аудио-тракта | задержки 400 → 900 → 2600 мс (`AssistantActivity` 900 + `voice_button.sh` 800 + launch 900) | без изменений |
-| Микрофон закрыт на момент `startListening` | `MODE_IN_COMMUNICATION` до/после, warm-up `AudioRecord` до 500 мс | `mic warmup reads=3 gotAudio=false` |
-| Вход засыпает, если отпустить | свой `AudioRecord` держим ВСЮ сессию (не отпускаем на `onReadyForSpeech`) | тишина |
-| Одна попытка «глохнет» | до 3 автоповторов в одном нажатии | все 3 — тишина |
-| Google разбудит микрофон | `SearchActivityTrampoline` + через 800 мс инъекция | Google забирает фокус `VoiceInteractionService`, наша инъекция до лаунчера НЕ доходит |
-| Может, katniss выключен | выключили/включили `com.google.android.katniss` | не влияет на кнопку |
+| РњР°Р»Рѕ РІСЂРµРјРµРЅРё РЅР° РїРµСЂРµРєР»СЋС‡РµРЅРёРµ Р°СѓРґРёРѕ-С‚СЂР°РєС‚Р° | Р·Р°РґРµСЂР¶РєРё 400 в†’ 900 в†’ 2600 РјСЃ (`AssistantActivity` 900 + `voice_button.sh` 800 + launch 900) | Р±РµР· РёР·РјРµРЅРµРЅРёР№ |
+| РњРёРєСЂРѕС„РѕРЅ Р·Р°РєСЂС‹С‚ РЅР° РјРѕРјРµРЅС‚ `startListening` | `MODE_IN_COMMUNICATION` РґРѕ/РїРѕСЃР»Рµ, warm-up `AudioRecord` РґРѕ 500 РјСЃ | `mic warmup reads=3 gotAudio=false` |
+| Р’С…РѕРґ Р·Р°СЃС‹РїР°РµС‚, РµСЃР»Рё РѕС‚РїСѓСЃС‚РёС‚СЊ | СЃРІРѕР№ `AudioRecord` РґРµСЂР¶РёРј Р’РЎР® СЃРµСЃСЃРёСЋ (РЅРµ РѕС‚РїСѓСЃРєР°РµРј РЅР° `onReadyForSpeech`) | С‚РёС€РёРЅР° |
+| РћРґРЅР° РїРѕРїС‹С‚РєР° В«РіР»РѕС…РЅРµС‚В» | РґРѕ 3 Р°РІС‚РѕРїРѕРІС‚РѕСЂРѕРІ РІ РѕРґРЅРѕРј РЅР°Р¶Р°С‚РёРё | РІСЃРµ 3 вЂ” С‚РёС€РёРЅР° |
+| Google СЂР°Р·Р±СѓРґРёС‚ РјРёРєСЂРѕС„РѕРЅ | `SearchActivityTrampoline` + С‡РµСЂРµР· 800 РјСЃ РёРЅСЉРµРєС†РёСЏ | Google Р·Р°Р±РёСЂР°РµС‚ С„РѕРєСѓСЃ `VoiceInteractionService`, РЅР°С€Р° РёРЅСЉРµРєС†РёСЏ РґРѕ Р»Р°СѓРЅС‡РµСЂР° РќР• РґРѕС…РѕРґРёС‚ |
+| РњРѕР¶РµС‚, katniss РІС‹РєР»СЋС‡РµРЅ | РІС‹РєР»СЋС‡РёР»Рё/РІРєР»СЋС‡РёР»Рё `com.google.android.katniss` | РЅРµ РІР»РёСЏРµС‚ РЅР° РєРЅРѕРїРєСѓ |
 
-Вывод: прошивка X96 отдаёт аудио с пульта только внутри собственной Google-сессии
-(`KatnissVoiceInteractionService`). Как только микрофон открывает стороннее приложение
-по кнопке — HAL отдаёт нули.
+Р’С‹РІРѕРґ: РїСЂРѕС€РёРІРєР° X96 РѕС‚РґР°С‘С‚ Р°СѓРґРёРѕ СЃ РїСѓР»СЊС‚Р° С‚РѕР»СЊРєРѕ РІРЅСѓС‚СЂРё СЃРѕР±СЃС‚РІРµРЅРЅРѕР№ Google-СЃРµСЃСЃРёРё
+(`KatnissVoiceInteractionService`). РљР°Рє С‚РѕР»СЊРєРѕ РјРёРєСЂРѕС„РѕРЅ РѕС‚РєСЂС‹РІР°РµС‚ СЃС‚РѕСЂРѕРЅРЅРµРµ РїСЂРёР»РѕР¶РµРЅРёРµ
+РїРѕ РєРЅРѕРїРєРµ вЂ” HAL РѕС‚РґР°С‘С‚ РЅСѓР»Рё.
 
-**Текущее состояние на приставке (рабочая конфигурация, 2.6.31):**
-- `com.google.android.katniss` включён;
-- роль ASSISTANT у Google: `cmd role get-role-holders android.app.role.ASSISTANT` →
+**РўРµРєСѓС‰РµРµ СЃРѕСЃС‚РѕСЏРЅРёРµ РЅР° РїСЂРёСЃС‚Р°РІРєРµ (СЂР°Р±РѕС‡Р°СЏ РєРѕРЅС„РёРіСѓСЂР°С†РёСЏ, 2.6.31):**
+- `com.google.android.katniss` РІРєР»СЋС‡С‘РЅ;
+- СЂРѕР»СЊ ASSISTANT Сѓ Google: `cmd role get-role-holders android.app.role.ASSISTANT` в†’
   `com.google.android.katniss`; `settings secure assistant` =
   `com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService`;
-- физическая кнопка (231/scan 582) открывает Google Ассистент (он слышит), голосовой поиск
-  лаунчера — экранной кнопкой;
-- наш лаунчер по кнопке больше ничего не перехватывает: `RemoteInputService` голосовые
-  клавиши пропускает (`pass through`).
+- С„РёР·РёС‡РµСЃРєР°СЏ РєРЅРѕРїРєР° (231/scan 582) РѕС‚РєСЂС‹РІР°РµС‚ Google РђСЃСЃРёСЃС‚РµРЅС‚ (РѕРЅ СЃР»С‹С€РёС‚), РіРѕР»РѕСЃРѕРІРѕР№ РїРѕРёСЃРє
+  Р»Р°СѓРЅС‡РµСЂР° вЂ” СЌРєСЂР°РЅРЅРѕР№ РєРЅРѕРїРєРѕР№;
+- РЅР°С€ Р»Р°СѓРЅС‡РµСЂ РїРѕ РєРЅРѕРїРєРµ Р±РѕР»СЊС€Рµ РЅРёС‡РµРіРѕ РЅРµ РїРµСЂРµС…РІР°С‚С‹РІР°РµС‚: `RemoteInputService` РіРѕР»РѕСЃРѕРІС‹Рµ
+  РєР»Р°РІРёС€Рё РїСЂРѕРїСѓСЃРєР°РµС‚ (`pass through`).
 
-**Варианты на будущее (если когда-нибудь захочется наш поиск и с пульта):**
+**Р’Р°СЂРёР°РЅС‚С‹ РЅР° Р±СѓРґСѓС‰РµРµ (РµСЃР»Рё РєРѕРіРґР°-РЅРёР±СѓРґСЊ Р·Р°С…РѕС‡РµС‚СЃСЏ РЅР°С€ РїРѕРёСЃРє Рё СЃ РїСѓР»СЊС‚Р°):**
 
-1. ~~Проверить HAL-маршрут/`setPreferredDevice`~~ — проверено в 2.6.23, маршрут уже
-   `BUILTIN_MIC`, звук не появляется.
-2. **Свой `AudioRecord` + STT** (Vosk офлайн / Yandex SpeechKit): обходит `SpeechRecognizer`,
-   но сначала надо понять, почему даже собственный клиент на пути кнопки получает нули
-   (2.6.29–2.6.30) — вероятно, вход активен только в системном voice-interaction сеансе.
-3. **`/dev/input` через root (`getevent`)** — даст событие кнопки, но не звук; как триггер
-   уже не нужен.
-4. **`deploy_new_box.py`**: отдельный флаг «кнопка → Google» не нужен — это состояние
-   системы по умолчанию (katniss + роль ASSISTANT), наш APK его не ломает.
-5. **Смириться** — то, что сделано в 2.6.31: кнопка пульта → Google Ассистент,
-   экранная кнопка → наш поиск. Работоспособно и понятно пользователю.
+1. ~~РџСЂРѕРІРµСЂРёС‚СЊ HAL-РјР°СЂС€СЂСѓС‚/`setPreferredDevice`~~ вЂ” РїСЂРѕРІРµСЂРµРЅРѕ РІ 2.6.23, РјР°СЂС€СЂСѓС‚ СѓР¶Рµ
+   `BUILTIN_MIC`, Р·РІСѓРє РЅРµ РїРѕСЏРІР»СЏРµС‚СЃСЏ.
+2. **РЎРІРѕР№ `AudioRecord` + STT** (Vosk РѕС„Р»Р°Р№РЅ / Yandex SpeechKit): РѕР±С…РѕРґРёС‚ `SpeechRecognizer`,
+   РЅРѕ СЃРЅР°С‡Р°Р»Р° РЅР°РґРѕ РїРѕРЅСЏС‚СЊ, РїРѕС‡РµРјСѓ РґР°Р¶Рµ СЃРѕР±СЃС‚РІРµРЅРЅС‹Р№ РєР»РёРµРЅС‚ РЅР° РїСѓС‚Рё РєРЅРѕРїРєРё РїРѕР»СѓС‡Р°РµС‚ РЅСѓР»Рё
+   (2.6.29вЂ“2.6.30) вЂ” РІРµСЂРѕСЏС‚РЅРѕ, РІС…РѕРґ Р°РєС‚РёРІРµРЅ С‚РѕР»СЊРєРѕ РІ СЃРёСЃС‚РµРјРЅРѕРј voice-interaction СЃРµР°РЅСЃРµ.
+3. **`/dev/input` С‡РµСЂРµР· root (`getevent`)** вЂ” РґР°СЃС‚ СЃРѕР±С‹С‚РёРµ РєРЅРѕРїРєРё, РЅРѕ РЅРµ Р·РІСѓРє; РєР°Рє С‚СЂРёРіРіРµСЂ
+   СѓР¶Рµ РЅРµ РЅСѓР¶РµРЅ.
+4. **`deploy_new_box.py`**: РѕС‚РґРµР»СЊРЅС‹Р№ С„Р»Р°Рі В«РєРЅРѕРїРєР° в†’ GoogleВ» РЅРµ РЅСѓР¶РµРЅ вЂ” СЌС‚Рѕ СЃРѕСЃС‚РѕСЏРЅРёРµ
+   СЃРёСЃС‚РµРјС‹ РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ (katniss + СЂРѕР»СЊ ASSISTANT), РЅР°С€ APK РµРіРѕ РЅРµ Р»РѕРјР°РµС‚.
+5. **РЎРјРёСЂРёС‚СЊСЃСЏ** вЂ” С‚Рѕ, С‡С‚Рѕ СЃРґРµР»Р°РЅРѕ РІ 2.6.31: РєРЅРѕРїРєР° РїСѓР»СЊС‚Р° в†’ Google РђСЃСЃРёСЃС‚РµРЅС‚,
+   СЌРєСЂР°РЅРЅР°СЏ РєРЅРѕРїРєР° в†’ РЅР°С€ РїРѕРёСЃРє. Р Р°Р±РѕС‚РѕСЃРїРѕСЃРѕР±РЅРѕ Рё РїРѕРЅСЏС‚РЅРѕ РїРѕР»СЊР·РѕРІР°С‚РµР»СЋ.
 
-Логи для проверки (2.6.31):
+Р›РѕРіРё РґР»СЏ РїСЂРѕРІРµСЂРєРё (2.6.31):
 
 ```bash
 adb -s <serial> logcat -c
-# кнопка пульта → должен открыться Google Ассистент
+# РєРЅРѕРїРєР° РїСѓР»СЊС‚Р° в†’ РґРѕР»Р¶РµРЅ РѕС‚РєСЂС‹С‚СЊСЃСЏ Google РђСЃСЃРёСЃС‚РµРЅС‚
 adb -s <serial> logcat -d | grep -E "KeyCapture|katniss_interactor|RecognitionState"
-# экранная кнопка (чип микрофона) → наш поиск
+# СЌРєСЂР°РЅРЅР°СЏ РєРЅРѕРїРєР° (С‡РёРї РјРёРєСЂРѕС„РѕРЅР°) в†’ РЅР°С€ РїРѕРёСЃРє
 adb -s <serial> logcat -d | grep -E "beginVoice|mic warmup|readyForSpeech|retry after error"
 ```
 
-Ожидаемо на кнопку: `KeyCapture: voice key 231 → system assistant (pass through)` →
-`katniss_interactor_VoicePlateActivity … onLayoutChange` → `RecognitionStateChanged : state[STARTED]`.
-Ожидаемо на экран: `beginVoice remote=false` → `warmup preferredSet=true routed=15/17` →
-`mic warmup reads=.. gotAudio=true` → `audioFocus granted=true` → `readyForSpeech in Nms` →
-`onResults withSpeech: true` и beep `/raw/success`.
+РћР¶РёРґР°РµРјРѕ РЅР° РєРЅРѕРїРєСѓ: `KeyCapture: voice key 231 в†’ system assistant (pass through)` в†’
+`katniss_interactor_VoicePlateActivity вЂ¦ onLayoutChange` в†’ `RecognitionStateChanged : state[STARTED]`.
+РћР¶РёРґР°РµРјРѕ РЅР° СЌРєСЂР°РЅ: `beginVoice remote=false` в†’ `warmup preferredSet=true routed=15/17` в†’
+`mic warmup reads=.. gotAudio=true` в†’ `audioFocus granted=true` в†’ `readyForSpeech in Nms` в†’
+`onResults withSpeech: true` Рё beep `/raw/success`.
 
-### 8.2 Мелочи, которые стоит доделать
+### 8.2 РњРµР»РѕС‡Рё, РєРѕС‚РѕСЂС‹Рµ СЃС‚РѕРёС‚ РґРѕРґРµР»Р°С‚СЊ
 
-- В `ui\theme\Theme.kt` и `Components.kt` часть старых комментариев в мохнатой кодировке —
-  читаемость страдает, но на работу не влияет.
-- `deploy_new_box.py` специально ничего для кнопки не делает: «кнопка → Google Ассистент»
-  — состояние системы по умолчанию (katniss + роль ASSISTANT), наш APK его не меняет.
-- В `SportsProvider` FotMob-ветка оставлена как эксперимент (401 на новые даты) — можно
-  удалить или включить при появлении стабильного токена.
-- Виджет YouTube зависит от `yt_channel` в настройках (по умолчанию канал Google);
-  для конкретного канала пользователь меняет ID в настройках.
-
----
-
-## 9. Инструкция следующему агенту (как не сломать)
-
-1. **Сначала прочитай этот файл и `git log`** в обоих репозиториях. Не начинай с правок.
-2. **Скриншоты ТВ не делать.** Пользователь видит экран сам. Проверяй логами
-   (`logcat`, `dumpsys`, `uiautomator dump` при необходимости — только текстом).
-3. **Не трогай рабочие части без причины:** главный экран (`HomeScreen.kt` 39 КБ),
-   темы, плитки, камертоны источников (`SportsProvider`, `WeatherProvider`, `CryptoProvider`).
-   Любая правка — минимальная и точечная, сборка после каждой пачки.
-4. **Порядок изменения:** правишь файл → `gradlew assembleDebug` → `_audit\push_apk.py` →
-   `am force-stop` + запуск → `logcat` без `FATAL`. Только потом следующий шаг.
-5. **Коммит — после проверки.** Явные пути файлов (`git add app/...`), сообщение по делу;
-   `git --no-pager log --oneline -3` после. `git push` не работает без токена — оставить
-   пользователю команду.
-6. **Перед коммитом** убедись, что `versionCode`/`versionName` подняты и APK скопирован
-   в `..\apks\app-debug.apk`.
-7. **Если что-то сломалось на устройстве** — есть откат: `pm enable` для пакетов из
-   `deploy_report.json`, `adb install -r` архивного APK (`apks\app-debug-2.6.13.apk`,
-   `app-debug-2.5.10.apk`), тема возвращается командами `su 0 sed` по `launcher_ui.xml`
-   (см. `_audit\reset_floats.sh`).
-8. **База для теста голоса:** `_audit\setpref.sh` (включить виджеты), `_audit\push_apk.py`
-   (нарезка APK), `_audit\set_theme.sh` (переключить тему), `_audit\debloat_x96.py`
-   (отключение лишнего), `_audit\find_logos.py` (поиск логотипов).
-9. **Проверь после установки:** `topResumedActivity=ru.azik.mytvlauncher/.MainActivity`,
-   `FATAL EXCEPTION` = 0, `Bound services` для a11y (если работаешь с кнопкой).
-10. **Не отключай** `com.google.android.katniss` — на этой приставке он нужен для
-    голосового тракта и для физической кнопки.
+- Р’ `ui\theme\Theme.kt` Рё `Components.kt` С‡Р°СЃС‚СЊ СЃС‚Р°СЂС‹С… РєРѕРјРјРµРЅС‚Р°СЂРёРµРІ РІ РјРѕС…РЅР°С‚РѕР№ РєРѕРґРёСЂРѕРІРєРµ вЂ”
+  С‡РёС‚Р°РµРјРѕСЃС‚СЊ СЃС‚СЂР°РґР°РµС‚, РЅРѕ РЅР° СЂР°Р±РѕС‚Сѓ РЅРµ РІР»РёСЏРµС‚.
+- `deploy_new_box.py` СЃРїРµС†РёР°Р»СЊРЅРѕ РЅРёС‡РµРіРѕ РґР»СЏ РєРЅРѕРїРєРё РЅРµ РґРµР»Р°РµС‚: В«РєРЅРѕРїРєР° в†’ Google РђСЃСЃРёСЃС‚РµРЅС‚В»
+  вЂ” СЃРѕСЃС‚РѕСЏРЅРёРµ СЃРёСЃС‚РµРјС‹ РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ (katniss + СЂРѕР»СЊ ASSISTANT), РЅР°С€ APK РµРіРѕ РЅРµ РјРµРЅСЏРµС‚.
+- Р’ `SportsProvider` FotMob-РІРµС‚РєР° РѕСЃС‚Р°РІР»РµРЅР° РєР°Рє СЌРєСЃРїРµСЂРёРјРµРЅС‚ (401 РЅР° РЅРѕРІС‹Рµ РґР°С‚С‹) вЂ” РјРѕР¶РЅРѕ
+  СѓРґР°Р»РёС‚СЊ РёР»Рё РІРєР»СЋС‡РёС‚СЊ РїСЂРё РїРѕСЏРІР»РµРЅРёРё СЃС‚Р°Р±РёР»СЊРЅРѕРіРѕ С‚РѕРєРµРЅР°.
+- Р’РёРґР¶РµС‚ YouTube Р·Р°РІРёСЃРёС‚ РѕС‚ `yt_channel` РІ РЅР°СЃС‚СЂРѕР№РєР°С… (РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ РєР°РЅР°Р» Google);
+  РґР»СЏ РєРѕРЅРєСЂРµС‚РЅРѕРіРѕ РєР°РЅР°Р»Р° РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ РјРµРЅСЏРµС‚ ID РІ РЅР°СЃС‚СЂРѕР№РєР°С….
 
 ---
 
-## 10. Быстрый троблшутинг
+## 9. РРЅСЃС‚СЂСѓРєС†РёСЏ СЃР»РµРґСѓСЋС‰РµРјСѓ Р°РіРµРЅС‚Сѓ (РєР°Рє РЅРµ СЃР»РѕРјР°С‚СЊ)
 
-| Симптом | Причина/лечение |
+1. **РЎРЅР°С‡Р°Р»Р° РїСЂРѕС‡РёС‚Р°Р№ СЌС‚РѕС‚ С„Р°Р№Р» Рё `git log`** РІ РѕР±РѕРёС… СЂРµРїРѕР·РёС‚РѕСЂРёСЏС…. РќРµ РЅР°С‡РёРЅР°Р№ СЃ РїСЂР°РІРѕРє.
+2. **РЎРєСЂРёРЅС€РѕС‚С‹ РўР’ РЅРµ РґРµР»Р°С‚СЊ.** РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ РІРёРґРёС‚ СЌРєСЂР°РЅ СЃР°Рј. РџСЂРѕРІРµСЂСЏР№ Р»РѕРіР°РјРё
+   (`logcat`, `dumpsys`, `uiautomator dump` РїСЂРё РЅРµРѕР±С…РѕРґРёРјРѕСЃС‚Рё вЂ” С‚РѕР»СЊРєРѕ С‚РµРєСЃС‚РѕРј).
+3. **РќРµ С‚СЂРѕРіР°Р№ СЂР°Р±РѕС‡РёРµ С‡Р°СЃС‚Рё Р±РµР· РїСЂРёС‡РёРЅС‹:** РіР»Р°РІРЅС‹Р№ СЌРєСЂР°РЅ (`HomeScreen.kt` 39 РљР‘),
+   С‚РµРјС‹, РїР»РёС‚РєРё, РєР°РјРµСЂС‚РѕРЅС‹ РёСЃС‚РѕС‡РЅРёРєРѕРІ (`SportsProvider`, `WeatherProvider`, `CryptoProvider`).
+   Р›СЋР±Р°СЏ РїСЂР°РІРєР° вЂ” РјРёРЅРёРјР°Р»СЊРЅР°СЏ Рё С‚РѕС‡РµС‡РЅР°СЏ, СЃР±РѕСЂРєР° РїРѕСЃР»Рµ РєР°Р¶РґРѕР№ РїР°С‡РєРё.
+4. **РџРѕСЂСЏРґРѕРє РёР·РјРµРЅРµРЅРёСЏ:** РїСЂР°РІРёС€СЊ С„Р°Р№Р» в†’ `gradlew assembleDebug` в†’ `_audit\push_apk.py` в†’
+   `am force-stop` + Р·Р°РїСѓСЃРє в†’ `logcat` Р±РµР· `FATAL`. РўРѕР»СЊРєРѕ РїРѕС‚РѕРј СЃР»РµРґСѓСЋС‰РёР№ С€Р°Рі.
+5. **РљРѕРјРјРёС‚ вЂ” РїРѕСЃР»Рµ РїСЂРѕРІРµСЂРєРё.** РЇРІРЅС‹Рµ РїСѓС‚Рё С„Р°Р№Р»РѕРІ (`git add app/...`), СЃРѕРѕР±С‰РµРЅРёРµ РїРѕ РґРµР»Сѓ;
+   `git --no-pager log --oneline -3` РїРѕСЃР»Рµ. `git push` РЅРµ СЂР°Р±РѕС‚Р°РµС‚ Р±РµР· С‚РѕРєРµРЅР° вЂ” РѕСЃС‚Р°РІРёС‚СЊ
+   РїРѕР»СЊР·РѕРІР°С‚РµР»СЋ РєРѕРјР°РЅРґСѓ.
+6. **РџРµСЂРµРґ РєРѕРјРјРёС‚РѕРј** СѓР±РµРґРёСЃСЊ, С‡С‚Рѕ `versionCode`/`versionName` РїРѕРґРЅСЏС‚С‹ Рё APK СЃРєРѕРїРёСЂРѕРІР°РЅ
+   РІ `..\apks\app-debug.apk`.
+7. **Р•СЃР»Рё С‡С‚Рѕ-С‚Рѕ СЃР»РѕРјР°Р»РѕСЃСЊ РЅР° СѓСЃС‚СЂРѕР№СЃС‚РІРµ** вЂ” РµСЃС‚СЊ РѕС‚РєР°С‚: `pm enable` РґР»СЏ РїР°РєРµС‚РѕРІ РёР·
+   `deploy_report.json`, `adb install -r` Р°СЂС…РёРІРЅРѕРіРѕ APK (`apks\app-debug-2.6.13.apk`,
+   `app-debug-2.5.10.apk`), С‚РµРјР° РІРѕР·РІСЂР°С‰Р°РµС‚СЃСЏ РєРѕРјР°РЅРґР°РјРё `su 0 sed` РїРѕ `launcher_ui.xml`
+   (СЃРј. `_audit\reset_floats.sh`).
+8. **Р‘Р°Р·Р° РґР»СЏ С‚РµСЃС‚Р° РіРѕР»РѕСЃР°:** `_audit\setpref.sh` (РІРєР»СЋС‡РёС‚СЊ РІРёРґР¶РµС‚С‹), `_audit\push_apk.py`
+   (РЅР°СЂРµР·РєР° APK), `_audit\set_theme.sh` (РїРµСЂРµРєР»СЋС‡РёС‚СЊ С‚РµРјСѓ), `_audit\debloat_x96.py`
+   (РѕС‚РєР»СЋС‡РµРЅРёРµ Р»РёС€РЅРµРіРѕ), `_audit\find_logos.py` (РїРѕРёСЃРє Р»РѕРіРѕС‚РёРїРѕРІ).
+9. **РџСЂРѕРІРµСЂСЊ РїРѕСЃР»Рµ СѓСЃС‚Р°РЅРѕРІРєРё:** `topResumedActivity=ru.azik.mytvlauncher/.MainActivity`,
+   `FATAL EXCEPTION` = 0, `Bound services` РґР»СЏ a11y (РµСЃР»Рё СЂР°Р±РѕС‚Р°РµС€СЊ СЃ РєРЅРѕРїРєРѕР№).
+10. **РќРµ РѕС‚РєР»СЋС‡Р°Р№** `com.google.android.katniss` вЂ” РЅР° СЌС‚РѕР№ РїСЂРёСЃС‚Р°РІРєРµ РѕРЅ РЅСѓР¶РµРЅ РґР»СЏ
+    РіРѕР»РѕСЃРѕРІРѕРіРѕ С‚СЂР°РєС‚Р° Рё РґР»СЏ С„РёР·РёС‡РµСЃРєРѕР№ РєРЅРѕРїРєРё.
+
+---
+
+## 10. Р‘С‹СЃС‚СЂС‹Р№ С‚СЂРѕР±Р»С€СѓС‚РёРЅРі
+
+| РЎРёРјРїС‚РѕРј | РџСЂРёС‡РёРЅР°/Р»РµС‡РµРЅРёРµ |
 |---|---|
-| `more than one device` | `--serial` или `adb -s`; лишний TLS-транспорт отключать `adb disconnect` |
-| `adb push` рвётся | `_audit\push_apk.py` (нарезка + `cat` + `pm install`) |
-| Плитки/тема не применились | `run-as` работает только на debug-APK; проверь `launcher_ui.xml` |
-| Обои пропали | нет `wallpaper_prefs.xml` → chown (5.2) |
-| Пульт с телефона молчит | `curl :8080/status`; watchdog `ensureRunning()` перезапускает сервер каждые 15 с |
-| Кнопка пульта не открывает Google | katniss выключен или роль ASSISTANT увели → `cmd role add-role-holder android.app.role.ASSISTANT com.google.android.katniss`, `settings put secure assistant com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService` |
-| Наш поиск молчит с экрана | чип микрофона → `beginVoice remote=false`; проверь `mic warmup reads=… gotAudio=…`, разрешение RECORD_AUDIO, `katniss` включён |
-| Виджет Спорт пуст | `sports_prefs.xml` пуст → нет сети/токена; кэш живёт 10 мин |
+| `more than one device` | `--serial` РёР»Рё `adb -s`; Р»РёС€РЅРёР№ TLS-С‚СЂР°РЅСЃРїРѕСЂС‚ РѕС‚РєР»СЋС‡Р°С‚СЊ `adb disconnect` |
+| `adb push` СЂРІС‘С‚СЃСЏ | `_audit\push_apk.py` (РЅР°СЂРµР·РєР° + `cat` + `pm install`) |
+| РџР»РёС‚РєРё/С‚РµРјР° РЅРµ РїСЂРёРјРµРЅРёР»РёСЃСЊ | `run-as` СЂР°Р±РѕС‚Р°РµС‚ С‚РѕР»СЊРєРѕ РЅР° debug-APK; РїСЂРѕРІРµСЂСЊ `launcher_ui.xml` |
+| РћР±РѕРё РїСЂРѕРїР°Р»Рё | РЅРµС‚ `wallpaper_prefs.xml` в†’ chown (5.2) |
+| РџСѓР»СЊС‚ СЃ С‚РµР»РµС„РѕРЅР° РјРѕР»С‡РёС‚ | `curl :8080/status`; watchdog `ensureRunning()` РїРµСЂРµР·Р°РїСѓСЃРєР°РµС‚ СЃРµСЂРІРµСЂ РєР°Р¶РґС‹Рµ 15 СЃ |
+| РљРЅРѕРїРєР° РїСѓР»СЊС‚Р° РЅРµ РѕС‚РєСЂС‹РІР°РµС‚ Google | katniss РІС‹РєР»СЋС‡РµРЅ РёР»Рё СЂРѕР»СЊ ASSISTANT СѓРІРµР»Рё в†’ `cmd role add-role-holder android.app.role.ASSISTANT com.google.android.katniss`, `settings put secure assistant com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService` |
+| РќР°С€ РїРѕРёСЃРє РјРѕР»С‡РёС‚ СЃ СЌРєСЂР°РЅР° | С‡РёРї РјРёРєСЂРѕС„РѕРЅР° в†’ `beginVoice remote=false`; РїСЂРѕРІРµСЂСЊ `mic warmup reads=вЂ¦ gotAudio=вЂ¦`, СЂР°Р·СЂРµС€РµРЅРёРµ RECORD_AUDIO, `katniss` РІРєР»СЋС‡С‘РЅ |
+| Р’РёРґР¶РµС‚ РЎРїРѕСЂС‚ РїСѓСЃС‚ | `sports_prefs.xml` РїСѓСЃС‚ в†’ РЅРµС‚ СЃРµС‚Рё/С‚РѕРєРµРЅР°; РєСЌС€ Р¶РёРІС‘С‚ 10 РјРёРЅ |
 
 ---
 
-## 11. Полезные команды
+## 11. РџРѕР»РµР·РЅС‹Рµ РєРѕРјР°РЅРґС‹
 
 ```bash
-# устройство
+# СѓСЃС‚СЂРѕР№СЃС‚РІРѕ
 adb mdns services
 adb connect 192.168.1.187:5555
 
-# состояние
+# СЃРѕСЃС‚РѕСЏРЅРёРµ
 adb shell dumpsys package ru.azik.mytvlauncher | grep versionName
 adb shell dumpsys accessibility | grep -m1 "Bound services"
 adb shell settings get secure enabled_accessibility_services
 adb shell cmd role get-role-holders android.app.role.ASSISTANT
 
-# вернуть наши плитки по умолчанию
+# РІРµСЂРЅСѓС‚СЊ РЅР°С€Рё РїР»РёС‚РєРё РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
 adb shell "su 0 sh /data/local/tmp/setpref.sh widgets 'weather|crypto|sport'"
 
-# чистка после тестов
+# С‡РёСЃС‚РєР° РїРѕСЃР»Рµ С‚РµСЃС‚РѕРІ
 adb shell rm -f /data/local/tmp/mytv*.apk /data/local/tmp/mytv.part*
 ```
 
 ---
 
-## 12. Пожелание
+## 12. РџРѕР¶РµР»Р°РЅРёРµ
 
-Приставка рабочая: Google Ассистент на кнопке пульта, наш лаунчер на экране (сборка 2.6.31
-установлена и проверена пользователем 2026-12-07). Правки в `launcher_repo` готовы к коммиту —
-делать только после явного «ок» пользователя. Дальше — только аккуратно: сначала логи,
-потом одна правка, потом сборка и проверка. 🌙
+РџСЂРёСЃС‚Р°РІРєР° СЂР°Р±РѕС‡Р°СЏ: Google РђСЃСЃРёСЃС‚РµРЅС‚ РЅР° РєРЅРѕРїРєРµ РїСѓР»СЊС‚Р°, РЅР°С€ Р»Р°СѓРЅС‡РµСЂ РЅР° СЌРєСЂР°РЅРµ (СЃР±РѕСЂРєР° 2.6.31
+СѓСЃС‚Р°РЅРѕРІР»РµРЅР° Рё РїСЂРѕРІРµСЂРµРЅР° РїРѕР»СЊР·РѕРІР°С‚РµР»РµРј 2026-12-07). РџСЂР°РІРєРё РІ `launcher_repo` РіРѕС‚РѕРІС‹ Рє РєРѕРјРјРёС‚Сѓ вЂ”
+РґРµР»Р°С‚СЊ С‚РѕР»СЊРєРѕ РїРѕСЃР»Рµ СЏРІРЅРѕРіРѕ В«РѕРєВ» РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ. Р”Р°Р»СЊС€Рµ вЂ” С‚РѕР»СЊРєРѕ Р°РєРєСѓСЂР°С‚РЅРѕ: СЃРЅР°С‡Р°Р»Р° Р»РѕРіРё,
+РїРѕС‚РѕРј РѕРґРЅР° РїСЂР°РІРєР°, РїРѕС‚РѕРј СЃР±РѕСЂРєР° Рё РїСЂРѕРІРµСЂРєР°. рџЊ™
 
-## 13. Версия 3.1 — Google Streamer, Android 14 (08.12.2026)
+## 13. Р’РµСЂСЃРёСЏ 3.1 вЂ” Google Streamer, Android 14 (08.12.2026)
 
-Что поменялось:
-- **Адаптивность (`ui/TvDensity.kt`, `TvAdaptive`)**: плотность подменяется так, чтобы логическая ширина всегда была 1280 dp. На Streamer поверхность 1920×1080 при density 320 dpi (960 dp) → принудительно 1280 dp (density 1.5), как на Tanix (1080p/240 dpi). Плитки/виджеты/шрифты (sp) масштабируются вместе.
-- **HOME на Android 14**: манифест уже содержит HOME-фильтр; добавлен `priority=1000`, но Android 14 на Google TV игнорирует priority и держит `com.google.android.apps.tv.launcherx` (её фильтр priority=2). `cmd package set-home-activity` пишет Success, но резолв не меняется; отключение launcherx уводит HOME в `setupwraith`, а не в нас. Поэтому при запуске лаунчер показывает диалог «Сделать „Мой ТВ“ домашним экраном?» (`HomeRole.request`: RoleManager → настройки Home). В `deploy_new_box.py` `stage_home` пробует role + set-home-activity и печатает ручную инструкцию; `stage_permissions` выдаёт RECORD_AUDIO.
-- **Power/Reboot**: `ShellActions.hasRoot` (su + `id`, таймаут 2 с) кэшируется; без root кнопки питания/перезагрузки на экране не показываются (на Streamer root нет).
-- **Служба доступности**: на Android 14 `settings put secure enabled_accessibility_services …` работает из shell без root; `deploy` делает это. `MainActivity` больше не пытается «самолечиться» без root (раньше `su`-команда тихо падала). Захват ленты NoDpiTube проверен: события приходят, парсер понимает формат Streamer («FastGoodCuisine   4,5 млн   9 мес. назад»).
-- **Виджет YouTube**: карточки без сети показывают нейтральную заглушку (тёмная плитка + ▶ и номер), а не красные буквы; обложки подтягиваются с i.ytimg.com через `YouTubeResolver` (innertube, таймауты 2.5/3.5 с, прокси NoDpiTube 127.0.0.1:8881 как запасной путь). **На Streamer без DPI-bypass (VPN/ByeByeDPI) запросы к youtube.com/i.ytimg.com и TMDB режутся провайдером** — тогда виджет честно пишет «Нет данных — проверьте сеть», как и фильмы.
-- Версия: versionCode 73 / versionName 3.1. APK: `apks/app-3.1.apk` (MD5 7E7CD894975220467102FC51FC4B338A).
+Р§С‚Рѕ РїРѕРјРµРЅСЏР»РѕСЃСЊ:
+- **РђРґР°РїС‚РёРІРЅРѕСЃС‚СЊ (`ui/TvDensity.kt`, `TvAdaptive`)**: РїР»РѕС‚РЅРѕСЃС‚СЊ РїРѕРґРјРµРЅСЏРµС‚СЃСЏ С‚Р°Рє, С‡С‚РѕР±С‹ Р»РѕРіРёС‡РµСЃРєР°СЏ С€РёСЂРёРЅР° РІСЃРµРіРґР° Р±С‹Р»Р° 1280 dp. РќР° Streamer РїРѕРІРµСЂС…РЅРѕСЃС‚СЊ 1920Г—1080 РїСЂРё density 320 dpi (960 dp) в†’ РїСЂРёРЅСѓРґРёС‚РµР»СЊРЅРѕ 1280 dp (density 1.5), РєР°Рє РЅР° Tanix (1080p/240 dpi). РџР»РёС‚РєРё/РІРёРґР¶РµС‚С‹/С€СЂРёС„С‚С‹ (sp) РјР°СЃС€С‚Р°Р±РёСЂСѓСЋС‚СЃСЏ РІРјРµСЃС‚Рµ.
+- **HOME РЅР° Android 14**: РјР°РЅРёС„РµСЃС‚ СѓР¶Рµ СЃРѕРґРµСЂР¶РёС‚ HOME-С„РёР»СЊС‚СЂ; РґРѕР±Р°РІР»РµРЅ `priority=1000`, РЅРѕ Android 14 РЅР° Google TV РёРіРЅРѕСЂРёСЂСѓРµС‚ priority Рё РґРµСЂР¶РёС‚ `com.google.android.apps.tv.launcherx` (РµС‘ С„РёР»СЊС‚СЂ priority=2). `cmd package set-home-activity` РїРёС€РµС‚ Success, РЅРѕ СЂРµР·РѕР»РІ РЅРµ РјРµРЅСЏРµС‚СЃСЏ; РѕС‚РєР»СЋС‡РµРЅРёРµ launcherx СѓРІРѕРґРёС‚ HOME РІ `setupwraith`, Р° РЅРµ РІ РЅР°СЃ. РџРѕСЌС‚РѕРјСѓ РїСЂРё Р·Р°РїСѓСЃРєРµ Р»Р°СѓРЅС‡РµСЂ РїРѕРєР°Р·С‹РІР°РµС‚ РґРёР°Р»РѕРі В«РЎРґРµР»Р°С‚СЊ вЂћРњРѕР№ РўР’вЂњ РґРѕРјР°С€РЅРёРј СЌРєСЂР°РЅРѕРј?В» (`HomeRole.request`: RoleManager в†’ РЅР°СЃС‚СЂРѕР№РєРё Home). Р’ `deploy_new_box.py` `stage_home` РїСЂРѕР±СѓРµС‚ role + set-home-activity Рё РїРµС‡Р°С‚Р°РµС‚ СЂСѓС‡РЅСѓСЋ РёРЅСЃС‚СЂСѓРєС†РёСЋ; `stage_permissions` РІС‹РґР°С‘С‚ RECORD_AUDIO.
+- **Power/Reboot**: `ShellActions.hasRoot` (su + `id`, С‚Р°Р№РјР°СѓС‚ 2 СЃ) РєСЌС€РёСЂСѓРµС‚СЃСЏ; Р±РµР· root РєРЅРѕРїРєРё РїРёС‚Р°РЅРёСЏ/РїРµСЂРµР·Р°РіСЂСѓР·РєРё РЅР° СЌРєСЂР°РЅРµ РЅРµ РїРѕРєР°Р·С‹РІР°СЋС‚СЃСЏ (РЅР° Streamer root РЅРµС‚).
+- **РЎР»СѓР¶Р±Р° РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё**: РЅР° Android 14 `settings put secure enabled_accessibility_services вЂ¦` СЂР°Р±РѕС‚Р°РµС‚ РёР· shell Р±РµР· root; `deploy` РґРµР»Р°РµС‚ СЌС‚Рѕ. `MainActivity` Р±РѕР»СЊС€Рµ РЅРµ РїС‹С‚Р°РµС‚СЃСЏ В«СЃР°РјРѕР»РµС‡РёС‚СЊСЃСЏВ» Р±РµР· root (СЂР°РЅСЊС€Рµ `su`-РєРѕРјР°РЅРґР° С‚РёС…Рѕ РїР°РґР°Р»Р°). Р—Р°С…РІР°С‚ Р»РµРЅС‚С‹ NoDpiTube РїСЂРѕРІРµСЂРµРЅ: СЃРѕР±С‹С‚РёСЏ РїСЂРёС…РѕРґСЏС‚, РїР°СЂСЃРµСЂ РїРѕРЅРёРјР°РµС‚ С„РѕСЂРјР°С‚ Streamer (В«FastGoodCuisine   4,5 РјР»РЅ   9 РјРµСЃ. РЅР°Р·Р°РґВ»).
+- **Р’РёРґР¶РµС‚ YouTube**: РєР°СЂС‚РѕС‡РєРё Р±РµР· СЃРµС‚Рё РїРѕРєР°Р·С‹РІР°СЋС‚ РЅРµР№С‚СЂР°Р»СЊРЅСѓСЋ Р·Р°РіР»СѓС€РєСѓ (С‚С‘РјРЅР°СЏ РїР»РёС‚РєР° + в–¶ Рё РЅРѕРјРµСЂ), Р° РЅРµ РєСЂР°СЃРЅС‹Рµ Р±СѓРєРІС‹; РѕР±Р»РѕР¶РєРё РїРѕРґС‚СЏРіРёРІР°СЋС‚СЃСЏ СЃ i.ytimg.com С‡РµСЂРµР· `YouTubeResolver` (innertube, С‚Р°Р№РјР°СѓС‚С‹ 2.5/3.5 СЃ, РїСЂРѕРєСЃРё NoDpiTube 127.0.0.1:8881 РєР°Рє Р·Р°РїР°СЃРЅРѕР№ РїСѓС‚СЊ). **РќР° Streamer Р±РµР· DPI-bypass (VPN/ByeByeDPI) Р·Р°РїСЂРѕСЃС‹ Рє youtube.com/i.ytimg.com Рё TMDB СЂРµР¶СѓС‚СЃСЏ РїСЂРѕРІР°Р№РґРµСЂРѕРј** вЂ” С‚РѕРіРґР° РІРёРґР¶РµС‚ С‡РµСЃС‚РЅРѕ РїРёС€РµС‚ В«РќРµС‚ РґР°РЅРЅС‹С… вЂ” РїСЂРѕРІРµСЂСЊС‚Рµ СЃРµС‚СЊВ», РєР°Рє Рё С„РёР»СЊРјС‹.
+- Р’РµСЂСЃРёСЏ: versionCode 73 / versionName 3.1. APK: `apks/app-3.1.apk` (MD5 7E7CD894975220467102FC51FC4B338A).
 
-## 14. Версия 3.2 — HOME-перехват, баннеры фильмов, микрофон (08.12.2026)
+## 14. Р’РµСЂСЃРёСЏ 3.2 вЂ” HOME-РїРµСЂРµС…РІР°С‚, Р±Р°РЅРЅРµСЂС‹ С„РёР»СЊРјРѕРІ, РјРёРєСЂРѕС„РѕРЅ (08.12.2026)
 
-- **HOME на Google TV**: система не даёт сменить лаунчер ни role, ни set-home-activity. Перехватываем дома сами: RemoteInputService (a11y) получает KEYCODE_HOME в onKeyEvent и, главное, видит появление в фокусе com.google.android.apps.tv.launcherx/com.google.android.tvlauncher/setupwraith по TYPE_WINDOW_STATE_CHANGED — и сразу поднимает наш MainActivity (ringLauncherToFront, cooldown 1.2 с, не трогает выключенный экран). MainActivity: excludeFromRecents=true, lwaysRetainTaskState=true. Диалог «Сделать домашним» показывается один раз и запоминается в launcher_ui → home_prompt_shown.
-- **Seena/Alpac**: если Watch Next пуст, MoviesWidget рисует баннер EmptyAppBanner «Открыть Seena/ALPAC» (градиент, ▶, подпись), клик открывает само приложение; каталог TMDB/TVMaze обновляется каждые 10 минут (VPN/сеть поднимаются позже). На Streamer с VPN Watch Next уже отдаёт реальные карточки («Мстители: Доктор Дум», «Дюна: Часть третья» и т.п.).
-- **Микрофон на Streamer**: в VoiceSearchController.start() перед стартом отменяется прошлая сессия (cancel, 
-eleaseHeldRecord, bandonAudioFocus); фокус AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE и MODE_IN_COMMUNICATION берутся ДО прогрева; 
-eleaseAssistantMic() best-effort убивает фоновые процессы com.google.android.katniss и googlequicksearchbox (KILL_BACKGROUND_PROCESSES, root не нужен), прогрев до 1.2 с.
-- Версия: versionCode 74 / versionName 3.2. APK: pks/app-3.2.apk (MD5 F5A12435492802EBEE61955106BF699F).
-- Важно: после db install -r включить службу доступности заново — settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService и ccessibility_enabled 1 (иначе HOME-перехват и лента YouTube не работают).
+- **HOME РЅР° Google TV**: СЃРёСЃС‚РµРјР° РЅРµ РґР°С‘С‚ СЃРјРµРЅРёС‚СЊ Р»Р°СѓРЅС‡РµСЂ РЅРё role, РЅРё set-home-activity. РџРµСЂРµС…РІР°С‚С‹РІР°РµРј РґРѕРјР° СЃР°РјРё: RemoteInputService (a11y) РїРѕР»СѓС‡Р°РµС‚ KEYCODE_HOME РІ onKeyEvent Рё, РіР»Р°РІРЅРѕРµ, РІРёРґРёС‚ РїРѕСЏРІР»РµРЅРёРµ РІ С„РѕРєСѓСЃРµ com.google.android.apps.tv.launcherx/com.google.android.tvlauncher/setupwraith РїРѕ TYPE_WINDOW_STATE_CHANGED вЂ” Рё СЃСЂР°Р·Сѓ РїРѕРґРЅРёРјР°РµС‚ РЅР°С€ MainActivity (ringLauncherToFront, cooldown 1.2 СЃ, РЅРµ С‚СЂРѕРіР°РµС‚ РІС‹РєР»СЋС‡РµРЅРЅС‹Р№ СЌРєСЂР°РЅ). MainActivity: excludeFromRecents=true, lwaysRetainTaskState=true. Р”РёР°Р»РѕРі В«РЎРґРµР»Р°С‚СЊ РґРѕРјР°С€РЅРёРјВ» РїРѕРєР°Р·С‹РІР°РµС‚СЃСЏ РѕРґРёРЅ СЂР°Р· Рё Р·Р°РїРѕРјРёРЅР°РµС‚СЃСЏ РІ launcher_ui в†’ home_prompt_shown.
+- **Seena/Alpac**: РµСЃР»Рё Watch Next РїСѓСЃС‚, MoviesWidget СЂРёСЃСѓРµС‚ Р±Р°РЅРЅРµСЂ EmptyAppBanner В«РћС‚РєСЂС‹С‚СЊ Seena/ALPACВ» (РіСЂР°РґРёРµРЅС‚, в–¶, РїРѕРґРїРёСЃСЊ), РєР»РёРє РѕС‚РєСЂС‹РІР°РµС‚ СЃР°РјРѕ РїСЂРёР»РѕР¶РµРЅРёРµ; РєР°С‚Р°Р»РѕРі TMDB/TVMaze РѕР±РЅРѕРІР»СЏРµС‚СЃСЏ РєР°Р¶РґС‹Рµ 10 РјРёРЅСѓС‚ (VPN/СЃРµС‚СЊ РїРѕРґРЅРёРјР°СЋС‚СЃСЏ РїРѕР·Р¶Рµ). РќР° Streamer СЃ VPN Watch Next СѓР¶Рµ РѕС‚РґР°С‘С‚ СЂРµР°Р»СЊРЅС‹Рµ РєР°СЂС‚РѕС‡РєРё (В«РњСЃС‚РёС‚РµР»Рё: Р”РѕРєС‚РѕСЂ Р”СѓРјВ», В«Р”СЋРЅР°: Р§Р°СЃС‚СЊ С‚СЂРµС‚СЊСЏВ» Рё С‚.Рї.).
+- **РњРёРєСЂРѕС„РѕРЅ РЅР° Streamer**: РІ VoiceSearchController.start() РїРµСЂРµРґ СЃС‚Р°СЂС‚РѕРј РѕС‚РјРµРЅСЏРµС‚СЃСЏ РїСЂРѕС€Р»Р°СЏ СЃРµСЃСЃРёСЏ (cancel, 
+eleaseHeldRecord, bandonAudioFocus); С„РѕРєСѓСЃ AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE Рё MODE_IN_COMMUNICATION Р±РµСЂСѓС‚СЃСЏ Р”Рћ РїСЂРѕРіСЂРµРІР°; 
+eleaseAssistantMic() best-effort СѓР±РёРІР°РµС‚ С„РѕРЅРѕРІС‹Рµ РїСЂРѕС†РµСЃСЃС‹ com.google.android.katniss Рё googlequicksearchbox (KILL_BACKGROUND_PROCESSES, root РЅРµ РЅСѓР¶РµРЅ), РїСЂРѕРіСЂРµРІ РґРѕ 1.2 СЃ.
+- Р’РµСЂСЃРёСЏ: versionCode 74 / versionName 3.2. APK: pks/app-3.2.apk (MD5 F5A12435492802EBEE61955106BF699F).
+- Р’Р°Р¶РЅРѕ: РїРѕСЃР»Рµ db install -r РІРєР»СЋС‡РёС‚СЊ СЃР»СѓР¶Р±Сѓ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё Р·Р°РЅРѕРІРѕ вЂ” settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService Рё ccessibility_enabled 1 (РёРЅР°С‡Рµ HOME-РїРµСЂРµС…РІР°С‚ Рё Р»РµРЅС‚Р° YouTube РЅРµ СЂР°Р±РѕС‚Р°СЋС‚).
 
-## 15. Версия 3.3 — виджет «Новости» (08.12.2026)
+## 15. Р’РµСЂСЃРёСЏ 3.3 вЂ” РІРёРґР¶РµС‚ В«РќРѕРІРѕСЃС‚РёВ» (08.12.2026)
 
-- **Источники RSS**: Meduza (`https://meduza.io/rss/all`), Novaya Gazeta Europe (`https://novayagazeta.eu/feed/rss`), BBC Russian (`https://feeds.bbci.co.uk/russian/rss.xml`), The Guardian World (`https://www.theguardian.com/world/rss`). В настройках лаунчера — раздел «Новости — RSS-источники» с тумблерами (минимум один включён).
-- **`data/NewsProvider.kt`**: разбор `XmlPullParser` (RSS 2.0 + Atom), заголовок/издание/ссылка/картинка/время; картинки — `enclosure`, `media:content`, `media:thumbnail`, а если нет — `<img src>` из `description`. Важно: парсер не namespace-aware, поэтому теги сравниваются по локальному имени (`parser.name.substringAfter(':')`), иначе `media:content` не находится. Слияние всех лент, дедуп по ссылке, сортировка по дате, кэш 60 новостей в SharedPreferences (`news_prefs`), TTL 30 минут.
-- **`ui/MediaWidgets.kt` → `NewsWidget`**: LazyRow до 7 карточек; картинка фоном под градиентом снизу, без картинки — градиент темы + иконка газеты (`LauncherIcons.Newspaper`); заголовок 3 строки, подпись «Издание · 2 ч назад»; фокус D-pad — scale 1.05, рамка accent и тень (Liquid Glass). Клик открывает статью.
-- **Браузера на Streamer нет**: `ACTION_VIEW` резолвится в `com.android.tv.frameworkpackagestubs/.Stubs$BrowserStub`. Поэтому `openNewsArticle()` сначала проверяет реальный браузер (`resolveActivity` + `<queries>` в манифесте), а если его нет — открывает `ArticleActivity` (WebView, тёмный фон, заголовок/источник, «Назад — закрыть»).
-- **Лаунчер**: каталог виджетов + «news» первым, включён по умолчанию (versionCode 75); для существующих установок одноразовая миграция вставляет «Новости» в начало списка (флаг `widgets_news_migrated`). Фоновое обновление — при старте/возврате и далее каждые 30 минут (`LaunchedEffect(prefs.widgets, prefs.newsSources)`).
-- Проверено на Streamer: 4 ленты дают 30/100/40/45 новостей → merged 60; карточки с обложками (i.guim.co.uk, meduza.io) и подписями; клик открывает встроенную читалку, «Назад» возвращает на рабочий стол; FATAL нет.
-- Версия: versionCode 75 / versionName 3.3. APK: `apks/app-3.3.apk`.
+- **РСЃС‚РѕС‡РЅРёРєРё RSS**: Meduza (`https://meduza.io/rss/all`), Novaya Gazeta Europe (`https://novayagazeta.eu/feed/rss`), BBC Russian (`https://feeds.bbci.co.uk/russian/rss.xml`), The Guardian World (`https://www.theguardian.com/world/rss`). Р’ РЅР°СЃС‚СЂРѕР№РєР°С… Р»Р°СѓРЅС‡РµСЂР° вЂ” СЂР°Р·РґРµР» В«РќРѕРІРѕСЃС‚Рё вЂ” RSS-РёСЃС‚РѕС‡РЅРёРєРёВ» СЃ С‚СѓРјР±Р»РµСЂР°РјРё (РјРёРЅРёРјСѓРј РѕРґРёРЅ РІРєР»СЋС‡С‘РЅ).
+- **`data/NewsProvider.kt`**: СЂР°Р·Р±РѕСЂ `XmlPullParser` (RSS 2.0 + Atom), Р·Р°РіРѕР»РѕРІРѕРє/РёР·РґР°РЅРёРµ/СЃСЃС‹Р»РєР°/РєР°СЂС‚РёРЅРєР°/РІСЂРµРјСЏ; РєР°СЂС‚РёРЅРєРё вЂ” `enclosure`, `media:content`, `media:thumbnail`, Р° РµСЃР»Рё РЅРµС‚ вЂ” `<img src>` РёР· `description`. Р’Р°Р¶РЅРѕ: РїР°СЂСЃРµСЂ РЅРµ namespace-aware, РїРѕСЌС‚РѕРјСѓ С‚РµРіРё СЃСЂР°РІРЅРёРІР°СЋС‚СЃСЏ РїРѕ Р»РѕРєР°Р»СЊРЅРѕРјСѓ РёРјРµРЅРё (`parser.name.substringAfter(':')`), РёРЅР°С‡Рµ `media:content` РЅРµ РЅР°С…РѕРґРёС‚СЃСЏ. РЎР»РёСЏРЅРёРµ РІСЃРµС… Р»РµРЅС‚, РґРµРґСѓРї РїРѕ СЃСЃС‹Р»РєРµ, СЃРѕСЂС‚РёСЂРѕРІРєР° РїРѕ РґР°С‚Рµ, РєСЌС€ 60 РЅРѕРІРѕСЃС‚РµР№ РІ SharedPreferences (`news_prefs`), TTL 30 РјРёРЅСѓС‚.
+- **`ui/MediaWidgets.kt` в†’ `NewsWidget`**: LazyRow РґРѕ 7 РєР°СЂС‚РѕС‡РµРє; РєР°СЂС‚РёРЅРєР° С„РѕРЅРѕРј РїРѕРґ РіСЂР°РґРёРµРЅС‚РѕРј СЃРЅРёР·Сѓ, Р±РµР· РєР°СЂС‚РёРЅРєРё вЂ” РіСЂР°РґРёРµРЅС‚ С‚РµРјС‹ + РёРєРѕРЅРєР° РіР°Р·РµС‚С‹ (`LauncherIcons.Newspaper`); Р·Р°РіРѕР»РѕРІРѕРє 3 СЃС‚СЂРѕРєРё, РїРѕРґРїРёСЃСЊ В«РР·РґР°РЅРёРµ В· 2 С‡ РЅР°Р·Р°РґВ»; С„РѕРєСѓСЃ D-pad вЂ” scale 1.05, СЂР°РјРєР° accent Рё С‚РµРЅСЊ (Liquid Glass). РљР»РёРє РѕС‚РєСЂС‹РІР°РµС‚ СЃС‚Р°С‚СЊСЋ.
+- **Р‘СЂР°СѓР·РµСЂР° РЅР° Streamer РЅРµС‚**: `ACTION_VIEW` СЂРµР·РѕР»РІРёС‚СЃСЏ РІ `com.android.tv.frameworkpackagestubs/.Stubs$BrowserStub`. РџРѕСЌС‚РѕРјСѓ `openNewsArticle()` СЃРЅР°С‡Р°Р»Р° РїСЂРѕРІРµСЂСЏРµС‚ СЂРµР°Р»СЊРЅС‹Р№ Р±СЂР°СѓР·РµСЂ (`resolveActivity` + `<queries>` РІ РјР°РЅРёС„РµСЃС‚Рµ), Р° РµСЃР»Рё РµРіРѕ РЅРµС‚ вЂ” РѕС‚РєСЂС‹РІР°РµС‚ `ArticleActivity` (WebView, С‚С‘РјРЅС‹Р№ С„РѕРЅ, Р·Р°РіРѕР»РѕРІРѕРє/РёСЃС‚РѕС‡РЅРёРє, В«РќР°Р·Р°Рґ вЂ” Р·Р°РєСЂС‹С‚СЊВ»).
+- **Р›Р°СѓРЅС‡РµСЂ**: РєР°С‚Р°Р»РѕРі РІРёРґР¶РµС‚РѕРІ + В«newsВ» РїРµСЂРІС‹Рј, РІРєР»СЋС‡С‘РЅ РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ (versionCode 75); РґР»СЏ СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёС… СѓСЃС‚Р°РЅРѕРІРѕРє РѕРґРЅРѕСЂР°Р·РѕРІР°СЏ РјРёРіСЂР°С†РёСЏ РІСЃС‚Р°РІР»СЏРµС‚ В«РќРѕРІРѕСЃС‚РёВ» РІ РЅР°С‡Р°Р»Рѕ СЃРїРёСЃРєР° (С„Р»Р°Рі `widgets_news_migrated`). Р¤РѕРЅРѕРІРѕРµ РѕР±РЅРѕРІР»РµРЅРёРµ вЂ” РїСЂРё СЃС‚Р°СЂС‚Рµ/РІРѕР·РІСЂР°С‚Рµ Рё РґР°Р»РµРµ РєР°Р¶РґС‹Рµ 30 РјРёРЅСѓС‚ (`LaunchedEffect(prefs.widgets, prefs.newsSources)`).
+- РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer: 4 Р»РµРЅС‚С‹ РґР°СЋС‚ 30/100/40/45 РЅРѕРІРѕСЃС‚РµР№ в†’ merged 60; РєР°СЂС‚РѕС‡РєРё СЃ РѕР±Р»РѕР¶РєР°РјРё (i.guim.co.uk, meduza.io) Рё РїРѕРґРїРёСЃСЏРјРё; РєР»РёРє РѕС‚РєСЂС‹РІР°РµС‚ РІСЃС‚СЂРѕРµРЅРЅСѓСЋ С‡РёС‚Р°Р»РєСѓ, В«РќР°Р·Р°РґВ» РІРѕР·РІСЂР°С‰Р°РµС‚ РЅР° СЂР°Р±РѕС‡РёР№ СЃС‚РѕР»; FATAL РЅРµС‚.
+- Р’РµСЂСЃРёСЏ: versionCode 75 / versionName 3.3. APK: `apks/app-3.3.apk`.
 
-## 16. Версия 3.3.1 — закрепление HOME после обновления APK (08.12.2026)
+## 16. Р’РµСЂСЃРёСЏ 3.3.1 вЂ” Р·Р°РєСЂРµРїР»РµРЅРёРµ HOME РїРѕСЃР»Рµ РѕР±РЅРѕРІР»РµРЅРёСЏ APK (08.12.2026)
 
-- **Симптом**: после `adb install -r apks/app-3.3.apk` Google Streamer (Android 14) перестал открывать наш лаунчер по HOME, хотя приложение работало из `am start`. Причина не в краше: при обновлении пакета система снимает флаг службы доступности (`enabled_accessibility_services` = `null`), а вместе с ним умирает HOME-перехват из 3.2 (роль HOME на Google TV системе не отдаёт — она остаётся у `com.google.android.apps.tv.launcherx`).
-- **`deploy_new_box.py`**: добавлен шаг `[9.5/9] stage_home_final` — выполняется в самом конце, после установки всех APK и разрешений:
+- **РЎРёРјРїС‚РѕРј**: РїРѕСЃР»Рµ `adb install -r apks/app-3.3.apk` Google Streamer (Android 14) РїРµСЂРµСЃС‚Р°Р» РѕС‚РєСЂС‹РІР°С‚СЊ РЅР°С€ Р»Р°СѓРЅС‡РµСЂ РїРѕ HOME, С…РѕС‚СЏ РїСЂРёР»РѕР¶РµРЅРёРµ СЂР°Р±РѕС‚Р°Р»Рѕ РёР· `am start`. РџСЂРёС‡РёРЅР° РЅРµ РІ РєСЂР°С€Рµ: РїСЂРё РѕР±РЅРѕРІР»РµРЅРёРё РїР°РєРµС‚Р° СЃРёСЃС‚РµРјР° СЃРЅРёРјР°РµС‚ С„Р»Р°Рі СЃР»СѓР¶Р±С‹ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё (`enabled_accessibility_services` = `null`), Р° РІРјРµСЃС‚Рµ СЃ РЅРёРј СѓРјРёСЂР°РµС‚ HOME-РїРµСЂРµС…РІР°С‚ РёР· 3.2 (СЂРѕР»СЊ HOME РЅР° Google TV СЃРёСЃС‚РµРјРµ РЅРµ РѕС‚РґР°С‘С‚ вЂ” РѕРЅР° РѕСЃС‚Р°С‘С‚СЃСЏ Сѓ `com.google.android.apps.tv.launcherx`).
+- **`deploy_new_box.py`**: РґРѕР±Р°РІР»РµРЅ С€Р°Рі `[9.5/9] stage_home_final` вЂ” РІС‹РїРѕР»РЅСЏРµС‚СЃСЏ РІ СЃР°РјРѕРј РєРѕРЅС†Рµ, РїРѕСЃР»Рµ СѓСЃС‚Р°РЅРѕРІРєРё РІСЃРµС… APK Рё СЂР°Р·СЂРµС€РµРЅРёР№:
   - `cmd role add-role-holder android.app.role.HOME ru.azik.mytvlauncher`;
-  - `cmd package set-home-activity --user 0 ru.azik.mytvlauncher/.MainActivity` (и без `--user 0`, и `pm set-home-activity` как запасные);
-  - до трёх попыток с паузой 2 с и проверкой `resolve-activity -a MAIN -c HOME`;
-  - затем перепроверка службы доступности: если выключена — `settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService` и `accessibility_enabled 1`, лог `[9.5/9] служба доступности: …`;
-  - при неудаче печатает ручную инструкцию и добавляет её в `manual_steps` отчёта (`deploy_report.json`).
-- **Честная оговорка**: на Google Streamer команды `role add-role-holder` и `set-home-activity` отвечают `Success`, но `resolve-activity` продолжает возвращать `launcherx` (`isDefault=true`). Рабочий механизм остаётся прежним — перехват HOME службой доступности; поэтому главное после каждого `adb install -r` — снова включить службу.
-- **Ручная установка/обновление** (если без скрипта):
+  - `cmd package set-home-activity --user 0 ru.azik.mytvlauncher/.MainActivity` (Рё Р±РµР· `--user 0`, Рё `pm set-home-activity` РєР°Рє Р·Р°РїР°СЃРЅС‹Рµ);
+  - РґРѕ С‚СЂС‘С… РїРѕРїС‹С‚РѕРє СЃ РїР°СѓР·РѕР№ 2 СЃ Рё РїСЂРѕРІРµСЂРєРѕР№ `resolve-activity -a MAIN -c HOME`;
+  - Р·Р°С‚РµРј РїРµСЂРµРїСЂРѕРІРµСЂРєР° СЃР»СѓР¶Р±С‹ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё: РµСЃР»Рё РІС‹РєР»СЋС‡РµРЅР° вЂ” `settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService` Рё `accessibility_enabled 1`, Р»РѕРі `[9.5/9] СЃР»СѓР¶Р±Р° РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё: вЂ¦`;
+  - РїСЂРё РЅРµСѓРґР°С‡Рµ РїРµС‡Р°С‚Р°РµС‚ СЂСѓС‡РЅСѓСЋ РёРЅСЃС‚СЂСѓРєС†РёСЋ Рё РґРѕР±Р°РІР»СЏРµС‚ РµС‘ РІ `manual_steps` РѕС‚С‡С‘С‚Р° (`deploy_report.json`).
+- **Р§РµСЃС‚РЅР°СЏ РѕРіРѕРІРѕСЂРєР°**: РЅР° Google Streamer РєРѕРјР°РЅРґС‹ `role add-role-holder` Рё `set-home-activity` РѕС‚РІРµС‡Р°СЋС‚ `Success`, РЅРѕ `resolve-activity` РїСЂРѕРґРѕР»Р¶Р°РµС‚ РІРѕР·РІСЂР°С‰Р°С‚СЊ `launcherx` (`isDefault=true`). Р Р°Р±РѕС‡РёР№ РјРµС…Р°РЅРёР·Рј РѕСЃС‚Р°С‘С‚СЃСЏ РїСЂРµР¶РЅРёРј вЂ” РїРµСЂРµС…РІР°С‚ HOME СЃР»СѓР¶Р±РѕР№ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё; РїРѕСЌС‚РѕРјСѓ РіР»Р°РІРЅРѕРµ РїРѕСЃР»Рµ РєР°Р¶РґРѕРіРѕ `adb install -r` вЂ” СЃРЅРѕРІР° РІРєР»СЋС‡РёС‚СЊ СЃР»СѓР¶Р±Сѓ.
+- **Р СѓС‡РЅР°СЏ СѓСЃС‚Р°РЅРѕРІРєР°/РѕР±РЅРѕРІР»РµРЅРёРµ** (РµСЃР»Рё Р±РµР· СЃРєСЂРёРїС‚Р°):
   ```powershell
   adb -s 61231HFAG1GTNX install -r apks/app-3.3.apk
   adb -s 61231HFAG1GTNX shell cmd role add-role-holder android.app.role.HOME ru.azik.mytvlauncher
   adb -s 61231HFAG1GTNX shell cmd package set-home-activity ru.azik.mytvlauncher/.MainActivity
   adb -s 61231HFAG1GTNX shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"
   ```
-  Либо на приставке: Настройки → Приложения → Приложения по умолчанию → Домашний экран → «Мой ТВ» (на Google TV: Настройки → Система → Дом).
-- **Проверено на Streamer**: виджет «Новости» — карточки Meduza («Телескоп «Нэнси Роман» прислал первые снимки…») и The Guardian с подписями «Meduza · 24 мин назад» / «The Guardian · 30 мин назад»; тап по карточке Meduza открыл `ArticleActivity` (WebView загрузил meduza.io, chromium-лог), BACK вернул на рабочий стол; после повторного включения службы доступности HOME снова открывает наш `MainActivity` (t162), FATAL нет.
+  Р›РёР±Рѕ РЅР° РїСЂРёСЃС‚Р°РІРєРµ: РќР°СЃС‚СЂРѕР№РєРё в†’ РџСЂРёР»РѕР¶РµРЅРёСЏ в†’ РџСЂРёР»РѕР¶РµРЅРёСЏ РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ в†’ Р”РѕРјР°С€РЅРёР№ СЌРєСЂР°РЅ в†’ В«РњРѕР№ РўР’В» (РЅР° Google TV: РќР°СЃС‚СЂРѕР№РєРё в†’ РЎРёСЃС‚РµРјР° в†’ Р”РѕРј).
+- **РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer**: РІРёРґР¶РµС‚ В«РќРѕРІРѕСЃС‚РёВ» вЂ” РєР°СЂС‚РѕС‡РєРё Meduza (В«РўРµР»РµСЃРєРѕРї В«РќСЌРЅСЃРё Р РѕРјР°РЅВ» РїСЂРёСЃР»Р°Р» РїРµСЂРІС‹Рµ СЃРЅРёРјРєРёвЂ¦В») Рё The Guardian СЃ РїРѕРґРїРёСЃСЏРјРё В«Meduza В· 24 РјРёРЅ РЅР°Р·Р°РґВ» / В«The Guardian В· 30 РјРёРЅ РЅР°Р·Р°РґВ»; С‚Р°Рї РїРѕ РєР°СЂС‚РѕС‡РєРµ Meduza РѕС‚РєСЂС‹Р» `ArticleActivity` (WebView Р·Р°РіСЂСѓР·РёР» meduza.io, chromium-Р»РѕРі), BACK РІРµСЂРЅСѓР» РЅР° СЂР°Р±РѕС‡РёР№ СЃС‚РѕР»; РїРѕСЃР»Рµ РїРѕРІС‚РѕСЂРЅРѕРіРѕ РІРєР»СЋС‡РµРЅРёСЏ СЃР»СѓР¶Р±С‹ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё HOME СЃРЅРѕРІР° РѕС‚РєСЂС‹РІР°РµС‚ РЅР°С€ `MainActivity` (t162), FATAL РЅРµС‚.
 
-## 17. Версия 3.4 — Keep-Alive: HOME без ADB (08.12.2026)
+## 17. Р’РµСЂСЃРёСЏ 3.4 вЂ” Keep-Alive: HOME Р±РµР· ADB (08.12.2026)
 
-- **Симптом**: с подключённым ADB HOME открывает наш лаунчер идеально; стоит отключить ADB — Google TV (Android 14) «душит» приложение, служба доступности отваливается, HOME снова уходит в `launcherx`. Это не баг перехвата, а энергосбережение: процесс лаунчера выгружается, а вместе с ним умирает и `RemoteInputService` (роль HOME система нашему приложению не отдаёт).
-- **`keepalive/KeepAliveService.kt`** (новый): foreground-сервис «Мой ТВ работает», `START_STICKY`, низкоприоритетное молчаливое уведомление (канал `keep_alive`, `IMPORTANCE_MIN`, id 771, `VISIBILITY_SECRET`), `onTaskRemoved` перезапускает себя, если лаунчер вычистили из недавних. Ничего не делает в фоне — только держит процесс. На Android 14 стартует с типом `specialUse` (манифест: `foregroundServiceType="specialUse"` + `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`).
-- **Запуск**: из `MainActivity.onCreate` (после `ensureAccessibilityService()`) и best-effort из `RemoteInputService.onServiceConnected`. `enabled=true` по умолчанию.
-- **Манифест**: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`; в `<application>` добавлен `android:persistent="true"` (best-effort: на несистемных приложениях система может игнорировать, но установку не ломает — проверено).
-- **`deploy_new_box.py`**: новый шаг `[9.6/9] Энергосбережение` (после разрешений, до финального HOME):
+- **РЎРёРјРїС‚РѕРј**: СЃ РїРѕРґРєР»СЋС‡С‘РЅРЅС‹Рј ADB HOME РѕС‚РєСЂС‹РІР°РµС‚ РЅР°С€ Р»Р°СѓРЅС‡РµСЂ РёРґРµР°Р»СЊРЅРѕ; СЃС‚РѕРёС‚ РѕС‚РєР»СЋС‡РёС‚СЊ ADB вЂ” Google TV (Android 14) В«РґСѓС€РёС‚В» РїСЂРёР»РѕР¶РµРЅРёРµ, СЃР»СѓР¶Р±Р° РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё РѕС‚РІР°Р»РёРІР°РµС‚СЃСЏ, HOME СЃРЅРѕРІР° СѓС…РѕРґРёС‚ РІ `launcherx`. Р­С‚Рѕ РЅРµ Р±Р°Рі РїРµСЂРµС…РІР°С‚Р°, Р° СЌРЅРµСЂРіРѕСЃР±РµСЂРµР¶РµРЅРёРµ: РїСЂРѕС†РµСЃСЃ Р»Р°СѓРЅС‡РµСЂР° РІС‹РіСЂСѓР¶Р°РµС‚СЃСЏ, Р° РІРјРµСЃС‚Рµ СЃ РЅРёРј СѓРјРёСЂР°РµС‚ Рё `RemoteInputService` (СЂРѕР»СЊ HOME СЃРёСЃС‚РµРјР° РЅР°С€РµРјСѓ РїСЂРёР»РѕР¶РµРЅРёСЋ РЅРµ РѕС‚РґР°С‘С‚).
+- **`keepalive/KeepAliveService.kt`** (РЅРѕРІС‹Р№): foreground-СЃРµСЂРІРёСЃ В«РњРѕР№ РўР’ СЂР°Р±РѕС‚Р°РµС‚В», `START_STICKY`, РЅРёР·РєРѕРїСЂРёРѕСЂРёС‚РµС‚РЅРѕРµ РјРѕР»С‡Р°Р»РёРІРѕРµ СѓРІРµРґРѕРјР»РµРЅРёРµ (РєР°РЅР°Р» `keep_alive`, `IMPORTANCE_MIN`, id 771, `VISIBILITY_SECRET`), `onTaskRemoved` РїРµСЂРµР·Р°РїСѓСЃРєР°РµС‚ СЃРµР±СЏ, РµСЃР»Рё Р»Р°СѓРЅС‡РµСЂ РІС‹С‡РёСЃС‚РёР»Рё РёР· РЅРµРґР°РІРЅРёС…. РќРёС‡РµРіРѕ РЅРµ РґРµР»Р°РµС‚ РІ С„РѕРЅРµ вЂ” С‚РѕР»СЊРєРѕ РґРµСЂР¶РёС‚ РїСЂРѕС†РµСЃСЃ. РќР° Android 14 СЃС‚Р°СЂС‚СѓРµС‚ СЃ С‚РёРїРѕРј `specialUse` (РјР°РЅРёС„РµСЃС‚: `foregroundServiceType="specialUse"` + `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`).
+- **Р—Р°РїСѓСЃРє**: РёР· `MainActivity.onCreate` (РїРѕСЃР»Рµ `ensureAccessibilityService()`) Рё best-effort РёР· `RemoteInputService.onServiceConnected`. `enabled=true` РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ.
+- **РњР°РЅРёС„РµСЃС‚**: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`; РІ `<application>` РґРѕР±Р°РІР»РµРЅ `android:persistent="true"` (best-effort: РЅР° РЅРµСЃРёСЃС‚РµРјРЅС‹С… РїСЂРёР»РѕР¶РµРЅРёСЏС… СЃРёСЃС‚РµРјР° РјРѕР¶РµС‚ РёРіРЅРѕСЂРёСЂРѕРІР°С‚СЊ, РЅРѕ СѓСЃС‚Р°РЅРѕРІРєСѓ РЅРµ Р»РѕРјР°РµС‚ вЂ” РїСЂРѕРІРµСЂРµРЅРѕ).
+- **`deploy_new_box.py`**: РЅРѕРІС‹Р№ С€Р°Рі `[9.6/9] Р­РЅРµСЂРіРѕСЃР±РµСЂРµР¶РµРЅРёРµ` (РїРѕСЃР»Рµ СЂР°Р·СЂРµС€РµРЅРёР№, РґРѕ С„РёРЅР°Р»СЊРЅРѕРіРѕ HOME):
   - `dumpsys deviceidle whitelist +ru.azik.mytvlauncher`;
   - `cmd appops set ru.azik.mytvlauncher RUN_IN_BACKGROUND allow`;
   - `cmd appops set ru.azik.mytvlauncher WAKE_LOCK allow`;
-  - проверка `dumpsys deviceidle whitelist` и `appops get`, результат в отчёт (`battery_whitelisted`, `appops_run_in_background`, `appops_wake_lock`), предупреждение при неудаче;
-  - `stage_permissions` дополнительно выдаёт `POST_NOTIFICATIONS`.
-- **Проверено на Streamer**: `dumpsys activity services` → `isForeground=true foregroundId=771 types=0x40000000 (specialUse)`; whitelist `user,ru.azik.mytvlauncher,10119`; `RUN_IN_BACKGROUND: allow`, `WAKE_LOCK: allow`; `am kill ru.azik.mytvlauncher` процесс не убил (pid 4175 жив, сервис на месте); HOME → `ru.azik.mytvlauncher/.MainActivity`. FATAL нет.
-- Версия: versionCode 76 / versionName 3.4. APK: `apks/app-3.4.apk` (MD5 F58C25C64A752BA2DA3CC880EEF830A7).
-- **Ручные команды** (если без скрипта):
+  - РїСЂРѕРІРµСЂРєР° `dumpsys deviceidle whitelist` Рё `appops get`, СЂРµР·СѓР»СЊС‚Р°С‚ РІ РѕС‚С‡С‘С‚ (`battery_whitelisted`, `appops_run_in_background`, `appops_wake_lock`), РїСЂРµРґСѓРїСЂРµР¶РґРµРЅРёРµ РїСЂРё РЅРµСѓРґР°С‡Рµ;
+  - `stage_permissions` РґРѕРїРѕР»РЅРёС‚РµР»СЊРЅРѕ РІС‹РґР°С‘С‚ `POST_NOTIFICATIONS`.
+- **РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer**: `dumpsys activity services` в†’ `isForeground=true foregroundId=771 types=0x40000000 (specialUse)`; whitelist `user,ru.azik.mytvlauncher,10119`; `RUN_IN_BACKGROUND: allow`, `WAKE_LOCK: allow`; `am kill ru.azik.mytvlauncher` РїСЂРѕС†РµСЃСЃ РЅРµ СѓР±РёР» (pid 4175 Р¶РёРІ, СЃРµСЂРІРёСЃ РЅР° РјРµСЃС‚Рµ); HOME в†’ `ru.azik.mytvlauncher/.MainActivity`. FATAL РЅРµС‚.
+- Р’РµСЂСЃРёСЏ: versionCode 76 / versionName 3.4. APK: `apks/app-3.4.apk` (MD5 F58C25C64A752BA2DA3CC880EEF830A7).
+- **Р СѓС‡РЅС‹Рµ РєРѕРјР°РЅРґС‹** (РµСЃР»Рё Р±РµР· СЃРєСЂРёРїС‚Р°):
   ```powershell
   adb -s 61231HFAG1GTNX install -r apks/app-3.4.apk
   adb -s 61231HFAG1GTNX shell pm grant ru.azik.mytvlauncher android.permission.POST_NOTIFICATIONS
@@ -610,262 +610,283 @@ eleaseAssistantMic() best-effort убивает фоновые процессы 
   adb -s 61231HFAG1GTNX shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"
   ```
 
-## 18. Версия 3.5 — карусель виджетов, обложки, HOME-перехват (08.12.2026)
+## 18. Р’РµСЂСЃРёСЏ 3.5 вЂ” РєР°СЂСѓСЃРµР»СЊ РІРёРґР¶РµС‚РѕРІ, РѕР±Р»РѕР¶РєРё, HOME-РїРµСЂРµС…РІР°С‚ (08.12.2026)
 
-- **Карусель**: на главном включённые виджеты показываются по одному, крупно (высота 316dp), и автоматически сменяются каждые `carousel_seconds` секунд (настройка: 5/10/15/30/Выкл, по умолчанию 10). Ручное управление: RIGHT/LEFT — остановить автосмену и переключить виджет (появляются точки-индикаторы), DOWN — войти в контент (карточки листаются RIGHT/LEFT), BACK из контента — вернуть фокус на виджет (карусель не меняется).
-- **Фокус**: карусель держит невидимый «якорь» `Box(1dp, focusRequester, onPreviewKeyEvent)`, а контент виджета — не `.focusable()`, поэтому DOWN с якоря попадает в карточки, а не на плитки приложений.
-- **Обложки новостей**: парсер выбирает картинку в порядке `media:content` (максимальная ширина) → `enclosure` → первое `<img>` в описании (с width ≥ 400 из атрибутов); на экран выводится только изображение шире 500px, иначе — тёмная подложка с иконкой газеты. `MediaThumb` ретраи 3×3 c (Wi-Fi Streamer просыпается позже первого кадра).
-- **HOME-перехват**: в настройках тумблер «Агрессивный перехват Home (Google TV)» (`launcher_ui/aggressive_home`, по умолчанию включён). `RemoteInputService` слушает `TYPE_WINDOW_STATE_CHANGED`: если launcherx/tvlauncher получает фокус — немедленно возвращает наш лаунчер либо через `performGlobalAction(GLOBAL_ACTION_HOME)`. На китайских ТВ-боксах тумблер можно выключить — обычный HOME работает через keep-alive.
-- **Проверено на Streamer**: сборка 3.5 (77) установлена; авто-смена Крипта→Витрина ТВ; RIGHT/LEFT переключают, DOWN входит в карточку новости, OK открывает `ArticleActivity` (лог `NewsWidget: open The Guardian: browser=false`), BACK возвращает фокус на карусель; 13 обложек новостей закэшированы (`files/coin-icons/news-*.png`); запуск launcherx вручную через 2 с возвращает наш лаунчер; FATAL нет.
-- Версия: versionCode 77 / versionName 3.5. APK: `apks/app-3.5.apk`.
-
-
-## 19. Версия 3.6 — все виджеты в карусели, 3 крупные карточки YouTube, компактные Крипта/Спорт (09.12.2026)
-
-- **Карусель**: `MAX_WIDGETS` поднят с 3 до 12, добавлена миграция `widgets_v36_migrated`: при первом запуске 3.6 включаются все 8 виджетов (`news|weather|crypto|sport|youtube|movies_seena|movies_alpac|channels`), точки-индикаторы строятся по числу включённых. В логе `Carousel: ... size=8`.
-- **DOWN в контент**: контент виджета получил собственный `FocusRequester` + `.focusable()`; если `moveFocus(Down)` с якоря не находит карточку, фокус передаётся площадке виджета и сразу пробуется первая карточка. Проверено: DOWN → ENTER на новости открывает статью.
-- **Новости**: ссылки и картинки теперь абсолютизируются (`java.net.URI(base).resolve`) — RSS-относительные ссылки больше не открывают главную сайта; статья из карточки открывается в браузере/ArticleActivity по реальному URL (проверено `dat=https://meduza.io/...`). Карточки рисуются сразу с плейсхолдером (иконка газеты), фото подгружается асинхронно; «мелкие» обложки больше не скрываются.
-- **YouTube**: виджет переписан на `LazyRow` из 3 крупных карточек (обложка 16:9, заголовок 2 строки 16sp, «канал · просмотры»), как в Apple TV.
-- **Крипта/Спорт**: компактные карточки высотой 218dp по центру (сетка 2×3 плиток у Крипты), не растягиваются на весь экран.
-- Проверено на Streamer: 3.6 (78) установлена; карусель листает все 8 виджетов; 27 обложек новостей в кэше; FATAL нет; HOME-перехват после повторного включения службы доступности работает.
-- Версия: versionCode 78 / versionName 3.6. APK: `apks/app-3.6.apk` (MD5 374932DAB19F075C175C5D7CCAC01134).
+- **РљР°СЂСѓСЃРµР»СЊ**: РЅР° РіР»Р°РІРЅРѕРј РІРєР»СЋС‡С‘РЅРЅС‹Рµ РІРёРґР¶РµС‚С‹ РїРѕРєР°Р·С‹РІР°СЋС‚СЃСЏ РїРѕ РѕРґРЅРѕРјСѓ, РєСЂСѓРїРЅРѕ (РІС‹СЃРѕС‚Р° 316dp), Рё Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё СЃРјРµРЅСЏСЋС‚СЃСЏ РєР°Р¶РґС‹Рµ `carousel_seconds` СЃРµРєСѓРЅРґ (РЅР°СЃС‚СЂРѕР№РєР°: 5/10/15/30/Р’С‹РєР», РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ 10). Р СѓС‡РЅРѕРµ СѓРїСЂР°РІР»РµРЅРёРµ: RIGHT/LEFT вЂ” РѕСЃС‚Р°РЅРѕРІРёС‚СЊ Р°РІС‚РѕСЃРјРµРЅСѓ Рё РїРµСЂРµРєР»СЋС‡РёС‚СЊ РІРёРґР¶РµС‚ (РїРѕСЏРІР»СЏСЋС‚СЃСЏ С‚РѕС‡РєРё-РёРЅРґРёРєР°С‚РѕСЂС‹), DOWN вЂ” РІРѕР№С‚Рё РІ РєРѕРЅС‚РµРЅС‚ (РєР°СЂС‚РѕС‡РєРё Р»РёСЃС‚Р°СЋС‚СЃСЏ RIGHT/LEFT), BACK РёР· РєРѕРЅС‚РµРЅС‚Р° вЂ” РІРµСЂРЅСѓС‚СЊ С„РѕРєСѓСЃ РЅР° РІРёРґР¶РµС‚ (РєР°СЂСѓСЃРµР»СЊ РЅРµ РјРµРЅСЏРµС‚СЃСЏ).
+- **Р¤РѕРєСѓСЃ**: РєР°СЂСѓСЃРµР»СЊ РґРµСЂР¶РёС‚ РЅРµРІРёРґРёРјС‹Р№ В«СЏРєРѕСЂСЊВ» `Box(1dp, focusRequester, onPreviewKeyEvent)`, Р° РєРѕРЅС‚РµРЅС‚ РІРёРґР¶РµС‚Р° вЂ” РЅРµ `.focusable()`, РїРѕСЌС‚РѕРјСѓ DOWN СЃ СЏРєРѕСЂСЏ РїРѕРїР°РґР°РµС‚ РІ РєР°СЂС‚РѕС‡РєРё, Р° РЅРµ РЅР° РїР»РёС‚РєРё РїСЂРёР»РѕР¶РµРЅРёР№.
+- **РћР±Р»РѕР¶РєРё РЅРѕРІРѕСЃС‚РµР№**: РїР°СЂСЃРµСЂ РІС‹Р±РёСЂР°РµС‚ РєР°СЂС‚РёРЅРєСѓ РІ РїРѕСЂСЏРґРєРµ `media:content` (РјР°РєСЃРёРјР°Р»СЊРЅР°СЏ С€РёСЂРёРЅР°) в†’ `enclosure` в†’ РїРµСЂРІРѕРµ `<img>` РІ РѕРїРёСЃР°РЅРёРё (СЃ width в‰Ґ 400 РёР· Р°С‚СЂРёР±СѓС‚РѕРІ); РЅР° СЌРєСЂР°РЅ РІС‹РІРѕРґРёС‚СЃСЏ С‚РѕР»СЊРєРѕ РёР·РѕР±СЂР°Р¶РµРЅРёРµ С€РёСЂРµ 500px, РёРЅР°С‡Рµ вЂ” С‚С‘РјРЅР°СЏ РїРѕРґР»РѕР¶РєР° СЃ РёРєРѕРЅРєРѕР№ РіР°Р·РµС‚С‹. `MediaThumb` СЂРµС‚СЂР°Рё 3Г—3 c (Wi-Fi Streamer РїСЂРѕСЃС‹РїР°РµС‚СЃСЏ РїРѕР·Р¶Рµ РїРµСЂРІРѕРіРѕ РєР°РґСЂР°).
+- **HOME-РїРµСЂРµС…РІР°С‚**: РІ РЅР°СЃС‚СЂРѕР№РєР°С… С‚СѓРјР±Р»РµСЂ В«РђРіСЂРµСЃСЃРёРІРЅС‹Р№ РїРµСЂРµС…РІР°С‚ Home (Google TV)В» (`launcher_ui/aggressive_home`, РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ РІРєР»СЋС‡С‘РЅ). `RemoteInputService` СЃР»СѓС€Р°РµС‚ `TYPE_WINDOW_STATE_CHANGED`: РµСЃР»Рё launcherx/tvlauncher РїРѕР»СѓС‡Р°РµС‚ С„РѕРєСѓСЃ вЂ” РЅРµРјРµРґР»РµРЅРЅРѕ РІРѕР·РІСЂР°С‰Р°РµС‚ РЅР°С€ Р»Р°СѓРЅС‡РµСЂ Р»РёР±Рѕ С‡РµСЂРµР· `performGlobalAction(GLOBAL_ACTION_HOME)`. РќР° РєРёС‚Р°Р№СЃРєРёС… РўР’-Р±РѕРєСЃР°С… С‚СѓРјР±Р»РµСЂ РјРѕР¶РЅРѕ РІС‹РєР»СЋС‡РёС‚СЊ вЂ” РѕР±С‹С‡РЅС‹Р№ HOME СЂР°Р±РѕС‚Р°РµС‚ С‡РµСЂРµР· keep-alive.
+- **РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer**: СЃР±РѕСЂРєР° 3.5 (77) СѓСЃС‚Р°РЅРѕРІР»РµРЅР°; Р°РІС‚Рѕ-СЃРјРµРЅР° РљСЂРёРїС‚Р°в†’Р’РёС‚СЂРёРЅР° РўР’; RIGHT/LEFT РїРµСЂРµРєР»СЋС‡Р°СЋС‚, DOWN РІС…РѕРґРёС‚ РІ РєР°СЂС‚РѕС‡РєСѓ РЅРѕРІРѕСЃС‚Рё, OK РѕС‚РєСЂС‹РІР°РµС‚ `ArticleActivity` (Р»РѕРі `NewsWidget: open The Guardian: browser=false`), BACK РІРѕР·РІСЂР°С‰Р°РµС‚ С„РѕРєСѓСЃ РЅР° РєР°СЂСѓСЃРµР»СЊ; 13 РѕР±Р»РѕР¶РµРє РЅРѕРІРѕСЃС‚РµР№ Р·Р°РєСЌС€РёСЂРѕРІР°РЅС‹ (`files/coin-icons/news-*.png`); Р·Р°РїСѓСЃРє launcherx РІСЂСѓС‡РЅСѓСЋ С‡РµСЂРµР· 2 СЃ РІРѕР·РІСЂР°С‰Р°РµС‚ РЅР°С€ Р»Р°СѓРЅС‡РµСЂ; FATAL РЅРµС‚.
+- Р’РµСЂСЃРёСЏ: versionCode 77 / versionName 3.5. APK: `apks/app-3.5.apk`.
 
 
-## 20. Версия 3.7 — плавная карусель, яркий фокус, новый Спорт, компактная Крипта (09.12.2026)
+## 19. Р’РµСЂСЃРёСЏ 3.6 вЂ” РІСЃРµ РІРёРґР¶РµС‚С‹ РІ РєР°СЂСѓСЃРµР»Рё, 3 РєСЂСѓРїРЅС‹Рµ РєР°СЂС‚РѕС‡РєРё YouTube, РєРѕРјРїР°РєС‚РЅС‹Рµ РљСЂРёРїС‚Р°/РЎРїРѕСЂС‚ (09.12.2026)
 
-- **Карусель без перескоков**: в `onPreviewKeyEvent` якоря игнорируется автоповтор (`nativeKeyEvent.repeatCount > 0`), KeyUp стрелок/Back съедается, LEFT/RIGHT проходят через `debounce(lastSwitchMs)` — не чаще одного переключения за 300 мс. Переход 380 мс, ease-in-out (`FastOutSlowInEasing`, slide+fade).
-- **Яркий фокус внутри виджетов**: карточки новостей и YouTube — белая рамка 4 dp + свечение (`shadow` 20–22 dp белый) + масштаб 1.05; постеры фильмов — белая рамка 4 dp. Хорошо видно, что выбрано, из любого положения.
-- **Спорт**: вместо бегущей строки — стеклянная карточка «Спорт сегодня» (24 sp Bold, пилюля «МСК», подпись «футбол · лыжи · биатлон»), до 6 матчей: время accent 17 sp, круглый бейдж с эмодзи ⚽/🎿/🎯, название 15 sp, лига/арена 11 sp, live-точка и счёт. Старый `Ticker` в файле остался, но не используется.
-- **Крипта**: сетка 3×3 — все 9 инструментов (`VTHO/VET`, BTC, ETH, VET, ETHFI, ENA, VTHO, DOGE, XMR) видны без обрезки; плитки компактнее (иконка 14 dp, символ 10 sp, цена 13 sp, изменение 9 sp).
-- Проверено на Streamer: 3.7 (79) установлена, FATAL нет, карусель листает `size=8` (лог `Carousel: key=... idx=...`), DOWN уходит в карточки. После `adb install -r` служба доступности сбрасывается — HOME-перехват возвращается после `settings put secure enabled_accessibility_services ...` (как в 3.6).
-- Версия: versionCode 79 / versionName 3.7. APK: `apks/app-3.7.apk` (MD5 B152A9437DDFFB8F392A90ADD3C42E01).
-
-## 21. Версия 3.8 — фокус с первого нажатия
-
-**Главная правка.** `HomeScreen.kt`: DOWN теперь ставит фокус на ПЕРВУЮ карточку виджета через
-`FocusRequester` (у каждого виджета свой, `firstFocus`), поэтому карточка подсвечивается сразу,
-без «съеденного» первого нажатия. Пока пользователь внутри виджета, фокус удерживается
-ретраем (12 × 180 мс), а BACK возвращает на карусель (`BackHandler`), а не закрывает лаунчер.
-Точки-индикаторы зарезервированы по высоте и меняют только alpha — layout не прыгает и фокус
-не сбрасывается.
-
-**Виджеты.** `MediaWidgets.kt`: `NewsWidget`, `YouTubeWidget`, `MoviesWidget` (Seena/Alpac) и
-`ChannelsWidget` принимают `firstFocus` и вешают `focusRequester` на первую карточку.
-`CryptoWidget.kt`: не мелкий шрифт, а крупнее плитки (symbol 13sp, цена 18sp, изменение 11sp,
-аватар 20dp, паддинги 12/9) — 9 монет в 3×3 читаются без обрезки. `SportsWidget.kt`: вместо
-колонки — `LazyRow` карточек шириной 0.32 экрана, на экране сразу 3 события (время МСК, счёт).
-
-**Сборки.** versionCode 80, versionName 3.8. APK: `apks/app-3.8.apk`,
-MD5 `01D04212AA22DD6D94AF592AC656BF1F`, 8 818 327 Б. Установлен на Google Streamer
-(сброс a11y после `install -r` — включить заново, как обычно).
-
-## 22. Версия 3.9 — статья внутри лаунчера, фокус карусели, спортивная сетка
-
-**Новости.** `HomeScreen.openNewsArticle` больше не полагается на `resolveActivity`/внешний
-браузер: статья всегда открывается явным интентом в `ArticleActivity` (WebView) с абсолютным
-`item.url`. На Google TV внешний браузер мог открывать стартовую страницу вместо статьи.
-
-**Карусель.** LEFT/RIGHT на уровне виджетов теперь принудительно оставляют фокус на карусели
-(`insideWidget = false` + `carouselFocus.requestFocus()`), поэтому при листании виджетов фокус
-не «проваливается» в карточки LazyRow. Внутрь виджета фокус попадает только по DOWN.
-
-**Спорт.** `SportsWidget` — вместо горизонтальной ленты `LazyVerticalGrid(3 колонки)`,
-карточки 112 dp, на экране 6–9 событий, остальные листаются вертикально.
-
-**Сборки.** versionCode 81, versionName 3.9. APK: `apks/app-3.9.apk`,
-MD5 `D08E55D879029C88EB3CDD1857C5EB1E`, 8 509 209 Б. Установлен на Google Streamer
-(после `install -r` службу доступности включить заново).
-
-## 23. Версия 3.10 — навигация ВНУТРИ виджета
-
-**Причина бага.** `onPreviewKeyEvent` якоря карусели вызывался и тогда, когда фокус уже был на
-карточке: первое Влево/Вправо уходило в карусель (смена виджета + возврат фокуса на якорь) и
-только следующее нажатие доходило до LazyRow. Плюс фоновый ретрай фокуса повторял
-`requestFocus()` 12 раз за 2.2 с и перебивал навигацию.
-
-**Исправление.**
-- `onPreviewKeyEvent`: `if (insideWidget) return@onPreviewKeyEvent false` — пока фокус внутри
-  виджета, стрелки идут напрямую в LazyRow, карусель их не перехватывает.
-- Ретрай фокуса после DOWN останавливается на первом успешном `requestFocus()`.
-
-**Браузер.** На Streamer установлен `com.internet.tvbrowser` (2.18.3 «Браузер»); статья
-открывается явным интентом в `ArticleActivity` внутри лаунчера (по вашему варианту),
-внешний браузер не участвует.
-
-**Спорт.** Сетка 3 колонки (6–9 событий) — из 3.9, без изменений.
-
-**Сборки.** versionCode 82, versionName 3.10. APK: `apks/app-3.10.apk`.
+- **РљР°СЂСѓСЃРµР»СЊ**: `MAX_WIDGETS` РїРѕРґРЅСЏС‚ СЃ 3 РґРѕ 12, РґРѕР±Р°РІР»РµРЅР° РјРёРіСЂР°С†РёСЏ `widgets_v36_migrated`: РїСЂРё РїРµСЂРІРѕРј Р·Р°РїСѓСЃРєРµ 3.6 РІРєР»СЋС‡Р°СЋС‚СЃСЏ РІСЃРµ 8 РІРёРґР¶РµС‚РѕРІ (`news|weather|crypto|sport|youtube|movies_seena|movies_alpac|channels`), С‚РѕС‡РєРё-РёРЅРґРёРєР°С‚РѕСЂС‹ СЃС‚СЂРѕСЏС‚СЃСЏ РїРѕ С‡РёСЃР»Сѓ РІРєР»СЋС‡С‘РЅРЅС‹С…. Р’ Р»РѕРіРµ `Carousel: ... size=8`.
+- **DOWN РІ РєРѕРЅС‚РµРЅС‚**: РєРѕРЅС‚РµРЅС‚ РІРёРґР¶РµС‚Р° РїРѕР»СѓС‡РёР» СЃРѕР±СЃС‚РІРµРЅРЅС‹Р№ `FocusRequester` + `.focusable()`; РµСЃР»Рё `moveFocus(Down)` СЃ СЏРєРѕСЂСЏ РЅРµ РЅР°С…РѕРґРёС‚ РєР°СЂС‚РѕС‡РєСѓ, С„РѕРєСѓСЃ РїРµСЂРµРґР°С‘С‚СЃСЏ РїР»РѕС‰Р°РґРєРµ РІРёРґР¶РµС‚Р° Рё СЃСЂР°Р·Сѓ РїСЂРѕР±СѓРµС‚СЃСЏ РїРµСЂРІР°СЏ РєР°СЂС‚РѕС‡РєР°. РџСЂРѕРІРµСЂРµРЅРѕ: DOWN в†’ ENTER РЅР° РЅРѕРІРѕСЃС‚Рё РѕС‚РєСЂС‹РІР°РµС‚ СЃС‚Р°С‚СЊСЋ.
+- **РќРѕРІРѕСЃС‚Рё**: СЃСЃС‹Р»РєРё Рё РєР°СЂС‚РёРЅРєРё С‚РµРїРµСЂСЊ Р°Р±СЃРѕР»СЋС‚РёР·РёСЂСѓСЋС‚СЃСЏ (`java.net.URI(base).resolve`) вЂ” RSS-РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅС‹Рµ СЃСЃС‹Р»РєРё Р±РѕР»СЊС€Рµ РЅРµ РѕС‚РєСЂС‹РІР°СЋС‚ РіР»Р°РІРЅСѓСЋ СЃР°Р№С‚Р°; СЃС‚Р°С‚СЊСЏ РёР· РєР°СЂС‚РѕС‡РєРё РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ РІ Р±СЂР°СѓР·РµСЂРµ/ArticleActivity РїРѕ СЂРµР°Р»СЊРЅРѕРјСѓ URL (РїСЂРѕРІРµСЂРµРЅРѕ `dat=https://meduza.io/...`). РљР°СЂС‚РѕС‡РєРё СЂРёСЃСѓСЋС‚СЃСЏ СЃСЂР°Р·Сѓ СЃ РїР»РµР№СЃС…РѕР»РґРµСЂРѕРј (РёРєРѕРЅРєР° РіР°Р·РµС‚С‹), С„РѕС‚Рѕ РїРѕРґРіСЂСѓР¶Р°РµС‚СЃСЏ Р°СЃРёРЅС…СЂРѕРЅРЅРѕ; В«РјРµР»РєРёРµВ» РѕР±Р»РѕР¶РєРё Р±РѕР»СЊС€Рµ РЅРµ СЃРєСЂС‹РІР°СЋС‚СЃСЏ.
+- **YouTube**: РІРёРґР¶РµС‚ РїРµСЂРµРїРёСЃР°РЅ РЅР° `LazyRow` РёР· 3 РєСЂСѓРїРЅС‹С… РєР°СЂС‚РѕС‡РµРє (РѕР±Р»РѕР¶РєР° 16:9, Р·Р°РіРѕР»РѕРІРѕРє 2 СЃС‚СЂРѕРєРё 16sp, В«РєР°РЅР°Р» В· РїСЂРѕСЃРјРѕС‚СЂС‹В»), РєР°Рє РІ Apple TV.
+- **РљСЂРёРїС‚Р°/РЎРїРѕСЂС‚**: РєРѕРјРїР°РєС‚РЅС‹Рµ РєР°СЂС‚РѕС‡РєРё РІС‹СЃРѕС‚РѕР№ 218dp РїРѕ С†РµРЅС‚СЂСѓ (СЃРµС‚РєР° 2Г—3 РїР»РёС‚РѕРє Сѓ РљСЂРёРїС‚С‹), РЅРµ СЂР°СЃС‚СЏРіРёРІР°СЋС‚СЃСЏ РЅР° РІРµСЃСЊ СЌРєСЂР°РЅ.
+- РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer: 3.6 (78) СѓСЃС‚Р°РЅРѕРІР»РµРЅР°; РєР°СЂСѓСЃРµР»СЊ Р»РёСЃС‚Р°РµС‚ РІСЃРµ 8 РІРёРґР¶РµС‚РѕРІ; 27 РѕР±Р»РѕР¶РµРє РЅРѕРІРѕСЃС‚РµР№ РІ РєСЌС€Рµ; FATAL РЅРµС‚; HOME-РїРµСЂРµС…РІР°С‚ РїРѕСЃР»Рµ РїРѕРІС‚РѕСЂРЅРѕРіРѕ РІРєР»СЋС‡РµРЅРёСЏ СЃР»СѓР¶Р±С‹ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё СЂР°Р±РѕС‚Р°РµС‚.
+- Р’РµСЂСЃРёСЏ: versionCode 78 / versionName 3.6. APK: `apks/app-3.6.apk` (MD5 374932DAB19F075C175C5D7CCAC01134).
 
 
-## 24. Версия 3.11 — стандартный фокус карусели, браузер пользователя, компактная сетка спорта (09.12.2026)
+## 20. Р’РµСЂСЃРёСЏ 3.7 вЂ” РїР»Р°РІРЅР°СЏ РєР°СЂСѓСЃРµР»СЊ, СЏСЂРєРёР№ С„РѕРєСѓСЃ, РЅРѕРІС‹Р№ РЎРїРѕСЂС‚, РєРѕРјРїР°РєС‚РЅР°СЏ РљСЂРёРїС‚Р° (09.12.2026)
 
-**Навигация.** Убраны все кастомные перехватчики клавиш (`onPreviewKeyEvent`) и флаг `insideWidget`.
-Карусель снова живёт на стандартном Compose FocusManager: над содержимым каждого виджета —
-фокусная полоска-якорь 18 dp (`focusable()`), страница виджета — обычный `Column`.
-LEFT/RIGHT на якоре переключают виджеты (якоря соседних страниц), DOWN уходит в карточки,
-LEFT/RIGHT внутри карточки листают только карточки, UP возвращает на якорь.
-Стартовый фокус — на якоре первого виджета (до 40 повторов `requestFocus()` раз в 500 мс,
-потому что после установки процесс поднимается ~10 с; KeepAliveService).
+- **РљР°СЂСѓСЃРµР»СЊ Р±РµР· РїРµСЂРµСЃРєРѕРєРѕРІ**: РІ `onPreviewKeyEvent` СЏРєРѕСЂСЏ РёРіРЅРѕСЂРёСЂСѓРµС‚СЃСЏ Р°РІС‚РѕРїРѕРІС‚РѕСЂ (`nativeKeyEvent.repeatCount > 0`), KeyUp СЃС‚СЂРµР»РѕРє/Back СЃСЉРµРґР°РµС‚СЃСЏ, LEFT/RIGHT РїСЂРѕС…РѕРґСЏС‚ С‡РµСЂРµР· `debounce(lastSwitchMs)` вЂ” РЅРµ С‡Р°С‰Рµ РѕРґРЅРѕРіРѕ РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ Р·Р° 300 РјСЃ. РџРµСЂРµС…РѕРґ 380 РјСЃ, ease-in-out (`FastOutSlowInEasing`, slide+fade).
+- **РЇСЂРєРёР№ С„РѕРєСѓСЃ РІРЅСѓС‚СЂРё РІРёРґР¶РµС‚РѕРІ**: РєР°СЂС‚РѕС‡РєРё РЅРѕРІРѕСЃС‚РµР№ Рё YouTube вЂ” Р±РµР»Р°СЏ СЂР°РјРєР° 4 dp + СЃРІРµС‡РµРЅРёРµ (`shadow` 20вЂ“22 dp Р±РµР»С‹Р№) + РјР°СЃС€С‚Р°Р± 1.05; РїРѕСЃС‚РµСЂС‹ С„РёР»СЊРјРѕРІ вЂ” Р±РµР»Р°СЏ СЂР°РјРєР° 4 dp. РҐРѕСЂРѕС€Рѕ РІРёРґРЅРѕ, С‡С‚Рѕ РІС‹Р±СЂР°РЅРѕ, РёР· Р»СЋР±РѕРіРѕ РїРѕР»РѕР¶РµРЅРёСЏ.
+- **РЎРїРѕСЂС‚**: РІРјРµСЃС‚Рѕ Р±РµРіСѓС‰РµР№ СЃС‚СЂРѕРєРё вЂ” СЃС‚РµРєР»СЏРЅРЅР°СЏ РєР°СЂС‚РѕС‡РєР° В«РЎРїРѕСЂС‚ СЃРµРіРѕРґРЅСЏВ» (24 sp Bold, РїРёР»СЋР»СЏ В«РњРЎРљВ», РїРѕРґРїРёСЃСЊ В«С„СѓС‚Р±РѕР» В· Р»С‹Р¶Рё В· Р±РёР°С‚Р»РѕРЅВ»), РґРѕ 6 РјР°С‚С‡РµР№: РІСЂРµРјСЏ accent 17 sp, РєСЂСѓРіР»С‹Р№ Р±РµР№РґР¶ СЃ СЌРјРѕРґР·Рё вљЅ/рџЋї/рџЋЇ, РЅР°Р·РІР°РЅРёРµ 15 sp, Р»РёРіР°/Р°СЂРµРЅР° 11 sp, live-С‚РѕС‡РєР° Рё СЃС‡С‘С‚. РЎС‚Р°СЂС‹Р№ `Ticker` РІ С„Р°Р№Р»Рµ РѕСЃС‚Р°Р»СЃСЏ, РЅРѕ РЅРµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ.
+- **РљСЂРёРїС‚Р°**: СЃРµС‚РєР° 3Г—3 вЂ” РІСЃРµ 9 РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ (`VTHO/VET`, BTC, ETH, VET, ETHFI, ENA, VTHO, DOGE, XMR) РІРёРґРЅС‹ Р±РµР· РѕР±СЂРµР·РєРё; РїР»РёС‚РєРё РєРѕРјРїР°РєС‚РЅРµРµ (РёРєРѕРЅРєР° 14 dp, СЃРёРјРІРѕР» 10 sp, С†РµРЅР° 13 sp, РёР·РјРµРЅРµРЅРёРµ 9 sp).
+- РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer: 3.7 (79) СѓСЃС‚Р°РЅРѕРІР»РµРЅР°, FATAL РЅРµС‚, РєР°СЂСѓСЃРµР»СЊ Р»РёСЃС‚Р°РµС‚ `size=8` (Р»РѕРі `Carousel: key=... idx=...`), DOWN СѓС…РѕРґРёС‚ РІ РєР°СЂС‚РѕС‡РєРё. РџРѕСЃР»Рµ `adb install -r` СЃР»СѓР¶Р±Р° РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё СЃР±СЂР°СЃС‹РІР°РµС‚СЃСЏ вЂ” HOME-РїРµСЂРµС…РІР°С‚ РІРѕР·РІСЂР°С‰Р°РµС‚СЃСЏ РїРѕСЃР»Рµ `settings put secure enabled_accessibility_services ...` (РєР°Рє РІ 3.6).
+- Р’РµСЂСЃРёСЏ: versionCode 79 / versionName 3.7. APK: `apks/app-3.7.apk` (MD5 B152A9437DDFFB8F392A90ADD3C42E01).
 
-**Новости.** Клик по карточке открывает статью СТРОГО во внешнем браузере пользователя:
-`Intent(ACTION_VIEW, Uri.parse(url)).setPackage("com.internet.tvbrowser")` — без `ArticleActivity`,
-резолвов и фолбэков. На Streamer пакет установлен (2.18.3, «Браузер»).
+## 21. Р’РµСЂСЃРёСЏ 3.8 вЂ” С„РѕРєСѓСЃ СЃ РїРµСЂРІРѕРіРѕ РЅР°Р¶Р°С‚РёСЏ
 
-**Спорт.** `SportsWidget` — `LazyVerticalGrid(columns = Fixed(2), spacing 6 dp)`, карточки 46 dp:
-время/дата, команды, лига, счёт; на экране 8–10 событий, остальное листается вниз; заголовок
-«Спорт · МСК / N событий». `SportsProvider.leagueLabel` принимает и еврокубки
-(Champions/Europa/Conference League → Лига чемпионов/Лиги Европы/конференций), в RU_NAMES добавлены
+**Р“Р»Р°РІРЅР°СЏ РїСЂР°РІРєР°.** `HomeScreen.kt`: DOWN С‚РµРїРµСЂСЊ СЃС‚Р°РІРёС‚ С„РѕРєСѓСЃ РЅР° РџР•Р Р’РЈР® РєР°СЂС‚РѕС‡РєСѓ РІРёРґР¶РµС‚Р° С‡РµСЂРµР·
+`FocusRequester` (Сѓ РєР°Р¶РґРѕРіРѕ РІРёРґР¶РµС‚Р° СЃРІРѕР№, `firstFocus`), РїРѕСЌС‚РѕРјСѓ РєР°СЂС‚РѕС‡РєР° РїРѕРґСЃРІРµС‡РёРІР°РµС‚СЃСЏ СЃСЂР°Р·Сѓ,
+Р±РµР· В«СЃСЉРµРґРµРЅРЅРѕРіРѕВ» РїРµСЂРІРѕРіРѕ РЅР°Р¶Р°С‚РёСЏ. РџРѕРєР° РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ РІРЅСѓС‚СЂРё РІРёРґР¶РµС‚Р°, С„РѕРєСѓСЃ СѓРґРµСЂР¶РёРІР°РµС‚СЃСЏ
+СЂРµС‚СЂР°РµРј (12 Г— 180 РјСЃ), Р° BACK РІРѕР·РІСЂР°С‰Р°РµС‚ РЅР° РєР°СЂСѓСЃРµР»СЊ (`BackHandler`), Р° РЅРµ Р·Р°РєСЂС‹РІР°РµС‚ Р»Р°СѓРЅС‡РµСЂ.
+РўРѕС‡РєРё-РёРЅРґРёРєР°С‚РѕСЂС‹ Р·Р°СЂРµР·РµСЂРІРёСЂРѕРІР°РЅС‹ РїРѕ РІС‹СЃРѕС‚Рµ Рё РјРµРЅСЏСЋС‚ С‚РѕР»СЊРєРѕ alpha вЂ” layout РЅРµ РїСЂС‹РіР°РµС‚ Рё С„РѕРєСѓСЃ
+РЅРµ СЃР±СЂР°СЃС‹РІР°РµС‚СЃСЏ.
+
+**Р’РёРґР¶РµС‚С‹.** `MediaWidgets.kt`: `NewsWidget`, `YouTubeWidget`, `MoviesWidget` (Seena/Alpac) Рё
+`ChannelsWidget` РїСЂРёРЅРёРјР°СЋС‚ `firstFocus` Рё РІРµС€Р°СЋС‚ `focusRequester` РЅР° РїРµСЂРІСѓСЋ РєР°СЂС‚РѕС‡РєСѓ.
+`CryptoWidget.kt`: РЅРµ РјРµР»РєРёР№ С€СЂРёС„С‚, Р° РєСЂСѓРїРЅРµРµ РїР»РёС‚РєРё (symbol 13sp, С†РµРЅР° 18sp, РёР·РјРµРЅРµРЅРёРµ 11sp,
+Р°РІР°С‚Р°СЂ 20dp, РїР°РґРґРёРЅРіРё 12/9) вЂ” 9 РјРѕРЅРµС‚ РІ 3Г—3 С‡РёС‚Р°СЋС‚СЃСЏ Р±РµР· РѕР±СЂРµР·РєРё. `SportsWidget.kt`: РІРјРµСЃС‚Рѕ
+РєРѕР»РѕРЅРєРё вЂ” `LazyRow` РєР°СЂС‚РѕС‡РµРє С€РёСЂРёРЅРѕР№ 0.32 СЌРєСЂР°РЅР°, РЅР° СЌРєСЂР°РЅРµ СЃСЂР°Р·Сѓ 3 СЃРѕР±С‹С‚РёСЏ (РІСЂРµРјСЏ РњРЎРљ, СЃС‡С‘С‚).
+
+**РЎР±РѕСЂРєРё.** versionCode 80, versionName 3.8. APK: `apks/app-3.8.apk`,
+MD5 `01D04212AA22DD6D94AF592AC656BF1F`, 8 818 327 Р‘. РЈСЃС‚Р°РЅРѕРІР»РµРЅ РЅР° Google Streamer
+(СЃР±СЂРѕСЃ a11y РїРѕСЃР»Рµ `install -r` вЂ” РІРєР»СЋС‡РёС‚СЊ Р·Р°РЅРѕРІРѕ, РєР°Рє РѕР±С‹С‡РЅРѕ).
+
+## 22. Р’РµСЂСЃРёСЏ 3.9 вЂ” СЃС‚Р°С‚СЊСЏ РІРЅСѓС‚СЂРё Р»Р°СѓРЅС‡РµСЂР°, С„РѕРєСѓСЃ РєР°СЂСѓСЃРµР»Рё, СЃРїРѕСЂС‚РёРІРЅР°СЏ СЃРµС‚РєР°
+
+**РќРѕРІРѕСЃС‚Рё.** `HomeScreen.openNewsArticle` Р±РѕР»СЊС€Рµ РЅРµ РїРѕР»Р°РіР°РµС‚СЃСЏ РЅР° `resolveActivity`/РІРЅРµС€РЅРёР№
+Р±СЂР°СѓР·РµСЂ: СЃС‚Р°С‚СЊСЏ РІСЃРµРіРґР° РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ СЏРІРЅС‹Рј РёРЅС‚РµРЅС‚РѕРј РІ `ArticleActivity` (WebView) СЃ Р°Р±СЃРѕР»СЋС‚РЅС‹Рј
+`item.url`. РќР° Google TV РІРЅРµС€РЅРёР№ Р±СЂР°СѓР·РµСЂ РјРѕРі РѕС‚РєСЂС‹РІР°С‚СЊ СЃС‚Р°СЂС‚РѕРІСѓСЋ СЃС‚СЂР°РЅРёС†Сѓ РІРјРµСЃС‚Рѕ СЃС‚Р°С‚СЊРё.
+
+**РљР°СЂСѓСЃРµР»СЊ.** LEFT/RIGHT РЅР° СѓСЂРѕРІРЅРµ РІРёРґР¶РµС‚РѕРІ С‚РµРїРµСЂСЊ РїСЂРёРЅСѓРґРёС‚РµР»СЊРЅРѕ РѕСЃС‚Р°РІР»СЏСЋС‚ С„РѕРєСѓСЃ РЅР° РєР°СЂСѓСЃРµР»Рё
+(`insideWidget = false` + `carouselFocus.requestFocus()`), РїРѕСЌС‚РѕРјСѓ РїСЂРё Р»РёСЃС‚Р°РЅРёРё РІРёРґР¶РµС‚РѕРІ С„РѕРєСѓСЃ
+РЅРµ В«РїСЂРѕРІР°Р»РёРІР°РµС‚СЃСЏВ» РІ РєР°СЂС‚РѕС‡РєРё LazyRow. Р’РЅСѓС‚СЂСЊ РІРёРґР¶РµС‚Р° С„РѕРєСѓСЃ РїРѕРїР°РґР°РµС‚ С‚РѕР»СЊРєРѕ РїРѕ DOWN.
+
+**РЎРїРѕСЂС‚.** `SportsWidget` вЂ” РІРјРµСЃС‚Рѕ РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅРѕР№ Р»РµРЅС‚С‹ `LazyVerticalGrid(3 РєРѕР»РѕРЅРєРё)`,
+РєР°СЂС‚РѕС‡РєРё 112 dp, РЅР° СЌРєСЂР°РЅРµ 6вЂ“9 СЃРѕР±С‹С‚РёР№, РѕСЃС‚Р°Р»СЊРЅС‹Рµ Р»РёСЃС‚Р°СЋС‚СЃСЏ РІРµСЂС‚РёРєР°Р»СЊРЅРѕ.
+
+**РЎР±РѕСЂРєРё.** versionCode 81, versionName 3.9. APK: `apks/app-3.9.apk`,
+MD5 `D08E55D879029C88EB3CDD1857C5EB1E`, 8 509 209 Р‘. РЈСЃС‚Р°РЅРѕРІР»РµРЅ РЅР° Google Streamer
+(РїРѕСЃР»Рµ `install -r` СЃР»СѓР¶Р±Сѓ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё РІРєР»СЋС‡РёС‚СЊ Р·Р°РЅРѕРІРѕ).
+
+## 23. Р’РµСЂСЃРёСЏ 3.10 вЂ” РЅР°РІРёРіР°С†РёСЏ Р’РќРЈРўР Р РІРёРґР¶РµС‚Р°
+
+**РџСЂРёС‡РёРЅР° Р±Р°РіР°.** `onPreviewKeyEvent` СЏРєРѕСЂСЏ РєР°СЂСѓСЃРµР»Рё РІС‹Р·С‹РІР°Р»СЃСЏ Рё С‚РѕРіРґР°, РєРѕРіРґР° С„РѕРєСѓСЃ СѓР¶Рµ Р±С‹Р» РЅР°
+РєР°СЂС‚РѕС‡РєРµ: РїРµСЂРІРѕРµ Р’Р»РµРІРѕ/Р’РїСЂР°РІРѕ СѓС…РѕРґРёР»Рѕ РІ РєР°СЂСѓСЃРµР»СЊ (СЃРјРµРЅР° РІРёРґР¶РµС‚Р° + РІРѕР·РІСЂР°С‚ С„РѕРєСѓСЃР° РЅР° СЏРєРѕСЂСЊ) Рё
+С‚РѕР»СЊРєРѕ СЃР»РµРґСѓСЋС‰РµРµ РЅР°Р¶Р°С‚РёРµ РґРѕС…РѕРґРёР»Рѕ РґРѕ LazyRow. РџР»СЋСЃ С„РѕРЅРѕРІС‹Р№ СЂРµС‚СЂР°Р№ С„РѕРєСѓСЃР° РїРѕРІС‚РѕСЂСЏР»
+`requestFocus()` 12 СЂР°Р· Р·Р° 2.2 СЃ Рё РїРµСЂРµР±РёРІР°Р» РЅР°РІРёРіР°С†РёСЋ.
+
+**РСЃРїСЂР°РІР»РµРЅРёРµ.**
+- `onPreviewKeyEvent`: `if (insideWidget) return@onPreviewKeyEvent false` вЂ” РїРѕРєР° С„РѕРєСѓСЃ РІРЅСѓС‚СЂРё
+  РІРёРґР¶РµС‚Р°, СЃС‚СЂРµР»РєРё РёРґСѓС‚ РЅР°РїСЂСЏРјСѓСЋ РІ LazyRow, РєР°СЂСѓСЃРµР»СЊ РёС… РЅРµ РїРµСЂРµС…РІР°С‚С‹РІР°РµС‚.
+- Р РµС‚СЂР°Р№ С„РѕРєСѓСЃР° РїРѕСЃР»Рµ DOWN РѕСЃС‚Р°РЅР°РІР»РёРІР°РµС‚СЃСЏ РЅР° РїРµСЂРІРѕРј СѓСЃРїРµС€РЅРѕРј `requestFocus()`.
+
+**Р‘СЂР°СѓР·РµСЂ.** РќР° Streamer СѓСЃС‚Р°РЅРѕРІР»РµРЅ `com.internet.tvbrowser` (2.18.3 В«Р‘СЂР°СѓР·РµСЂВ»); СЃС‚Р°С‚СЊСЏ
+РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ СЏРІРЅС‹Рј РёРЅС‚РµРЅС‚РѕРј РІ `ArticleActivity` РІРЅСѓС‚СЂРё Р»Р°СѓРЅС‡РµСЂР° (РїРѕ РІР°С€РµРјСѓ РІР°СЂРёР°РЅС‚Сѓ),
+РІРЅРµС€РЅРёР№ Р±СЂР°СѓР·РµСЂ РЅРµ СѓС‡Р°СЃС‚РІСѓРµС‚.
+
+**РЎРїРѕСЂС‚.** РЎРµС‚РєР° 3 РєРѕР»РѕРЅРєРё (6вЂ“9 СЃРѕР±С‹С‚РёР№) вЂ” РёР· 3.9, Р±РµР· РёР·РјРµРЅРµРЅРёР№.
+
+**РЎР±РѕСЂРєРё.** versionCode 82, versionName 3.10. APK: `apks/app-3.10.apk`.
+
+
+## 24. Р’РµСЂСЃРёСЏ 3.11 вЂ” СЃС‚Р°РЅРґР°СЂС‚РЅС‹Р№ С„РѕРєСѓСЃ РєР°СЂСѓСЃРµР»Рё, Р±СЂР°СѓР·РµСЂ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ, РєРѕРјРїР°РєС‚РЅР°СЏ СЃРµС‚РєР° СЃРїРѕСЂС‚Р° (09.12.2026)
+
+**РќР°РІРёРіР°С†РёСЏ.** РЈР±СЂР°РЅС‹ РІСЃРµ РєР°СЃС‚РѕРјРЅС‹Рµ РїРµСЂРµС…РІР°С‚С‡РёРєРё РєР»Р°РІРёС€ (`onPreviewKeyEvent`) Рё С„Р»Р°Рі `insideWidget`.
+РљР°СЂСѓСЃРµР»СЊ СЃРЅРѕРІР° Р¶РёРІС‘С‚ РЅР° СЃС‚Р°РЅРґР°СЂС‚РЅРѕРј Compose FocusManager: РЅР°Рґ СЃРѕРґРµСЂР¶РёРјС‹Рј РєР°Р¶РґРѕРіРѕ РІРёРґР¶РµС‚Р° вЂ”
+С„РѕРєСѓСЃРЅР°СЏ РїРѕР»РѕСЃРєР°-СЏРєРѕСЂСЊ 18 dp (`focusable()`), СЃС‚СЂР°РЅРёС†Р° РІРёРґР¶РµС‚Р° вЂ” РѕР±С‹С‡РЅС‹Р№ `Column`.
+LEFT/RIGHT РЅР° СЏРєРѕСЂРµ РїРµСЂРµРєР»СЋС‡Р°СЋС‚ РІРёРґР¶РµС‚С‹ (СЏРєРѕСЂСЏ СЃРѕСЃРµРґРЅРёС… СЃС‚СЂР°РЅРёС†), DOWN СѓС…РѕРґРёС‚ РІ РєР°СЂС‚РѕС‡РєРё,
+LEFT/RIGHT РІРЅСѓС‚СЂРё РєР°СЂС‚РѕС‡РєРё Р»РёСЃС‚Р°СЋС‚ С‚РѕР»СЊРєРѕ РєР°СЂС‚РѕС‡РєРё, UP РІРѕР·РІСЂР°С‰Р°РµС‚ РЅР° СЏРєРѕСЂСЊ.
+РЎС‚Р°СЂС‚РѕРІС‹Р№ С„РѕРєСѓСЃ вЂ” РЅР° СЏРєРѕСЂРµ РїРµСЂРІРѕРіРѕ РІРёРґР¶РµС‚Р° (РґРѕ 40 РїРѕРІС‚РѕСЂРѕРІ `requestFocus()` СЂР°Р· РІ 500 РјСЃ,
+РїРѕС‚РѕРјСѓ С‡С‚Рѕ РїРѕСЃР»Рµ СѓСЃС‚Р°РЅРѕРІРєРё РїСЂРѕС†РµСЃСЃ РїРѕРґРЅРёРјР°РµС‚СЃСЏ ~10 СЃ; KeepAliveService).
+
+**РќРѕРІРѕСЃС‚Рё.** РљР»РёРє РїРѕ РєР°СЂС‚РѕС‡РєРµ РѕС‚РєСЂС‹РІР°РµС‚ СЃС‚Р°С‚СЊСЋ РЎРўР РћР“Рћ РІРѕ РІРЅРµС€РЅРµРј Р±СЂР°СѓР·РµСЂРµ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ:
+`Intent(ACTION_VIEW, Uri.parse(url)).setPackage("com.internet.tvbrowser")` вЂ” Р±РµР· `ArticleActivity`,
+СЂРµР·РѕР»РІРѕРІ Рё С„РѕР»Р±СЌРєРѕРІ. РќР° Streamer РїР°РєРµС‚ СѓСЃС‚Р°РЅРѕРІР»РµРЅ (2.18.3, В«Р‘СЂР°СѓР·РµСЂВ»).
+
+**РЎРїРѕСЂС‚.** `SportsWidget` вЂ” `LazyVerticalGrid(columns = Fixed(2), spacing 6 dp)`, РєР°СЂС‚РѕС‡РєРё 46 dp:
+РІСЂРµРјСЏ/РґР°С‚Р°, РєРѕРјР°РЅРґС‹, Р»РёРіР°, СЃС‡С‘С‚; РЅР° СЌРєСЂР°РЅРµ 8вЂ“10 СЃРѕР±С‹С‚РёР№, РѕСЃС‚Р°Р»СЊРЅРѕРµ Р»РёСЃС‚Р°РµС‚СЃСЏ РІРЅРёР·; Р·Р°РіРѕР»РѕРІРѕРє
+В«РЎРїРѕСЂС‚ В· РњРЎРљ / N СЃРѕР±С‹С‚РёР№В». `SportsProvider.leagueLabel` РїСЂРёРЅРёРјР°РµС‚ Рё РµРІСЂРѕРєСѓР±РєРё
+(Champions/Europa/Conference League в†’ Р›РёРіР° С‡РµРјРїРёРѕРЅРѕРІ/Р›РёРіРё Р•РІСЂРѕРїС‹/РєРѕРЅС„РµСЂРµРЅС†РёР№), РІ RU_NAMES РґРѕР±Р°РІР»РµРЅС‹
 Dortmund, Inter, PSV, Ajax, Chelsea, Hoffenheim, Man City, St-Truiden.
 
-**Проверено на Streamer (после включения службы доступности заново).**
-RIGHT/LEFT переключают виджеты (лог `Carousel: anchor id=... focused=true`), DOWN+OK в новостях
-открывает `com.internet.tvbrowser/.BrowserActivity`, UP возвращает в карусель, HOME при включённой
-a11y возвращает наш лаунчер.
+**РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer (РїРѕСЃР»Рµ РІРєР»СЋС‡РµРЅРёСЏ СЃР»СѓР¶Р±С‹ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё Р·Р°РЅРѕРІРѕ).**
+RIGHT/LEFT РїРµСЂРµРєР»СЋС‡Р°СЋС‚ РІРёРґР¶РµС‚С‹ (Р»РѕРі `Carousel: anchor id=... focused=true`), DOWN+OK РІ РЅРѕРІРѕСЃС‚СЏС…
+РѕС‚РєСЂС‹РІР°РµС‚ `com.internet.tvbrowser/.BrowserActivity`, UP РІРѕР·РІСЂР°С‰Р°РµС‚ РІ РєР°СЂСѓСЃРµР»СЊ, HOME РїСЂРё РІРєР»СЋС‡С‘РЅРЅРѕР№
+a11y РІРѕР·РІСЂР°С‰Р°РµС‚ РЅР°С€ Р»Р°СѓРЅС‡РµСЂ.
 
-**Ограничение источников.** FotMob сегодня отдаётся нестабильно (иначе — 403), приложение
-падает на Flashscore-фиды; в снимке 09.12 были Ла Лига + зимние виды, матчи Лиги чемпионов в фиде
-Flashscore на момент проверки отсутствовали. Сетка при этом показывает всё, что пришло от источника.
+**РћРіСЂР°РЅРёС‡РµРЅРёРµ РёСЃС‚РѕС‡РЅРёРєРѕРІ.** FotMob СЃРµРіРѕРґРЅСЏ РѕС‚РґР°С‘С‚СЃСЏ РЅРµСЃС‚Р°Р±РёР»СЊРЅРѕ (РёРЅР°С‡Рµ вЂ” 403), РїСЂРёР»РѕР¶РµРЅРёРµ
+РїР°РґР°РµС‚ РЅР° Flashscore-С„РёРґС‹; РІ СЃРЅРёРјРєРµ 09.12 Р±С‹Р»Рё Р›Р° Р›РёРіР° + Р·РёРјРЅРёРµ РІРёРґС‹, РјР°С‚С‡Рё Р›РёРіРё С‡РµРјРїРёРѕРЅРѕРІ РІ С„РёРґРµ
+Flashscore РЅР° РјРѕРјРµРЅС‚ РїСЂРѕРІРµСЂРєРё РѕС‚СЃСѓС‚СЃС‚РІРѕРІР°Р»Рё. РЎРµС‚РєР° РїСЂРё СЌС‚РѕРј РїРѕРєР°Р·С‹РІР°РµС‚ РІСЃС‘, С‡С‚Рѕ РїСЂРёС€Р»Рѕ РѕС‚ РёСЃС‚РѕС‡РЅРёРєР°.
 
-**Сборки.** versionCode 83, versionName 3.11. APK: `apks/app-3.11.apk`.
-Установка: `adb install -r apks/app-3.11.apk`, затем заново включить службу доступности:
+**РЎР±РѕСЂРєРё.** versionCode 83, versionName 3.11. APK: `apks/app-3.11.apk`.
+РЈСЃС‚Р°РЅРѕРІРєР°: `adb install -r apks/app-3.11.apk`, Р·Р°С‚РµРј Р·Р°РЅРѕРІРѕ РІРєР»СЋС‡РёС‚СЊ СЃР»СѓР¶Р±Сѓ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё:
 `adb shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"`.
 
-## 25. Версия 3.12 — установщик EXE, сплит-браузер в deploy, чистка обоев (09.12.2026)
+## 25. Р’РµСЂСЃРёСЏ 3.12 вЂ” СѓСЃС‚Р°РЅРѕРІС‰РёРє EXE, СЃРїР»РёС‚-Р±СЂР°СѓР·РµСЂ РІ deploy, С‡РёСЃС‚РєР° РѕР±РѕРµРІ (09.12.2026)
 
-- **AndroidTV_Installer.exe** в корне проекта: нативный WinForms-инсталлятор (собран `csc`, .NET Framework 4).
-  Тёмный интерфейс: список ADB-устройств и кнопка «Обновить устройства», кнопка «Установить систему», окно логов,
-  прогресс. Запускает `deploy_new_box.py` найденным Python (папка `python\` рядом с EXE → PATH → типовые каталоги
-  Python 3.10–3.13), передаёт `--serial`, `--apks`, `--wallpapers`, поддерживает `--dry-run`; `--selftest` пишет
-  `selftest_result.json` (adb, python, список устройств).
-- Исходник: `installer_src/Installer.cs`. Сборка:
+- **AndroidTV_Installer.exe** РІ РєРѕСЂРЅРµ РїСЂРѕРµРєС‚Р°: РЅР°С‚РёРІРЅС‹Р№ WinForms-РёРЅСЃС‚Р°Р»Р»СЏС‚РѕСЂ (СЃРѕР±СЂР°РЅ `csc`, .NET Framework 4).
+  РўС‘РјРЅС‹Р№ РёРЅС‚РµСЂС„РµР№СЃ: СЃРїРёСЃРѕРє ADB-СѓСЃС‚СЂРѕР№СЃС‚РІ Рё РєРЅРѕРїРєР° В«РћР±РЅРѕРІРёС‚СЊ СѓСЃС‚СЂРѕР№СЃС‚РІР°В», РєРЅРѕРїРєР° В«РЈСЃС‚Р°РЅРѕРІРёС‚СЊ СЃРёСЃС‚РµРјСѓВ», РѕРєРЅРѕ Р»РѕРіРѕРІ,
+  РїСЂРѕРіСЂРµСЃСЃ. Р—Р°РїСѓСЃРєР°РµС‚ `deploy_new_box.py` РЅР°Р№РґРµРЅРЅС‹Рј Python (РїР°РїРєР° `python\` СЂСЏРґРѕРј СЃ EXE в†’ PATH в†’ С‚РёРїРѕРІС‹Рµ РєР°С‚Р°Р»РѕРіРё
+  Python 3.10вЂ“3.13), РїРµСЂРµРґР°С‘С‚ `--serial`, `--apks`, `--wallpapers`, РїРѕРґРґРµСЂР¶РёРІР°РµС‚ `--dry-run`; `--selftest` РїРёС€РµС‚
+  `selftest_result.json` (adb, python, СЃРїРёСЃРѕРє СѓСЃС‚СЂРѕР№СЃС‚РІ).
+- РСЃС…РѕРґРЅРёРє: `installer_src/Installer.cs`. РЎР±РѕСЂРєР°:
   `csc /nologo /codepage:65001 /target:winexe /out:AndroidTV_Installer.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll installer_src/Installer.cs`
-- `tv_installer.py` — python/tkinter-версия GUI (светлая карточная вёрстка, `--selftest`, `--dry-run`) на случай,
-  если .NET на машине недоступен.
+- `tv_installer.py` вЂ” python/tkinter-РІРµСЂСЃРёСЏ GUI (СЃРІРµС‚Р»Р°СЏ РєР°СЂС‚РѕС‡РЅР°СЏ РІС‘СЂСЃС‚РєР°, `--selftest`, `--dry-run`) РЅР° СЃР»СѓС‡Р°Р№,
+  РµСЃР»Рё .NET РЅР° РјР°С€РёРЅРµ РЅРµРґРѕСЃС‚СѓРїРµРЅ.
 - `deploy_new_box.py`:
-  - обои перед заливкой принудительно чистятся (`su 0 rm -rf .../files/wallpapers/*`, fallback без su), чтобы лаунчер
-    не кэшировал старые картинки;
-  - сплит-браузер `com.internet.tvbrowser` (base+arch+ru+dpi из `apks/`) ставится одной командой
-    `adb install-multiple -r`, обычный `adb install Browser_base.apk` падает; если нет полного набора — предупреждение.
-- Кнопки Power/Reboot рисуются только при `ShellActions.hasRoot()`: на Google TV/Streamer (нет рута) скрыты,
-  на Tanix/X96 (есть рут) появляются автоматически — единый APK, две сборки не нужны.
-- Проверки 3.12: `AndroidTV_Installer.exe --selftest` → `selftest_result.json` с adb/python/devices; GUI открывается
-  (title «AndroidTV Installer — Мой ТВ бокс»); `adb devices` видит Streamer `61231HFAG1GTNX`.
+  - РѕР±РѕРё РїРµСЂРµРґ Р·Р°Р»РёРІРєРѕР№ РїСЂРёРЅСѓРґРёС‚РµР»СЊРЅРѕ С‡РёСЃС‚СЏС‚СЃСЏ (`su 0 rm -rf .../files/wallpapers/*`, fallback Р±РµР· su), С‡С‚РѕР±С‹ Р»Р°СѓРЅС‡РµСЂ
+    РЅРµ РєСЌС€РёСЂРѕРІР°Р» СЃС‚Р°СЂС‹Рµ РєР°СЂС‚РёРЅРєРё;
+  - СЃРїР»РёС‚-Р±СЂР°СѓР·РµСЂ `com.internet.tvbrowser` (base+arch+ru+dpi РёР· `apks/`) СЃС‚Р°РІРёС‚СЃСЏ РѕРґРЅРѕР№ РєРѕРјР°РЅРґРѕР№
+    `adb install-multiple -r`, РѕР±С‹С‡РЅС‹Р№ `adb install Browser_base.apk` РїР°РґР°РµС‚; РµСЃР»Рё РЅРµС‚ РїРѕР»РЅРѕРіРѕ РЅР°Р±РѕСЂР° вЂ” РїСЂРµРґСѓРїСЂРµР¶РґРµРЅРёРµ.
+- РљРЅРѕРїРєРё Power/Reboot СЂРёСЃСѓСЋС‚СЃСЏ С‚РѕР»СЊРєРѕ РїСЂРё `ShellActions.hasRoot()`: РЅР° Google TV/Streamer (РЅРµС‚ СЂСѓС‚Р°) СЃРєСЂС‹С‚С‹,
+  РЅР° Tanix/X96 (РµСЃС‚СЊ СЂСѓС‚) РїРѕСЏРІР»СЏСЋС‚СЃСЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё вЂ” РµРґРёРЅС‹Р№ APK, РґРІРµ СЃР±РѕСЂРєРё РЅРµ РЅСѓР¶РЅС‹.
+- РџСЂРѕРІРµСЂРєРё 3.12: `AndroidTV_Installer.exe --selftest` в†’ `selftest_result.json` СЃ adb/python/devices; GUI РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ
+  (title В«AndroidTV Installer вЂ” РњРѕР№ РўР’ Р±РѕРєСЃВ»); `adb devices` РІРёРґРёС‚ Streamer `61231HFAG1GTNX`.
 
-**MD5:** EXE `E700106672ADE09D020E613972528D6B` (16 384 Б).
+**MD5:** EXE `E700106672ADE09D020E613972528D6B` (16 384 Р‘).
 
-## 26. Версия 3.13 — обои без root, фильтр APK, роль ASSISTANT после установки, бегущие заголовки YouTube (09.12.2026)
+## 26. Р’РµСЂСЃРёСЏ 3.13 вЂ” РѕР±РѕРё Р±РµР· root, С„РёР»СЊС‚СЂ APK, СЂРѕР»СЊ ASSISTANT РїРѕСЃР»Рµ СѓСЃС‚Р°РЅРѕРІРєРё, Р±РµРіСѓС‰РёРµ Р·Р°РіРѕР»РѕРІРєРё YouTube (09.12.2026)
 
-- **Обои без root (Streamer/Android 14).** `WallpaperProvider` сначала читает внутреннюю папку приложения
-  `files/wallpapers`, и только если она пуста — внешнюю. `deploy_new_box.py` пишет обои через
-  `run-as ru.azik.mytvlauncher`: `rm -rf files/wallpapers/*`, `adb push` в `/data/local/tmp/mytv-wallpapers/`,
-  `run-as … cp /data/local/tmp/mytv-wallpapers/* files/wallpapers/`; fallback на `su` (китайские приставки).
-  Проверено на Streamer: 55 обоев, `run-as` без root.
-- **Фильтр APK в `apks/`.** `check_assets` читает пакет каждого APK (`Repo.read`, aapt) и оставляет только
-  последнюю версию лаунчера: `_apk_version_key` берёт наибольшую версию из имени файла (`app-3.13.apk` → 313,
-  `app-debug.apk` → −1), затем дату изменения. Сплит-браузер (`Browser_*`) не дедуплицируется.
-  Отчёт: `apk_duplicates`; в лог — что установлено и какие версии пропущены.
-- **Микрофон.** `_grant_mic`: `pm grant` + `cmd appops set … RECORD_AUDIO allow`, повтор после перезапуска
-  лаунчера (Android 14 иногда применяет grant только после первого старта процесса); проверка — строка
-  `RECORD_AUDIO: granted` в `dumpsys package` (голая строка в списке requested — ложный негатив).
-- **HOME/ASSISTANT после установки APK.** `stage_home_final` заново включает службу доступности и возвращает
-  роль `android.app.role.ASSISTANT` (`cmd role add-role-holder` + `settings put secure assistant`), иначе
-  голосовая кнопка после обновления уходила в Google. Системную роль HOME Google TV не отдаёт
-  (`resolve-activity` остаётся на launcherx) — экран перехватывает служба доступности; это пишется в лог
-  отдельной строкой. Верхняя активность читается через `topResumedActivity`/`mResumedActivity` (`_top_activity`).
-- **YouTube-виджет.** Длинный заголовок (>52 символов) едет бегущей строкой (`basicMarquee`, пауза 1.4 с),
-  короткий — статично в две строки; обложки — настоящие thumbs из резолвера, фолбэк — градиент с ▶.
-- **Проверки на Streamer (61231HFAG1GTNX).** Обновление 3.13 (versionCode 84): обои 55, `mic_granted=true`
-  (`RECORD_AUDIO: granted=true`), роль ASSISTANT → `ru.azik.mytvlauncher`, служба доступности включена,
-  лаунчер на экране (`launcher_resumed_final=true`), FATAL нет. Кнопка 84 открывает оверлей
-  (`readyForSpeech`), warmup `gotAudio=true`. Голосовое распознавание дальше зависит от речи у микрофона.
-- **Сборки.** versionCode 84, versionName 3.13. APK: `apks/app-3.13.apk`; установка
-  `adb install -r apks/app-3.13.apk`, затем `python deploy_new_box.py` (или только шаги 9–10 скрипта).
+- **РћР±РѕРё Р±РµР· root (Streamer/Android 14).** `WallpaperProvider` СЃРЅР°С‡Р°Р»Р° С‡РёС‚Р°РµС‚ РІРЅСѓС‚СЂРµРЅРЅСЋСЋ РїР°РїРєСѓ РїСЂРёР»РѕР¶РµРЅРёСЏ
+  `files/wallpapers`, Рё С‚РѕР»СЊРєРѕ РµСЃР»Рё РѕРЅР° РїСѓСЃС‚Р° вЂ” РІРЅРµС€РЅСЋСЋ. `deploy_new_box.py` РїРёС€РµС‚ РѕР±РѕРё С‡РµСЂРµР·
+  `run-as ru.azik.mytvlauncher`: `rm -rf files/wallpapers/*`, `adb push` РІ `/data/local/tmp/mytv-wallpapers/`,
+  `run-as вЂ¦ cp /data/local/tmp/mytv-wallpapers/* files/wallpapers/`; fallback РЅР° `su` (РєРёС‚Р°Р№СЃРєРёРµ РїСЂРёСЃС‚Р°РІРєРё).
+  РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer: 55 РѕР±РѕРµРІ, `run-as` Р±РµР· root.
+- **Р¤РёР»СЊС‚СЂ APK РІ `apks/`.** `check_assets` С‡РёС‚Р°РµС‚ РїР°РєРµС‚ РєР°Р¶РґРѕРіРѕ APK (`Repo.read`, aapt) Рё РѕСЃС‚Р°РІР»СЏРµС‚ С‚РѕР»СЊРєРѕ
+  РїРѕСЃР»РµРґРЅСЋСЋ РІРµСЂСЃРёСЋ Р»Р°СѓРЅС‡РµСЂР°: `_apk_version_key` Р±РµСЂС‘С‚ РЅР°РёР±РѕР»СЊС€СѓСЋ РІРµСЂСЃРёСЋ РёР· РёРјРµРЅРё С„Р°Р№Р»Р° (`app-3.13.apk` в†’ 313,
+  `app-debug.apk` в†’ в€’1), Р·Р°С‚РµРј РґР°С‚Сѓ РёР·РјРµРЅРµРЅРёСЏ. РЎРїР»РёС‚-Р±СЂР°СѓР·РµСЂ (`Browser_*`) РЅРµ РґРµРґСѓРїР»РёС†РёСЂСѓРµС‚СЃСЏ.
+  РћС‚С‡С‘С‚: `apk_duplicates`; РІ Р»РѕРі вЂ” С‡С‚Рѕ СѓСЃС‚Р°РЅРѕРІР»РµРЅРѕ Рё РєР°РєРёРµ РІРµСЂСЃРёРё РїСЂРѕРїСѓС‰РµРЅС‹.
+- **РњРёРєСЂРѕС„РѕРЅ.** `_grant_mic`: `pm grant` + `cmd appops set вЂ¦ RECORD_AUDIO allow`, РїРѕРІС‚РѕСЂ РїРѕСЃР»Рµ РїРµСЂРµР·Р°РїСѓСЃРєР°
+  Р»Р°СѓРЅС‡РµСЂР° (Android 14 РёРЅРѕРіРґР° РїСЂРёРјРµРЅСЏРµС‚ grant С‚РѕР»СЊРєРѕ РїРѕСЃР»Рµ РїРµСЂРІРѕРіРѕ СЃС‚Р°СЂС‚Р° РїСЂРѕС†РµСЃСЃР°); РїСЂРѕРІРµСЂРєР° вЂ” СЃС‚СЂРѕРєР°
+  `RECORD_AUDIO: granted` РІ `dumpsys package` (РіРѕР»Р°СЏ СЃС‚СЂРѕРєР° РІ СЃРїРёСЃРєРµ requested вЂ” Р»РѕР¶РЅС‹Р№ РЅРµРіР°С‚РёРІ).
+- **HOME/ASSISTANT РїРѕСЃР»Рµ СѓСЃС‚Р°РЅРѕРІРєРё APK.** `stage_home_final` Р·Р°РЅРѕРІРѕ РІРєР»СЋС‡Р°РµС‚ СЃР»СѓР¶Р±Сѓ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё Рё РІРѕР·РІСЂР°С‰Р°РµС‚
+  СЂРѕР»СЊ `android.app.role.ASSISTANT` (`cmd role add-role-holder` + `settings put secure assistant`), РёРЅР°С‡Рµ
+  РіРѕР»РѕСЃРѕРІР°СЏ РєРЅРѕРїРєР° РїРѕСЃР»Рµ РѕР±РЅРѕРІР»РµРЅРёСЏ СѓС…РѕРґРёР»Р° РІ Google. РЎРёСЃС‚РµРјРЅСѓСЋ СЂРѕР»СЊ HOME Google TV РЅРµ РѕС‚РґР°С‘С‚
+  (`resolve-activity` РѕСЃС‚Р°С‘С‚СЃСЏ РЅР° launcherx) вЂ” СЌРєСЂР°РЅ РїРµСЂРµС…РІР°С‚С‹РІР°РµС‚ СЃР»СѓР¶Р±Р° РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё; СЌС‚Рѕ РїРёС€РµС‚СЃСЏ РІ Р»РѕРі
+  РѕС‚РґРµР»СЊРЅРѕР№ СЃС‚СЂРѕРєРѕР№. Р’РµСЂС…РЅСЏСЏ Р°РєС‚РёРІРЅРѕСЃС‚СЊ С‡РёС‚Р°РµС‚СЃСЏ С‡РµСЂРµР· `topResumedActivity`/`mResumedActivity` (`_top_activity`).
+- **YouTube-РІРёРґР¶РµС‚.** Р”Р»РёРЅРЅС‹Р№ Р·Р°РіРѕР»РѕРІРѕРє (>52 СЃРёРјРІРѕР»РѕРІ) РµРґРµС‚ Р±РµРіСѓС‰РµР№ СЃС‚СЂРѕРєРѕР№ (`basicMarquee`, РїР°СѓР·Р° 1.4 СЃ),
+  РєРѕСЂРѕС‚РєРёР№ вЂ” СЃС‚Р°С‚РёС‡РЅРѕ РІ РґРІРµ СЃС‚СЂРѕРєРё; РѕР±Р»РѕР¶РєРё вЂ” РЅР°СЃС‚РѕСЏС‰РёРµ thumbs РёР· СЂРµР·РѕР»РІРµСЂР°, С„РѕР»Р±СЌРє вЂ” РіСЂР°РґРёРµРЅС‚ СЃ в–¶.
+- **РџСЂРѕРІРµСЂРєРё РЅР° Streamer (61231HFAG1GTNX).** РћР±РЅРѕРІР»РµРЅРёРµ 3.13 (versionCode 84): РѕР±РѕРё 55, `mic_granted=true`
+  (`RECORD_AUDIO: granted=true`), СЂРѕР»СЊ ASSISTANT в†’ `ru.azik.mytvlauncher`, СЃР»СѓР¶Р±Р° РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё РІРєР»СЋС‡РµРЅР°,
+  Р»Р°СѓРЅС‡РµСЂ РЅР° СЌРєСЂР°РЅРµ (`launcher_resumed_final=true`), FATAL РЅРµС‚. РљРЅРѕРїРєР° 84 РѕС‚РєСЂС‹РІР°РµС‚ РѕРІРµСЂР»РµР№
+  (`readyForSpeech`), warmup `gotAudio=true`. Р“РѕР»РѕСЃРѕРІРѕРµ СЂР°СЃРїРѕР·РЅР°РІР°РЅРёРµ РґР°Р»СЊС€Рµ Р·Р°РІРёСЃРёС‚ РѕС‚ СЂРµС‡Рё Сѓ РјРёРєСЂРѕС„РѕРЅР°.
+- **РЎР±РѕСЂРєРё.** versionCode 84, versionName 3.13. APK: `apks/app-3.13.apk`; СѓСЃС‚Р°РЅРѕРІРєР°
+  `adb install -r apks/app-3.13.apk`, Р·Р°С‚РµРј `python deploy_new_box.py` (РёР»Рё С‚РѕР»СЊРєРѕ С€Р°РіРё 9вЂ“10 СЃРєСЂРёРїС‚Р°).
 
-## 27. Версия 3.14 — автозапуск после ребута на Google TV (09.12.2026)
+## 27. Р’РµСЂСЃРёСЏ 3.14 вЂ” Р°РІС‚РѕР·Р°РїСѓСЃРє РїРѕСЃР»Рµ СЂРµР±СѓС‚Р° РЅР° Google TV (09.12.2026)
 
-**Проблема.** Android 14 на Streamer при загрузке стирает `enabled_accessibility_services`
-(`accessibility_enabled=0`, services `null`), процесс лаунчера не стартует — остаётся стоковый
-Google TV, HOME-перехват не работает.
+**РџСЂРѕР±Р»РµРјР°.** Android 14 РЅР° Streamer РїСЂРё Р·Р°РіСЂСѓР·РєРµ СЃС‚РёСЂР°РµС‚ `enabled_accessibility_services`
+(`accessibility_enabled=0`, services `null`), РїСЂРѕС†РµСЃСЃ Р»Р°СѓРЅС‡РµСЂР° РЅРµ СЃС‚Р°СЂС‚СѓРµС‚ вЂ” РѕСЃС‚Р°С‘С‚СЃСЏ СЃС‚РѕРєРѕРІС‹Р№
+Google TV, HOME-РїРµСЂРµС…РІР°С‚ РЅРµ СЂР°Р±РѕС‚Р°РµС‚.
 
-**Решение в лаунчере:**
-- `RECEIVE_BOOT_COMPLETED` + `.BootReceiver` (BOOT_COMPLETED и MY_PACKAGE_REPLACED): при загрузке
-  через `Settings.Secure.putString` заново включает `enabled_accessibility_services` и
-  `accessibility_enabled=1`, поднимает KeepAliveService и просит показать `MainActivity`.
-- `KeepAliveService.startBootRecovery()`: FGS запускает серию повторов (12 × 5 с) — повторно
-  включает a11y и выводит лаунчер, пока процесс жив.
-- `WRITE_SECURE_SETTINGS` (для правки Secure settings) и `SYSTEM_ALERT_WINDOW` (обход запрета
-  фонового старта Activity на Android 10+). Оба выдаются только shell-командами при деплое.
-- Проверено на Streamer после реального `adb reboot`: a11y-служба восстановлена, `accessibility_enabled=1`,
-  `topResumedActivity=ru.azik.mytvlauncher/.MainActivity`, HOME удерживает наш лаунчер. В logcat:
+**Р РµС€РµРЅРёРµ РІ Р»Р°СѓРЅС‡РµСЂРµ:**
+- `RECEIVE_BOOT_COMPLETED` + `.BootReceiver` (BOOT_COMPLETED Рё MY_PACKAGE_REPLACED): РїСЂРё Р·Р°РіСЂСѓР·РєРµ
+  С‡РµСЂРµР· `Settings.Secure.putString` Р·Р°РЅРѕРІРѕ РІРєР»СЋС‡Р°РµС‚ `enabled_accessibility_services` Рё
+  `accessibility_enabled=1`, РїРѕРґРЅРёРјР°РµС‚ KeepAliveService Рё РїСЂРѕСЃРёС‚ РїРѕРєР°Р·Р°С‚СЊ `MainActivity`.
+- `KeepAliveService.startBootRecovery()`: FGS Р·Р°РїСѓСЃРєР°РµС‚ СЃРµСЂРёСЋ РїРѕРІС‚РѕСЂРѕРІ (12 Г— 5 СЃ) вЂ” РїРѕРІС‚РѕСЂРЅРѕ
+  РІРєР»СЋС‡Р°РµС‚ a11y Рё РІС‹РІРѕРґРёС‚ Р»Р°СѓРЅС‡РµСЂ, РїРѕРєР° РїСЂРѕС†РµСЃСЃ Р¶РёРІ.
+- `WRITE_SECURE_SETTINGS` (РґР»СЏ РїСЂР°РІРєРё Secure settings) Рё `SYSTEM_ALERT_WINDOW` (РѕР±С…РѕРґ Р·Р°РїСЂРµС‚Р°
+  С„РѕРЅРѕРІРѕРіРѕ СЃС‚Р°СЂС‚Р° Activity РЅР° Android 10+). РћР±Р° РІС‹РґР°СЋС‚СЃСЏ С‚РѕР»СЊРєРѕ shell-РєРѕРјР°РЅРґР°РјРё РїСЂРё РґРµРїР»РѕРµ.
+- РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer РїРѕСЃР»Рµ СЂРµР°Р»СЊРЅРѕРіРѕ `adb reboot`: a11y-СЃР»СѓР¶Р±Р° РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅР°, `accessibility_enabled=1`,
+  `topResumedActivity=ru.azik.mytvlauncher/.MainActivity`, HOME СѓРґРµСЂР¶РёРІР°РµС‚ РЅР°С€ Р»Р°СѓРЅС‡РµСЂ. Р’ logcat:
   `Background activity start ... allowed because SYSTEM_ALERT_WINDOW permission is granted`.
 
-**Скрипт.** `stage_permissions` теперь выдаёт `WRITE_SECURE_SETTINGS` (`pm grant`) и
-`SYSTEM_ALERT_WINDOW` (`appops set … allow`), пишет в отчёт `boot_secure_settings`, `overlay_allowed`,
-предупреждает, если grant не прошёл.
+**РЎРєСЂРёРїС‚.** `stage_permissions` С‚РµРїРµСЂСЊ РІС‹РґР°С‘С‚ `WRITE_SECURE_SETTINGS` (`pm grant`) Рё
+`SYSTEM_ALERT_WINDOW` (`appops set вЂ¦ allow`), РїРёС€РµС‚ РІ РѕС‚С‡С‘С‚ `boot_secure_settings`, `overlay_allowed`,
+РїСЂРµРґСѓРїСЂРµР¶РґР°РµС‚, РµСЃР»Рё grant РЅРµ РїСЂРѕС€С‘Р».
 
-**Отключение стокового лаунчера.** `pm disable-user com.google.android.apps.tv.launcherx` технически
-проходит, но HOME после этого резолвится в `com.google.android.tungsten.setupwraith/.RecoveryActivity`
-(экран восстановления Google TV) — поэтому скрипт его НЕ отключает. Аварийный возврат:
+**РћС‚РєР»СЋС‡РµРЅРёРµ СЃС‚РѕРєРѕРІРѕРіРѕ Р»Р°СѓРЅС‡РµСЂР°.** `pm disable-user com.google.android.apps.tv.launcherx` С‚РµС…РЅРёС‡РµСЃРєРё
+РїСЂРѕС…РѕРґРёС‚, РЅРѕ HOME РїРѕСЃР»Рµ СЌС‚РѕРіРѕ СЂРµР·РѕР»РІРёС‚СЃСЏ РІ `com.google.android.tungsten.setupwraith/.RecoveryActivity`
+(СЌРєСЂР°РЅ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёСЏ Google TV) вЂ” РїРѕСЌС‚РѕРјСѓ СЃРєСЂРёРїС‚ РµРіРѕ РќР• РѕС‚РєР»СЋС‡Р°РµС‚. РђРІР°СЂРёР№РЅС‹Р№ РІРѕР·РІСЂР°С‚:
 `adb shell pm enable com.google.android.apps.tv.launcherx`.
 
-**Ручные команды (если автозапуск не сработал после ребута):**
+**Р СѓС‡РЅС‹Рµ РєРѕРјР°РЅРґС‹ (РµСЃР»Рё Р°РІС‚РѕР·Р°РїСѓСЃРє РЅРµ СЃСЂР°Р±РѕС‚Р°Р» РїРѕСЃР»Рµ СЂРµР±СѓС‚Р°):**
 ```powershell
 adb -s <serial> shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"
 adb -s <serial> shell "am start -n ru.azik.mytvlauncher/.MainActivity"
 ```
 
-**Сборки.** versionCode 85, versionName 3.14. APK: `apks/app-3.14.apk`.
+**РЎР±РѕСЂРєРё.** versionCode 85, versionName 3.14. APK: `apks/app-3.14.apk`.
 
 
 
-## 28. Версия 3.15 — Wi-Fi после ребута и Wi-Fi ADB в инсталляторе (09.12.2026)
+## 28. Р’РµСЂСЃРёСЏ 3.15 вЂ” Wi-Fi РїРѕСЃР»Рµ СЂРµР±СѓС‚Р° Рё Wi-Fi ADB РІ РёРЅСЃС‚Р°Р»Р»СЏС‚РѕСЂРµ (09.12.2026)
 
-**Wi-Fi (скрипт).** В конец `deploy_new_box.py` добавлен шаг `stage_wifi(d)` (после
-`stage_home_final`): `svc wifi disable` → пауза 2 с → `svc wifi enable`, затем
-`settings put global captive_portal_mode 0`. Это лечит Google TV, который после ребута помнит
-сеть, но не подключается: перезапуск Wi-Fi заставляет его поднять сохранённую сеть, а
-отключение captive-portal убирает ожидание «портала». Результаты — в отчёте деплоя
-(`wifi_reconnect`, `captive_portal_off`). Проверено на Streamer вручную: `captive_portal_mode=0`,
-`wifi_on=1` после перезапуска.
+**Wi-Fi (СЃРєСЂРёРїС‚).** Р’ РєРѕРЅРµС† `deploy_new_box.py` РґРѕР±Р°РІР»РµРЅ С€Р°Рі `stage_wifi(d)` (РїРѕСЃР»Рµ
+`stage_home_final`): `svc wifi disable` в†’ РїР°СѓР·Р° 2 СЃ в†’ `svc wifi enable`, Р·Р°С‚РµРј
+`settings put global captive_portal_mode 0`. Р­С‚Рѕ Р»РµС‡РёС‚ Google TV, РєРѕС‚РѕСЂС‹Р№ РїРѕСЃР»Рµ СЂРµР±СѓС‚Р° РїРѕРјРЅРёС‚
+СЃРµС‚СЊ, РЅРѕ РЅРµ РїРѕРґРєР»СЋС‡Р°РµС‚СЃСЏ: РїРµСЂРµР·Р°РїСѓСЃРє Wi-Fi Р·Р°СЃС‚Р°РІР»СЏРµС‚ РµРіРѕ РїРѕРґРЅСЏС‚СЊ СЃРѕС…СЂР°РЅС‘РЅРЅСѓСЋ СЃРµС‚СЊ, Р°
+РѕС‚РєР»СЋС‡РµРЅРёРµ captive-portal СѓР±РёСЂР°РµС‚ РѕР¶РёРґР°РЅРёРµ В«РїРѕСЂС‚Р°Р»Р°В». Р РµР·СѓР»СЊС‚Р°С‚С‹ вЂ” РІ РѕС‚С‡С‘С‚Рµ РґРµРїР»РѕСЏ
+(`wifi_reconnect`, `captive_portal_off`). РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Streamer РІСЂСѓС‡РЅСѓСЋ: `captive_portal_mode=0`,
+`wifi_on=1` РїРѕСЃР»Рµ РїРµСЂРµР·Р°РїСѓСЃРєР°.
 
-**Инсталлятор (`AndroidTV_Installer.exe`).** `installer_src/Installer.cs` переписан (сборка
+**РРЅСЃС‚Р°Р»Р»СЏС‚РѕСЂ (`AndroidTV_Installer.exe`).** `installer_src/Installer.cs` РїРµСЂРµРїРёСЃР°РЅ (СЃР±РѕСЂРєР°
 `csc /codepage:65001 /target:winexe`):
-- блок **«Подключение»** сверху: индикатор **USB** (зелёный — устройство в `adb devices` без
-  двоеточия) и **Wi-Fi ADB** (зелёный — серийник вида `IP:port`); опрос `adb devices` в фоне
-  каждые 3 секунды;
-- поля **IP-адрес**, **Порт спаривания**, **Код спаривания** и кнопка
-  **«Спарить и подключиться»**: выполняет `adb pair <ip>:<port> <code>`, затем `adb connect`
-  (сначала на тот же порт, затем резервно `<ip>:5555`), прогресс и результат — в логе;
-- внизу прежние список устройств и кнопка **«Установить систему»** (запускает
-  `deploy_new_box.py` для выбранного серийника).
-- `--selftest` по-прежнему печатает JSON (`ok/root/adb/python/devices`); проверено: устройство
-  `61231HFAG1GTNX`, `ok=true`, EXE 24 576 байт, MD5 `0F7DF3CCE145EB3DDD4935D8F70ECB2B`.
+- Р±Р»РѕРє **В«РџРѕРґРєР»СЋС‡РµРЅРёРµВ»** СЃРІРµСЂС…Сѓ: РёРЅРґРёРєР°С‚РѕСЂ **USB** (Р·РµР»С‘РЅС‹Р№ вЂ” СѓСЃС‚СЂРѕР№СЃС‚РІРѕ РІ `adb devices` Р±РµР·
+  РґРІРѕРµС‚РѕС‡РёСЏ) Рё **Wi-Fi ADB** (Р·РµР»С‘РЅС‹Р№ вЂ” СЃРµСЂРёР№РЅРёРє РІРёРґР° `IP:port`); РѕРїСЂРѕСЃ `adb devices` РІ С„РѕРЅРµ
+  РєР°Р¶РґС‹Рµ 3 СЃРµРєСѓРЅРґС‹;
+- РїРѕР»СЏ **IP-Р°РґСЂРµСЃ**, **РџРѕСЂС‚ СЃРїР°СЂРёРІР°РЅРёСЏ**, **РљРѕРґ СЃРїР°СЂРёРІР°РЅРёСЏ** Рё РєРЅРѕРїРєР°
+  **В«РЎРїР°СЂРёС‚СЊ Рё РїРѕРґРєР»СЋС‡РёС‚СЊСЃСЏВ»**: РІС‹РїРѕР»РЅСЏРµС‚ `adb pair <ip>:<port> <code>`, Р·Р°С‚РµРј `adb connect`
+  (СЃРЅР°С‡Р°Р»Р° РЅР° С‚РѕС‚ Р¶Рµ РїРѕСЂС‚, Р·Р°С‚РµРј СЂРµР·РµСЂРІРЅРѕ `<ip>:5555`), РїСЂРѕРіСЂРµСЃСЃ Рё СЂРµР·СѓР»СЊС‚Р°С‚ вЂ” РІ Р»РѕРіРµ;
+- РІРЅРёР·Сѓ РїСЂРµР¶РЅРёРµ СЃРїРёСЃРѕРє СѓСЃС‚СЂРѕР№СЃС‚РІ Рё РєРЅРѕРїРєР° **В«РЈСЃС‚Р°РЅРѕРІРёС‚СЊ СЃРёСЃС‚РµРјСѓВ»** (Р·Р°РїСѓСЃРєР°РµС‚
+  `deploy_new_box.py` РґР»СЏ РІС‹Р±СЂР°РЅРЅРѕРіРѕ СЃРµСЂРёР№РЅРёРєР°).
+- `--selftest` РїРѕ-РїСЂРµР¶РЅРµРјСѓ РїРµС‡Р°С‚Р°РµС‚ JSON (`ok/root/adb/python/devices`); РїСЂРѕРІРµСЂРµРЅРѕ: СѓСЃС‚СЂРѕР№СЃС‚РІРѕ
+  `61231HFAG1GTNX`, `ok=true`, EXE 24 576 Р±Р°Р№С‚, MD5 `0F7DF3CCE145EB3DDD4935D8F70ECB2B`.
 
-**Запуск.** Скопировать в папку с EXE `deploy_new_box.py`, `apks\`, `wallpapers\` (и `python\`
-при необходимости) — инсталлятор ищет их рядом с собой.
+**Р—Р°РїСѓСЃРє.** РЎРєРѕРїРёСЂРѕРІР°С‚СЊ РІ РїР°РїРєСѓ СЃ EXE `deploy_new_box.py`, `apks\`, `wallpapers\` (Рё `python\`
+РїСЂРё РЅРµРѕР±С…РѕРґРёРјРѕСЃС‚Рё) вЂ” РёРЅСЃС‚Р°Р»Р»СЏС‚РѕСЂ РёС‰РµС‚ РёС… СЂСЏРґРѕРј СЃ СЃРѕР±РѕР№.
 
-## 29. Версия 3.16 — устойчивость деплоя к падениям ADB (09.12.2026)
+## 29. Р’РµСЂСЃРёСЏ 3.16 вЂ” СѓСЃС‚РѕР№С‡РёРІРѕСЃС‚СЊ РґРµРїР»РѕСЏ Рє РїР°РґРµРЅРёСЏРј ADB (09.12.2026)
 
-Симптом на Streamer: на шаге 8 (назначение роли Ассистента) падал ADB-демон Windows
-(`Permission denied` при записи в `Temp\adb.log`, `cannot connect to daemon`), и
-`deploy_new_box.py` прерывался фатальной ошибкой.
+РЎРёРјРїС‚РѕРј РЅР° Streamer: РЅР° С€Р°РіРµ 8 (РЅР°Р·РЅР°С‡РµРЅРёРµ СЂРѕР»Рё РђСЃСЃРёСЃС‚РµРЅС‚Р°) РїР°РґР°Р» ADB-РґРµРјРѕРЅ Windows
+(`Permission denied` РїСЂРё Р·Р°РїРёСЃРё РІ `Temp\adb.log`, `cannot connect to daemon`), Рё
+`deploy_new_box.py` РїСЂРµСЂС‹РІР°Р»СЃСЏ С„Р°С‚Р°Р»СЊРЅРѕР№ РѕС€РёР±РєРѕР№.
 
-**Сделано в `deploy_new_box.py`:**
-- `Deploy.adb_cmd` повторяет упавшую команду до 3 раз; при ошибке демона
+**РЎРґРµР»Р°РЅРѕ РІ `deploy_new_box.py`:**
+- `Deploy.adb_cmd` РїРѕРІС‚РѕСЂСЏРµС‚ СѓРїР°РІС€СѓСЋ РєРѕРјР°РЅРґСѓ РґРѕ 3 СЂР°Р·; РїСЂРё РѕС€РёР±РєРµ РґРµРјРѕРЅР°
   (`cannot connect to daemon`, `failed to start daemon`, `daemon not running`,
   `daemon still not running`, `could not install *smartsocket*`, `adb server version`,
-  `protocol fault`, `cannot bind`) вызывает `adb_restart_server`:
-  `adb kill-server` → `adb start-server` → пауза 2 с, затем повтор.
-- `pick_serial` тоже переживает падение демона (3 попытки + рестарт) и только после этого
-  завершается с понятным сообщением.
-- `stage_accessibility_on` больше не падает: `settings put secure enabled_accessibility_services`,
-  `settings put secure assistant` и `cmd role add-role-holder ASSISTANT` выполняются через
-  `sh_soft` — при сбое печатается предупреждение, скрипт идёт дальше.
-- `_assign_home` / `stage_home` / `stage_home_final`: проверки HOME/a11y сделаны нефатальными.
-- Wi-Fi-фикс `stage_wifi` (из 3.15) остаётся в конце деплоя.
+  `protocol fault`, `cannot bind`) РІС‹Р·С‹РІР°РµС‚ `adb_restart_server`:
+  `adb kill-server` в†’ `adb start-server` в†’ РїР°СѓР·Р° 2 СЃ, Р·Р°С‚РµРј РїРѕРІС‚РѕСЂ.
+- `pick_serial` С‚РѕР¶Рµ РїРµСЂРµР¶РёРІР°РµС‚ РїР°РґРµРЅРёРµ РґРµРјРѕРЅР° (3 РїРѕРїС‹С‚РєРё + СЂРµСЃС‚Р°СЂС‚) Рё С‚РѕР»СЊРєРѕ РїРѕСЃР»Рµ СЌС‚РѕРіРѕ
+  Р·Р°РІРµСЂС€Р°РµС‚СЃСЏ СЃ РїРѕРЅСЏС‚РЅС‹Рј СЃРѕРѕР±С‰РµРЅРёРµРј.
+- `stage_accessibility_on` Р±РѕР»СЊС€Рµ РЅРµ РїР°РґР°РµС‚: `settings put secure enabled_accessibility_services`,
+  `settings put secure assistant` Рё `cmd role add-role-holder ASSISTANT` РІС‹РїРѕР»РЅСЏСЋС‚СЃСЏ С‡РµСЂРµР·
+  `sh_soft` вЂ” РїСЂРё СЃР±РѕРµ РїРµС‡Р°С‚Р°РµС‚СЃСЏ РїСЂРµРґСѓРїСЂРµР¶РґРµРЅРёРµ, СЃРєСЂРёРїС‚ РёРґС‘С‚ РґР°Р»СЊС€Рµ.
+- `_assign_home` / `stage_home` / `stage_home_final`: РїСЂРѕРІРµСЂРєРё HOME/a11y СЃРґРµР»Р°РЅС‹ РЅРµС„Р°С‚Р°Р»СЊРЅС‹РјРё.
+- Wi-Fi-С„РёРєСЃ `stage_wifi` (РёР· 3.15) РѕСЃС‚Р°С‘С‚СЃСЏ РІ РєРѕРЅС†Рµ РґРµРїР»РѕСЏ.
 
-**Проверено:** `adb kill-server`/`start-server` через новый helper возвращает устройство;
-симуляция двух `cannot connect to daemon` → 3 попытки команды, 2 рестарта сервера, успех;
-на Streamer повторно прогнаны `stage_accessibility_on` + `stage_home_final` — без ошибок,
-роль ASSISTANT и a11y на месте, HOME остаётся за службой доступности (известное поведение
+**РџСЂРѕРІРµСЂРµРЅРѕ:** `adb kill-server`/`start-server` С‡РµСЂРµР· РЅРѕРІС‹Р№ helper РІРѕР·РІСЂР°С‰Р°РµС‚ СѓСЃС‚СЂРѕР№СЃС‚РІРѕ;
+СЃРёРјСѓР»СЏС†РёСЏ РґРІСѓС… `cannot connect to daemon` в†’ 3 РїРѕРїС‹С‚РєРё РєРѕРјР°РЅРґС‹, 2 СЂРµСЃС‚Р°СЂС‚Р° СЃРµСЂРІРµСЂР°, СѓСЃРїРµС…;
+РЅР° Streamer РїРѕРІС‚РѕСЂРЅРѕ РїСЂРѕРіРЅР°РЅС‹ `stage_accessibility_on` + `stage_home_final` вЂ” Р±РµР· РѕС€РёР±РѕРє,
+СЂРѕР»СЊ ASSISTANT Рё a11y РЅР° РјРµСЃС‚Рµ, HOME РѕСЃС‚Р°С‘С‚СЃСЏ Р·Р° СЃР»СѓР¶Р±РѕР№ РґРѕСЃС‚СѓРїРЅРѕСЃС‚Рё (РёР·РІРµСЃС‚РЅРѕРµ РїРѕРІРµРґРµРЅРёРµ
 Google TV).
+## 28. Версия 3.17 — кнопка «Перезапустить ADB», URL новостей, только футбол + UCL (2026-12-09)
+
+**Инсталлятор (EXE).** В installer_src/Installer.cs добавлена кнопка «Перезапустить ADB» рядом с индикаторами:
+в фоне db kill-server → db start-server → обновление списка устройств. Пересобран
+AndroidTV_Installer.exe (25 088 B, MD5 E318047762957A922694F20F71D243C4), --selftest → ok:true, devices:[61231HFAG1GTNX].
+
+**Новости.** HomeScreen.openNewsArticle теперь нормализует ссылку (// и относительные — склейка с доменом
+источника из NewsProvider.SOURCES), логирует url=…, при пустой ссылке открывает ArticleActivity на домашней
+странице источника, при ошибке запуска браузера — ArticleActivity с тем же URL. Проверено на Streamer: клик по
+Guardian-карточке → NewsWidget: url=https://www.theguardian.com/world/2026/dec/09/…, topResumedActivity =
+com.internet.tvbrowser/.BrowserActivity (URL в адресной строке).
+
+**Спорт.** Из SportsProvider.fetch() убраны биатлон и лыжи (код ibuEvents/isCalendar остался, но не
+вызывается); жёсткий фильтр kind == FOOTBALL; сортировка: live → «Лига чемпионов» → «РПЛ» → время.
+Причина, почему ЛЧ не показывалась: Flashscore отдаёт название со стадией — «EUROPE: Champions League - League
+phase», а маппинг FS_LEAGUES[za] искал точное совпадение. Теперь матч по za == key || za.startsWith("$key - ").
+Проверка на устройстве после сброса кэша: 10 событий, kinds={"FOOTBALL":10}, 9 — «Лига чемпионов»
+(Betis—Como, Arsenal—Real, Dortmund—Inter, LASK—Fenerbahce…); РПЛ сегодня без матчей.
+
+**Сборка.** Версия 3.17 / versionCode 86, APK pks/app-3.17.apk (8 614 435 B, MD5
+CDB513F899C4F40C6D1E16E896C50975), установлен на Google Streamer 61231HFAG1GTNX.

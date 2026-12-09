@@ -200,6 +200,8 @@ namespace AndroidTvInstaller
         TextBox ipBox, portBox, codeBox;
         Button pairButton;
         bool pairing;
+        Button restartAdb;
+        bool restartingAdb;
 
         // фон-опрос adb devices
         System.Windows.Forms.Timer poll;
@@ -282,17 +284,21 @@ namespace AndroidTvInstaller
             devices.DropDownStyle = ComboBoxStyle.DropDownList;
             devices.BackColor = CardBg; devices.ForeColor = Fg; devices.FlatStyle = FlatStyle.Flat;
             devices.Font = new Font("Segoe UI", 10f);
-            devices.Location = new Point(14, 18); devices.Width = 330;
+            devices.Location = new Point(14, 18); devices.Width = 276;
 
             Button refresh = MakeButton("Обновить устройства", false);
             refresh.Location = new Point(356, 15); refresh.Width = 190;
             refresh.Click += delegate { PollConnections(); };
 
+            restartAdb = MakeButton("Перезапустить ADB", false);
+            restartAdb.Location = new Point(446, 15); restartAdb.Width = 160;
+            restartAdb.Click += delegate { RestartAdb(); };
+
             deviceInfo = new Label();
             deviceInfo.Text = "поиск устройств…"; deviceInfo.ForeColor = Dim; deviceInfo.AutoSize = true;
-            deviceInfo.Location = new Point(560, 22);
+            deviceInfo.Location = new Point(614, 22);
 
-            devCard.Controls.Add(devices); devCard.Controls.Add(refresh); devCard.Controls.Add(deviceInfo);
+            devCard.Controls.Add(devices); devCard.Controls.Add(refresh); devCard.Controls.Add(restartAdb); devCard.Controls.Add(deviceInfo);
 
             // ---------- Лог ----------
             log = new RichTextBox();
@@ -434,6 +440,29 @@ namespace AndroidTvInstaller
         }
 
         // ---------- Wi-Fi ADB: спаривание и подключение ----------
+        void RestartAdb()
+        {
+            if (restartingAdb) return;
+            restartingAdb = true; restartAdb.Enabled = false;
+            Append("▶ adb kill-server / start-server", true);
+            Thread t = new Thread(delegate ()
+            {
+                string o1; Program.RunAdb("kill-server", 15, out o1);
+                string o2; int rc = Program.RunAdb("start-server", 25, out o2);
+                AppendUi(rc == 0 ? "✓ ADB перезапущен" : "✗ ADB: " + Short(o2, 140), rc != 0);
+                try
+                {
+                    Invoke((MethodInvoker)delegate
+                    {
+                        restartingAdb = false; restartAdb.Enabled = true;
+                        PollConnections();
+                    });
+                }
+                catch { restartingAdb = false; }
+            });
+            t.IsBackground = true; t.Start();
+        }
+
         void PairAndConnect()
         {
             if (pairing) return;
