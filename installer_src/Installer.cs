@@ -87,7 +87,7 @@ namespace AndroidTvInstaller
                 {
                     StringBuilder output = new StringBuilder();
                     DateTime deadline = DateTime.Now.AddSeconds(20);
-                    while (DateTime.Now < deadline && !p.HasExited)
+                    while (DateTime.Now < deadline)
                     {
                         string line = p.StandardOutput.ReadLine();
                         if (line == null) break;
