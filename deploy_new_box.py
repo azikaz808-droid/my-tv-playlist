@@ -390,6 +390,14 @@ CERTIFIED_TVLAUNCHER = "com.google.android.tvlauncher"
 CERTIFIED_MEDIASHELL = "com.google.android.apps.mediashell"
 
 
+BROWSER_SPLIT_NAMES = (
+    "Browser_base.apk",
+    "Browser_arch.apk",
+    "Browser_ru.apk",
+    "Browser_dpi.apk",
+)
+BROWSER_PKG = "com.internet.tvbrowser"
+
 EXPECTED_PACKAGES = {
     "app-debug.apk": LAUNCHER,
     "NoDpiTube.apk": NO_DPI_TUBE,
@@ -685,6 +693,32 @@ def apk_min_sdk(apk: Path) -> int | None:
     return result
 
 
+def _install_browser_split(d: Deploy, folder: Path) -> str | None:
+    """Split-браузер ставится только одной командой install-multiple."""
+    parts = [folder / name for name in BROWSER_SPLIT_NAMES if (folder / name).is_file()]
+    d.log(f"    • Браузер (split APK, {len(parts)}/{len(BROWSER_SPLIT_NAMES)} частей)")
+    if len(parts) != len(BROWSER_SPLIT_NAMES):
+        d.log("      ! нужен полный набор Browser_base/arch/ru/dpi — пропущено")
+        d.report.setdefault("warnings", []).append("Browser split: неполный набор файлов")
+        return None
+    if d.dry_run:
+        d.log("      [dry] adb install-multiple -r " + " ".join(p.name for p in parts))
+        return BROWSER_PKG
+    try:
+        res = d.adb_cmd("install-multiple", "-r", *[str(p) for p in parts], timeout=900)
+    except Exception as exc:  # noqa: BLE001
+        d.report.setdefault("install_failures", []).append({"apk": "Browser_*.apk", "error": str(exc)})
+        d.log(f"      ! ошибка install-multiple: {exc}")
+        return None
+    out = ((res.stdout or "") + (res.stderr or "")).strip()
+    if res.returncode == 0 and "Success" in out:
+        d.log(f"      ✓ {BROWSER_PKG}")
+        return BROWSER_PKG
+    d.report.setdefault("install_failures", []).append({"apk": "Browser_*.apk", "error": out})
+    d.log(f"      ! ошибка install-multiple: {out}")
+    return None
+
+
 def stage_install(d: Deploy, apk_files: list[Path], skip: bool) -> list[str]:
     d.log(f"\n[2/9] Установка приложений ({len(apk_files)})")
     if skip:
@@ -696,6 +730,8 @@ def stage_install(d: Deploy, apk_files: list[Path], skip: bool) -> list[str]:
     if raw_sdk.isdigit():
         device_sdk = int(raw_sdk)
     for apk in apk_files:
+        if apk.name in BROWSER_SPLIT_NAMES:
+            continue  # ставится ниже одним install-multiple
         pkg = EXPECTED_PACKAGES.get(apk.name) or Repo.read(apk)
         need = apk_min_sdk(apk)
         if need and device_sdk and need > device_sdk:
@@ -711,6 +747,10 @@ def stage_install(d: Deploy, apk_files: list[Path], skip: bool) -> list[str]:
         else:
             failed.append({"apk": apk.name, "package": pkg or "", "error": msg})
             d.log(f"      ! ошибка: {msg}")
+    # Split-браузер: base+arch+ru+dpi только через install-multiple.
+    browser_pkg = _install_browser_split(d, apk_files[0].parent)
+    if browser_pkg:
+        installed.append(browser_pkg)
     d.report["installed"] = installed
     d.report["install_failures"] = failed
     d.report["install_skipped"] = skipped
@@ -997,19 +1037,28 @@ def stage_wallpapers(d: Deploy, folder: Path, skip: bool) -> None:
     if skip:
         d.log("    пропущено (--skip-wallpapers)")
         return
-    images = [p for p in folder.glob("*") if p.suffix.lower() in IMAGE_EXT] if folder.is_dir() else []
     if not folder.is_dir():
         d.log(f"    ! папка {folder} не найдена — обои пропущены.")
         d.report.setdefault("warnings", []).append(f"Нет папки обоев: {folder}")
         return
+    images = [p for p in folder.glob("*") if p.suffix.lower() in IMAGE_EXT]
+    remote_dir = f"/sdcard/Android/data/{LAUNCHER}/files/wallpapers/"
+    if d.dry_run:
+        d.log(f"    [dry] su 0 rm -rf {remote_dir}*")
+        for img in sorted(images):
+            d.log(f"    [dry] push {img.name} -> {remote_dir}")
+        return
+    # Принудительно чистим старые обои: иначе лаунчер кэширует прошлые картинки.
+    cleared, msg = d.sh_soft(f"su 0 rm -rf {remote_dir}*")
+    if cleared:
+        d.log("    старые обои удалены")
+    else:
+        d.log(f"    ! очистка старых обоев не удалась: {msg.strip()[:160]}")
+        d.report.setdefault("warnings", []).append("обои: не удалось очистить старую папку")
+        d.sh_soft(f"rm -rf {remote_dir}*")
     if not images:
         d.log(f"    ! в {folder} нет картинок ({', '.join(sorted(IMAGE_EXT))}).")
         d.report.setdefault("warnings", []).append(f"Папка обоев пуста: {folder}")
-        return
-    remote_dir = f"/sdcard/Android/data/{LAUNCHER}/files/wallpapers/"
-    if d.dry_run:
-        for img in sorted(images):
-            d.log(f"    [dry] push {img.name} -> {remote_dir}")
         return
     d.sh(f"mkdir -p {remote_dir}")
     for img in sorted(images):

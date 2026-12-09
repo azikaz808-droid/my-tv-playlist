@@ -729,3 +729,26 @@ Flashscore на момент проверки отсутствовали. Сет
 **Сборки.** versionCode 83, versionName 3.11. APK: `apks/app-3.11.apk`.
 Установка: `adb install -r apks/app-3.11.apk`, затем заново включить службу доступности:
 `adb shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"`.
+
+## 25. Версия 3.12 — установщик EXE, сплит-браузер в deploy, чистка обоев (09.12.2026)
+
+- **AndroidTV_Installer.exe** в корне проекта: нативный WinForms-инсталлятор (собран `csc`, .NET Framework 4).
+  Тёмный интерфейс: список ADB-устройств и кнопка «Обновить устройства», кнопка «Установить систему», окно логов,
+  прогресс. Запускает `deploy_new_box.py` найденным Python (папка `python\` рядом с EXE → PATH → типовые каталоги
+  Python 3.10–3.13), передаёт `--serial`, `--apks`, `--wallpapers`, поддерживает `--dry-run`; `--selftest` пишет
+  `selftest_result.json` (adb, python, список устройств).
+- Исходник: `installer_src/Installer.cs`. Сборка:
+  `csc /nologo /codepage:65001 /target:winexe /out:AndroidTV_Installer.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll installer_src/Installer.cs`
+- `tv_installer.py` — python/tkinter-версия GUI (светлая карточная вёрстка, `--selftest`, `--dry-run`) на случай,
+  если .NET на машине недоступен.
+- `deploy_new_box.py`:
+  - обои перед заливкой принудительно чистятся (`su 0 rm -rf .../files/wallpapers/*`, fallback без su), чтобы лаунчер
+    не кэшировал старые картинки;
+  - сплит-браузер `com.internet.tvbrowser` (base+arch+ru+dpi из `apks/`) ставится одной командой
+    `adb install-multiple -r`, обычный `adb install Browser_base.apk` падает; если нет полного набора — предупреждение.
+- Кнопки Power/Reboot рисуются только при `ShellActions.hasRoot()`: на Google TV/Streamer (нет рута) скрыты,
+  на Tanix/X96 (есть рут) появляются автоматически — единый APK, две сборки не нужны.
+- Проверки 3.12: `AndroidTV_Installer.exe --selftest` → `selftest_result.json` с adb/python/devices; GUI открывается
+  (title «AndroidTV Installer — Мой ТВ бокс»); `adb devices` видит Streamer `61231HFAG1GTNX`.
+
+**MD5:** EXE `E700106672ADE09D020E613972528D6B` (16 384 Б).
