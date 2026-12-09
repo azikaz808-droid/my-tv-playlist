@@ -610,13 +610,50 @@ def pick_serial(adb: str, requested: str | None) -> str:
     return devices[0]
 
 
-def check_assets(args: argparse.Namespace) -> tuple[Path, list[Path], Path | None]:
+def _apk_version_key(path: Path) -> tuple[int, ...]:
+    """Версия из имени APK (app-3.13.apk → (3, 13)), иначе (-1,)."""
+    match = re.search(r"(\d+(?:[._]\d+)*)", path.stem)
+    if not match:
+        return (-1,)
+    return tuple(int(part) for part in re.split(r"[._]", match.group(1)) if part)
+
+
+def _dedupe_apks(apk_files: list[Path]) -> tuple[list[Path], list[Path]]:
+    """Оставляет по одному APK на пакет: самый свежий по версии в имени (иначе по дате).
+
+    В apks/ исторически копились все сборки лаунчера; ставить их по очереди — трата времени
+    и риск отката версии. Split-браузер не трогаем: его части ставятся одной командой.
+    """
+    chosen: dict[str, Path] = {}
+    duplicates: list[Path] = []
+    for apk in apk_files:
+        pkg = "" if apk.name in BROWSER_SPLIT_NAMES else (EXPECTED_PACKAGES.get(apk.name) or Repo.read(apk))
+        if not pkg:
+            chosen[f"__file__{apk.name}"] = apk
+            continue
+        current = chosen.get(pkg)
+        if current is None:
+            chosen[pkg] = apk
+            continue
+        if (_apk_version_key(apk), apk.stat().st_mtime) > (_apk_version_key(current), current.stat().st_mtime):
+            duplicates.append(current)
+            chosen[pkg] = apk
+        else:
+            duplicates.append(apk)
+    return (
+        sorted(chosen.values(), key=lambda item: item.name),
+        sorted(duplicates, key=lambda item: item.name),
+    )
+
+
+def check_assets(args: argparse.Namespace) -> tuple[Path, list[Path], list[Path], Path | None]:
     apks = Path(args.apks).expanduser().resolve()
     if not apks.is_dir():
         raise SystemExit(f"Папка с APK не найдена: {apks}")
     apk_files = sorted(p for p in apks.glob("*.apk") if p.is_file())
     if not apk_files:
         raise SystemExit(f"В {apks} нет APK.")
+    apk_files, duplicate_apks = _dedupe_apks(apk_files)
     wallpapers = Path(args.wallpapers).expanduser().resolve()
     backups = [
         Path(args.televizo_backup).expanduser().resolve() if args.televizo_backup else None,
@@ -624,10 +661,8 @@ def check_assets(args: argparse.Namespace) -> tuple[Path, list[Path], Path | Non
         apks / "televizo.backup",
     ]
     backup = next((b for b in backups if b and b.is_file()), None)
-    return apks, apk_files, backup
+    return apks, apk_files, duplicate_apks, backup
 
-
-# ------------------------------------------------------------------ stages ---
 def stage_identify(d: Deploy) -> None:
     """Читает модель/SDK и определяет профиль устройства (без изменения состояния)."""
     model = d.sh("getprop ro.product.model").strip()
@@ -1042,43 +1077,71 @@ def stage_wallpapers(d: Deploy, folder: Path, skip: bool) -> None:
         d.report.setdefault("warnings", []).append(f"Нет папки обоев: {folder}")
         return
     images = [p for p in folder.glob("*") if p.suffix.lower() in IMAGE_EXT]
-    remote_dir = f"/sdcard/Android/data/{LAUNCHER}/files/wallpapers/"
+    app_tmp = "/data/local/tmp/mytv-wallpapers"
+    exposed = f"/sdcard/Android/data/{LAUNCHER}/files/wallpapers/"
+
     if d.dry_run:
-        d.log(f"    [dry] su 0 rm -rf {remote_dir}*")
+        d.log(f"    [dry] run-as {LAUNCHER} sh -c 'rm -rf files/wallpapers/*'")
         for img in sorted(images):
-            d.log(f"    [dry] push {img.name} -> {remote_dir}")
+            d.log(f"    [dry] adb push {img.name} {app_tmp}/")
+        d.log(f"    [dry] run-as {LAUNCHER} sh -c 'cp {app_tmp}/* files/wallpapers/'")
         return
-    # Принудительно чистим старые обои: иначе лаунчер кэширует прошлые картинки.
-    cleared, msg = d.sh_soft(f"su 0 rm -rf {remote_dir}*")
-    if cleared:
-        d.log("    старые обои удалены")
-    else:
-        d.log(f"    ! очистка старых обоев не удалась: {msg.strip()[:160]}")
-        d.report.setdefault("warnings", []).append("обои: не удалось очистить старую папку")
-        d.sh_soft(f"rm -rf {remote_dir}*")
+
+    can_run_as, run_as_msg = d.sh_soft(f"run-as {LAUNCHER} id")
+    if can_run_as and images:
+        # Android 14 без root: adb push создаёт файлы от shell:shell, и лаунчер их не читает.
+        # run-as исполняет команды под uid приложения — внутренние files/wallpapers ему доступны,
+        # а приложение (начиная с 3.13) читает эту папку в первую очередь.
+        d.sh_soft(f"run-as {LAUNCHER} sh -c 'rm -rf files/wallpapers/*'")
+        d.sh_soft(f"run-as {LAUNCHER} mkdir -p files/wallpapers")
+        d.log("    старые обои очищены (run-as, без root)")
+        d.sh_soft(f"rm -rf {app_tmp}")
+        d.sh_soft(f"mkdir -p {app_tmp}")
+        pushed = 0
+        for img in sorted(images):
+            ok, msg = d.push_soft(img, app_tmp + "/")
+            if ok:
+                pushed += 1
+            else:
+                d.log(f"    ! не удалось скопировать {img.name}: {msg.strip()[:120]}")
+        cp_ok, cp_msg = d.sh_soft(f"run-as {LAUNCHER} sh -c 'cp {app_tmp}/* files/wallpapers/'")
+        d.sh_soft(f"rm -rf {app_tmp}")
+        if not cp_ok:
+            d.log(f"    ! run-as cp: {cp_msg.strip()[:140]}")
+            d.report.setdefault("warnings", []).append("обои: run-as cp не сработал")
+        count = d.sh_soft(f"run-as {LAUNCHER} sh -c 'ls files/wallpapers | wc -l'")[1].strip()
+        # старые внешние обои (shell:shell) больше не нужны — убираем, чтобы не мешали
+        d.sh_soft(f"rm -rf {exposed}*")
+        d.report["wallpapers"] = [p.name for p in sorted(images)]
+        d.log(f"    ✓ обои в папке приложения: {count or pushed} шт. (без root)")
+        d.sh_soft(f"am force-stop {LAUNCHER}")
+        return
+
     if not images:
         d.log(f"    ! в {folder} нет картинок ({', '.join(sorted(IMAGE_EXT))}).")
         d.report.setdefault("warnings", []).append(f"Папка обоев пуста: {folder}")
         return
-    d.sh(f"mkdir -p {remote_dir}")
+    if not can_run_as:
+        d.log(f"    ! run-as недоступен ({run_as_msg.strip()[:100]}) — пробую старый способ")
+        d.report.setdefault("warnings", []).append("обои: run-as недоступен (сборка без debuggable?)")
+    # Fallback: старый root-способ (Tanix/X96) — push во внешнюю папку и chown на uid.
+    d.sh_soft(f"su 0 rm -rf {exposed}*")
+    d.sh_soft(f"rm -rf {exposed}*")
+    d.sh(f"mkdir -p {exposed}")
     for img in sorted(images):
-        d.push(img, remote_dir + img.name)
+        d.push_soft(img, exposed + img.name)
         d.log(f"    ✓ {img.name}")
     d.report["wallpapers"] = [p.name for p in sorted(images)]
-    # Android 14: adb push создаёт файлы от shell:shell, каталог drwxrws--- (группа
-    # ext_data_rw) — приложение-владелец пути не может его прочитать и обоев «нет».
-    # Отдаём каталог uid приложения и перезапускаем лаунчер.
     uid_ok, uid = d.sh_soft(f"su 0 stat -c %u /data/data/{LAUNCHER}")
     uid = uid.strip() if uid_ok else ""
     if uid.isdigit():
-        d.sh_soft(f"su 0 chown -R {uid}:{uid} {remote_dir}")
-        d.sh_soft(f"su 0 chmod -R u+rwX {remote_dir}")
-        d.log(f"    владелец обоев: uid {uid} (иначе лаунчер их не видит)")
+        d.sh_soft(f"su 0 chown -R {uid}:{uid} {exposed}")
+        d.sh_soft(f"su 0 chmod -R u+rwX {exposed}")
+        d.log(f"    владелец обоев: uid {uid}")
         d.sh_soft(f"am force-stop {LAUNCHER}")
     else:
         d.log("    ! нет root: обои могут не подхватиться (владелец shell:shell)")
         d.report.setdefault("warnings", []).append("обои: нет root для chown")
-
 
 def stage_televizo(d: Deploy, backup: Path | None, skip: bool) -> None:
     d.log("\n[7/9] Televizo: бэкап настроек")
@@ -1164,26 +1227,50 @@ def stage_accessibility_on(d: Deploy) -> None:
         )
 
 
+def _top_activity(d: Deploy) -> str:
+    """Строка верхней активности: mResumedActivity есть не во всех прошивках."""
+    for pattern in ("topResumedActivity", "mResumedActivity"):
+        out = d.sh_soft(f"dumpsys activity activities | grep -m1 {pattern}")[1]
+        if out.strip():
+            return out
+    return ""
+
+
+def _grant_mic(d: Deploy) -> bool:
+    """pm grant + appops allow; возвращает фактическое granted из dumpsys."""
+    d.sh_soft(f"pm grant {LAUNCHER} android.permission.RECORD_AUDIO")
+    d.sh_soft(f"cmd appops set {LAUNCHER} RECORD_AUDIO allow")
+    # granted ищем именно в строке разрешения: в списке requested там же есть
+    # голая строка "android.permission.RECORD_AUDIO" без granted.
+    out = d.sh_soft(f"dumpsys package {LAUNCHER} | grep -m1 'RECORD_AUDIO: granted'")[1]
+    if "granted=true" not in out:
+        ops = d.sh_soft(f"cmd appops get {LAUNCHER} RECORD_AUDIO")[1]
+        if "allow" in ops:
+            return True
+    return "granted=true" in out
+
+
 def stage_permissions(d: Deploy) -> None:
     d.log("\n[9/9] Разрешения лаунчера")
     if d.dry_run:
         d.log(f"    [dry] pm grant {LAUNCHER} android.permission.RECORD_AUDIO")
+        d.log(f"    [dry] cmd appops set {LAUNCHER} RECORD_AUDIO allow")
         return
     # POST_NOTIFICATIONS (Android 13+): без него FGS-уведомление keep-alive не видно.
     notif_ok, _ = d.sh_soft(f"pm grant {LAUNCHER} android.permission.POST_NOTIFICATIONS")
     d.log(f"    {'✓' if notif_ok else '·'} POST_NOTIFICATIONS (keep-alive уведомление)")
-    # RECORD_AUDIO — dangerous-разрешение: на ТВ системный диалог неудобен, выдаём через adb.
-    ok, out = d.sh_soft(f"pm grant {LAUNCHER} android.permission.RECORD_AUDIO")
-    d.log(f"    {'✓' if ok else '!'} RECORD_AUDIO (микрофон для голосового поиска)")
-    if not ok:
-        d.log(f"      {out.strip()[:120]}")
-        d.report.setdefault("warnings", []).append("Не выдано разрешение RECORD_AUDIO")
-    granted = "granted=true" in d.sh_soft(
-        f"dumpsys package {LAUNCHER} | grep -m1 android.permission.RECORD_AUDIO"
-    )[1]
+    granted = _grant_mic(d)
+    if not granted:
+        # Android 14: разрешение иногда доезжает только после первого запуска приложения.
+        d.log("    · RECORD_AUDIO не выдано — перезапускаю лаунчер и повторяю")
+        d.sh_soft(f"am force-stop {LAUNCHER}")
+        d.sh_soft(f"am start -n {LAUNCHER_ACTIVITY}")
+        time.sleep(3)
+        granted = _grant_mic(d)
     d.report["mic_granted"] = granted
-    d.log(f"    {'✓' if granted else '!'} проверка: RECORD_AUDIO granted={granted}")
-
+    d.log(f"    {'✓' if granted else '!'} RECORD_AUDIO (микрофон) granted={granted}")
+    if not granted:
+        d.report.setdefault("warnings", []).append("Не выдано разрешение RECORD_AUDIO")
 
 def _assign_home(d: Deploy, quiet: bool = False) -> bool:
     """Пробует назначить наш лаунчер HOME. Android 14: роль + явный set-home-activity."""
@@ -1238,7 +1325,7 @@ def stage_home(d: Deploy) -> None:
         d.report.setdefault("warnings", []).append("Не назначен домашний лаунчер")
     d.sh_soft(f"am start -n {LAUNCHER_ACTIVITY}")
     time.sleep(4)
-    resumed = d.sh_soft("dumpsys activity activities | grep -m1 mResumedActivity")[1]
+    resumed = _top_activity(d)
     d.report["launcher_resumed"] = LAUNCHER in resumed
 
 
@@ -1318,6 +1405,28 @@ def stage_home_final(d: Deploy) -> None:
     if not a11y_ok:
         d.report.setdefault("warnings", []).append("Служба доступности после установки не включилась")
 
+    # Android 14 при обновлении пакета сбрасывает и роль ASSISTANT (голосовая кнопка
+    # ушла бы в Google). Возвращаем роль и системную настройку assistant.
+    d.sh_soft(f"cmd role add-role-holder android.app.role.ASSISTANT {LAUNCHER}")
+    d.sh_soft(f"settings put secure assistant {LAUNCHER}/.AssistantActivity")
+    holders = d.sh_soft("cmd role get-role-holders android.app.role.ASSISTANT")[1]
+    assistant_ok = LAUNCHER in holders
+    d.report["assistant_role_final"] = assistant_ok
+    d.log(f"    {'✓' if assistant_ok else '!'} роль ASSISTANT после установки: {holders.strip() or '—'}")
+    if not assistant_ok:
+        d.report.setdefault("warnings", []).append("Роль ASSISTANT после установки не закрепилась")
+
+    # Служба доступности включена — принудительно поднимаем лаунчер, чтобы он сразу
+    # перехватил экран (на Google TV роль HOME система не отдаёт обычным способом).
+    d.sh_soft(f"am force-stop {LAUNCHER}")
+    d.sh_soft(f"am start -n {LAUNCHER_ACTIVITY}")
+    time.sleep(3)
+    resumed = _top_activity(d)
+    d.report["launcher_resumed_final"] = LAUNCHER in resumed
+    d.log(f"    {'✓' if d.report['launcher_resumed_final'] else '!'} лаунчер на экране после установки")
+    if d.report["launcher_resumed_final"] and a11y_ok and not home_ok:
+        d.log("    · HOME системно не отдан (Android 14 Google TV) — кнопка Home перехватывается службой доступности")
+
 
 def restore(d: Deploy, report_path: Path) -> None:
     data = json.loads(report_path.read_text(encoding="utf-8"))
@@ -1394,8 +1503,12 @@ def main(argv: list[str] | None = None) -> int:
         _write_report(d, args)
         return 0
 
-    apks_dir, apk_files, backup = check_assets(args)
+    apks_dir, apk_files, duplicate_apks, backup = check_assets(args)
     d.log(f" APK: {len(apk_files)} шт. в {apks_dir}")
+    if duplicate_apks:
+        names = ', '.join(p.name for p in duplicate_apks[:8]) + ('…' if len(duplicate_apks) > 8 else '')
+        d.log(f" дубликаты пакетов пропущены ({len(duplicate_apks)}): {names}")
+        d.report['apk_duplicates'] = [p.name for p in duplicate_apks]
     d.log(f" televizo.backup: {backup or 'НЕ НАЙДЕН'}")
     wall_dir = Path(args.wallpapers).expanduser().resolve()
     d.log(f" обои: {wall_dir if wall_dir.is_dir() else 'папка не найдена'}")

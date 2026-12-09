@@ -752,3 +752,32 @@ Flashscore на момент проверки отсутствовали. Сет
   (title «AndroidTV Installer — Мой ТВ бокс»); `adb devices` видит Streamer `61231HFAG1GTNX`.
 
 **MD5:** EXE `E700106672ADE09D020E613972528D6B` (16 384 Б).
+
+## 26. Версия 3.13 — обои без root, фильтр APK, роль ASSISTANT после установки, бегущие заголовки YouTube (09.12.2026)
+
+- **Обои без root (Streamer/Android 14).** `WallpaperProvider` сначала читает внутреннюю папку приложения
+  `files/wallpapers`, и только если она пуста — внешнюю. `deploy_new_box.py` пишет обои через
+  `run-as ru.azik.mytvlauncher`: `rm -rf files/wallpapers/*`, `adb push` в `/data/local/tmp/mytv-wallpapers/`,
+  `run-as … cp /data/local/tmp/mytv-wallpapers/* files/wallpapers/`; fallback на `su` (китайские приставки).
+  Проверено на Streamer: 55 обоев, `run-as` без root.
+- **Фильтр APK в `apks/`.** `check_assets` читает пакет каждого APK (`Repo.read`, aapt) и оставляет только
+  последнюю версию лаунчера: `_apk_version_key` берёт наибольшую версию из имени файла (`app-3.13.apk` → 313,
+  `app-debug.apk` → −1), затем дату изменения. Сплит-браузер (`Browser_*`) не дедуплицируется.
+  Отчёт: `apk_duplicates`; в лог — что установлено и какие версии пропущены.
+- **Микрофон.** `_grant_mic`: `pm grant` + `cmd appops set … RECORD_AUDIO allow`, повтор после перезапуска
+  лаунчера (Android 14 иногда применяет grant только после первого старта процесса); проверка — строка
+  `RECORD_AUDIO: granted` в `dumpsys package` (голая строка в списке requested — ложный негатив).
+- **HOME/ASSISTANT после установки APK.** `stage_home_final` заново включает службу доступности и возвращает
+  роль `android.app.role.ASSISTANT` (`cmd role add-role-holder` + `settings put secure assistant`), иначе
+  голосовая кнопка после обновления уходила в Google. Системную роль HOME Google TV не отдаёт
+  (`resolve-activity` остаётся на launcherx) — экран перехватывает служба доступности; это пишется в лог
+  отдельной строкой. Верхняя активность читается через `topResumedActivity`/`mResumedActivity` (`_top_activity`).
+- **YouTube-виджет.** Длинный заголовок (>52 символов) едет бегущей строкой (`basicMarquee`, пауза 1.4 с),
+  короткий — статично в две строки; обложки — настоящие thumbs из резолвера, фолбэк — градиент с ▶.
+- **Проверки на Streamer (61231HFAG1GTNX).** Обновление 3.13 (versionCode 84): обои 55, `mic_granted=true`
+  (`RECORD_AUDIO: granted=true`), роль ASSISTANT → `ru.azik.mytvlauncher`, служба доступности включена,
+  лаунчер на экране (`launcher_resumed_final=true`), FATAL нет. Кнопка 84 открывает оверлей
+  (`readyForSpeech`), warmup `gotAudio=true`. Голосовое распознавание дальше зависит от речи у микрофона.
+- **Сборки.** versionCode 84, versionName 3.13. APK: `apks/app-3.13.apk`; установка
+  `adb install -r apks/app-3.13.apk`, затем `python deploy_new_box.py` (или только шаги 9–10 скрипта).
+
