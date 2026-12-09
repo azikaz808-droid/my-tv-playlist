@@ -781,3 +781,39 @@ Flashscore на момент проверки отсутствовали. Сет
 - **Сборки.** versionCode 84, versionName 3.13. APK: `apks/app-3.13.apk`; установка
   `adb install -r apks/app-3.13.apk`, затем `python deploy_new_box.py` (или только шаги 9–10 скрипта).
 
+## 27. Версия 3.14 — автозапуск после ребута на Google TV (09.12.2026)
+
+**Проблема.** Android 14 на Streamer при загрузке стирает `enabled_accessibility_services`
+(`accessibility_enabled=0`, services `null`), процесс лаунчера не стартует — остаётся стоковый
+Google TV, HOME-перехват не работает.
+
+**Решение в лаунчере:**
+- `RECEIVE_BOOT_COMPLETED` + `.BootReceiver` (BOOT_COMPLETED и MY_PACKAGE_REPLACED): при загрузке
+  через `Settings.Secure.putString` заново включает `enabled_accessibility_services` и
+  `accessibility_enabled=1`, поднимает KeepAliveService и просит показать `MainActivity`.
+- `KeepAliveService.startBootRecovery()`: FGS запускает серию повторов (12 × 5 с) — повторно
+  включает a11y и выводит лаунчер, пока процесс жив.
+- `WRITE_SECURE_SETTINGS` (для правки Secure settings) и `SYSTEM_ALERT_WINDOW` (обход запрета
+  фонового старта Activity на Android 10+). Оба выдаются только shell-командами при деплое.
+- Проверено на Streamer после реального `adb reboot`: a11y-служба восстановлена, `accessibility_enabled=1`,
+  `topResumedActivity=ru.azik.mytvlauncher/.MainActivity`, HOME удерживает наш лаунчер. В logcat:
+  `Background activity start ... allowed because SYSTEM_ALERT_WINDOW permission is granted`.
+
+**Скрипт.** `stage_permissions` теперь выдаёт `WRITE_SECURE_SETTINGS` (`pm grant`) и
+`SYSTEM_ALERT_WINDOW` (`appops set … allow`), пишет в отчёт `boot_secure_settings`, `overlay_allowed`,
+предупреждает, если grant не прошёл.
+
+**Отключение стокового лаунчера.** `pm disable-user com.google.android.apps.tv.launcherx` технически
+проходит, но HOME после этого резолвится в `com.google.android.tungsten.setupwraith/.RecoveryActivity`
+(экран восстановления Google TV) — поэтому скрипт его НЕ отключает. Аварийный возврат:
+`adb shell pm enable com.google.android.apps.tv.launcherx`.
+
+**Ручные команды (если автозапуск не сработал после ребута):**
+```powershell
+adb -s <serial> shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"
+adb -s <serial> shell "am start -n ru.azik.mytvlauncher/.MainActivity"
+```
+
+**Сборки.** versionCode 85, versionName 3.14. APK: `apks/app-3.14.apk`.
+
+

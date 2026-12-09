@@ -1272,6 +1272,28 @@ def stage_permissions(d: Deploy) -> None:
     if not granted:
         d.report.setdefault("warnings", []).append("Не выдано разрешение RECORD_AUDIO")
 
+    # Android 14 после ребута стирает службу доступности. BootReceiver включит её обратно,
+    # если у приложения есть WRITE_SECURE_SETTINGS (выдаётся только из shell).
+    d.sh_soft(f"pm grant {LAUNCHER} android.permission.WRITE_SECURE_SETTINGS")
+    secure_out = d.sh_soft(
+        f"dumpsys package {LAUNCHER} | grep -m1 'WRITE_SECURE_SETTINGS: granted'"
+    )[1]
+    d.report["boot_secure_settings"] = "granted=true" in secure_out
+    d.log(
+        f"    {'✓' if d.report['boot_secure_settings'] else '·'} WRITE_SECURE_SETTINGS "
+        f"(автовключение службы доступности после ребута)"
+    )
+
+    # Разрешение стартовать Activity из фона: нужно BootReceiver/keep-alive на Android 10+.
+    d.sh_soft(f"appops set --user 0 {LAUNCHER} SYSTEM_ALERT_WINDOW allow")
+    overlay_out = d.sh_soft(f"appops get --user 0 {LAUNCHER} SYSTEM_ALERT_WINDOW")[1]
+    d.report["overlay_allowed"] = "allow" in overlay_out
+    d.log(f"    {'✓' if d.report['overlay_allowed'] else '·'} SYSTEM_ALERT_WINDOW (старт лаунчера из фона)")
+    if not d.report["boot_secure_settings"]:
+        d.report.setdefault("warnings", []).append(
+            "Не выдано WRITE_SECURE_SETTINGS — после ребута службу доступности придётся включать из ADB"
+        )
+
 def _assign_home(d: Deploy, quiet: bool = False) -> bool:
     """Пробует назначить наш лаунчер HOME. Android 14: роль + явный set-home-activity."""
     commands = [
