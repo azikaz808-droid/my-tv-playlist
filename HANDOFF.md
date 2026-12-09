@@ -639,3 +639,22 @@ eleaseAssistantMic() best-effort убивает фоновые процессы 
 - **Крипта**: сетка 3×3 — все 9 инструментов (`VTHO/VET`, BTC, ETH, VET, ETHFI, ENA, VTHO, DOGE, XMR) видны без обрезки; плитки компактнее (иконка 14 dp, символ 10 sp, цена 13 sp, изменение 9 sp).
 - Проверено на Streamer: 3.7 (79) установлена, FATAL нет, карусель листает `size=8` (лог `Carousel: key=... idx=...`), DOWN уходит в карточки. После `adb install -r` служба доступности сбрасывается — HOME-перехват возвращается после `settings put secure enabled_accessibility_services ...` (как в 3.6).
 - Версия: versionCode 79 / versionName 3.7. APK: `apks/app-3.7.apk` (MD5 B152A9437DDFFB8F392A90ADD3C42E01).
+
+## 21. Версия 3.8 — фокус с первого нажатия
+
+**Главная правка.** `HomeScreen.kt`: DOWN теперь ставит фокус на ПЕРВУЮ карточку виджета через
+`FocusRequester` (у каждого виджета свой, `firstFocus`), поэтому карточка подсвечивается сразу,
+без «съеденного» первого нажатия. Пока пользователь внутри виджета, фокус удерживается
+ретраем (12 × 180 мс), а BACK возвращает на карусель (`BackHandler`), а не закрывает лаунчер.
+Точки-индикаторы зарезервированы по высоте и меняют только alpha — layout не прыгает и фокус
+не сбрасывается.
+
+**Виджеты.** `MediaWidgets.kt`: `NewsWidget`, `YouTubeWidget`, `MoviesWidget` (Seena/Alpac) и
+`ChannelsWidget` принимают `firstFocus` и вешают `focusRequester` на первую карточку.
+`CryptoWidget.kt`: не мелкий шрифт, а крупнее плитки (symbol 13sp, цена 18sp, изменение 11sp,
+аватар 20dp, паддинги 12/9) — 9 монет в 3×3 читаются без обрезки. `SportsWidget.kt`: вместо
+колонки — `LazyRow` карточек шириной 0.32 экрана, на экране сразу 3 события (время МСК, счёт).
+
+**Сборки.** versionCode 80, versionName 3.8. APK: `apks/app-3.8.apk`,
+MD5 `01D04212AA22DD6D94AF592AC656BF1F`, 8 818 327 Б. Установлен на Google Streamer
+(сброс a11y после `install -r` — включить заново, как обычно).
