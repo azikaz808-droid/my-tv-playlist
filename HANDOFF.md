@@ -695,3 +695,37 @@ MD5 `D08E55D879029C88EB3CDD1857C5EB1E`, 8 509 209 Б. Установлен на 
 **Спорт.** Сетка 3 колонки (6–9 событий) — из 3.9, без изменений.
 
 **Сборки.** versionCode 82, versionName 3.10. APK: `apks/app-3.10.apk`.
+
+
+## 24. Версия 3.11 — стандартный фокус карусели, браузер пользователя, компактная сетка спорта (09.12.2026)
+
+**Навигация.** Убраны все кастомные перехватчики клавиш (`onPreviewKeyEvent`) и флаг `insideWidget`.
+Карусель снова живёт на стандартном Compose FocusManager: над содержимым каждого виджета —
+фокусная полоска-якорь 18 dp (`focusable()`), страница виджета — обычный `Column`.
+LEFT/RIGHT на якоре переключают виджеты (якоря соседних страниц), DOWN уходит в карточки,
+LEFT/RIGHT внутри карточки листают только карточки, UP возвращает на якорь.
+Стартовый фокус — на якоре первого виджета (до 40 повторов `requestFocus()` раз в 500 мс,
+потому что после установки процесс поднимается ~10 с; KeepAliveService).
+
+**Новости.** Клик по карточке открывает статью СТРОГО во внешнем браузере пользователя:
+`Intent(ACTION_VIEW, Uri.parse(url)).setPackage("com.internet.tvbrowser")` — без `ArticleActivity`,
+резолвов и фолбэков. На Streamer пакет установлен (2.18.3, «Браузер»).
+
+**Спорт.** `SportsWidget` — `LazyVerticalGrid(columns = Fixed(2), spacing 6 dp)`, карточки 46 dp:
+время/дата, команды, лига, счёт; на экране 8–10 событий, остальное листается вниз; заголовок
+«Спорт · МСК / N событий». `SportsProvider.leagueLabel` принимает и еврокубки
+(Champions/Europa/Conference League → Лига чемпионов/Лиги Европы/конференций), в RU_NAMES добавлены
+Dortmund, Inter, PSV, Ajax, Chelsea, Hoffenheim, Man City, St-Truiden.
+
+**Проверено на Streamer (после включения службы доступности заново).**
+RIGHT/LEFT переключают виджеты (лог `Carousel: anchor id=... focused=true`), DOWN+OK в новостях
+открывает `com.internet.tvbrowser/.BrowserActivity`, UP возвращает в карусель, HOME при включённой
+a11y возвращает наш лаунчер.
+
+**Ограничение источников.** FotMob сегодня отдаётся нестабильно (иначе — 403), приложение
+падает на Flashscore-фиды; в снимке 09.12 были Ла Лига + зимние виды, матчи Лиги чемпионов в фиде
+Flashscore на момент проверки отсутствовали. Сетка при этом показывает всё, что пришло от источника.
+
+**Сборки.** versionCode 83, versionName 3.11. APK: `apks/app-3.11.apk`.
+Установка: `adb install -r apks/app-3.11.apk`, затем заново включить службу доступности:
+`adb shell "settings put secure enabled_accessibility_services ru.azik.mytvlauncher/ru.azik.mytvlauncher.remote.RemoteInputService; settings put secure accessibility_enabled 1"`.
