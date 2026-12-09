@@ -817,3 +817,29 @@ adb -s <serial> shell "am start -n ru.azik.mytvlauncher/.MainActivity"
 **Сборки.** versionCode 85, versionName 3.14. APK: `apks/app-3.14.apk`.
 
 
+
+## 28. Версия 3.15 — Wi-Fi после ребута и Wi-Fi ADB в инсталляторе (09.12.2026)
+
+**Wi-Fi (скрипт).** В конец `deploy_new_box.py` добавлен шаг `stage_wifi(d)` (после
+`stage_home_final`): `svc wifi disable` → пауза 2 с → `svc wifi enable`, затем
+`settings put global captive_portal_mode 0`. Это лечит Google TV, который после ребута помнит
+сеть, но не подключается: перезапуск Wi-Fi заставляет его поднять сохранённую сеть, а
+отключение captive-portal убирает ожидание «портала». Результаты — в отчёте деплоя
+(`wifi_reconnect`, `captive_portal_off`). Проверено на Streamer вручную: `captive_portal_mode=0`,
+`wifi_on=1` после перезапуска.
+
+**Инсталлятор (`AndroidTV_Installer.exe`).** `installer_src/Installer.cs` переписан (сборка
+`csc /codepage:65001 /target:winexe`):
+- блок **«Подключение»** сверху: индикатор **USB** (зелёный — устройство в `adb devices` без
+  двоеточия) и **Wi-Fi ADB** (зелёный — серийник вида `IP:port`); опрос `adb devices` в фоне
+  каждые 3 секунды;
+- поля **IP-адрес**, **Порт спаривания**, **Код спаривания** и кнопка
+  **«Спарить и подключиться»**: выполняет `adb pair <ip>:<port> <code>`, затем `adb connect`
+  (сначала на тот же порт, затем резервно `<ip>:5555`), прогресс и результат — в логе;
+- внизу прежние список устройств и кнопка **«Установить систему»** (запускает
+  `deploy_new_box.py` для выбранного серийника).
+- `--selftest` по-прежнему печатает JSON (`ok/root/adb/python/devices`); проверено: устройство
+  `61231HFAG1GTNX`, `ok=true`, EXE 24 576 байт, MD5 `0F7DF3CCE145EB3DDD4935D8F70ECB2B`.
+
+**Запуск.** Скопировать в папку с EXE `deploy_new_box.py`, `apks\`, `wallpapers\` (и `python\`
+при необходимости) — инсталлятор ищет их рядом с собой.

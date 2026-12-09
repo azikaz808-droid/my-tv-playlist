@@ -1465,6 +1465,30 @@ def restore(d: Deploy, report_path: Path) -> None:
 
 
 # -------------------------------------------------------------------- main ---
+
+def stage_wifi(d: Deploy) -> None:
+    """Google TV после ребута помнит сеть, но сам к ней не подключается.
+
+    Перезапускаем Wi-Fi и отключаем проверку captive portal, чтобы система
+    не ждала "интернет-портал" и поднимала сохранённую сеть сразу.
+    """
+    d.log("\n[Wi-Fi] переподключение и отключение captive portal")
+    if d.dry_run:
+        d.log("    [dry] svc wifi disable → 2 c → svc wifi enable")
+        d.log("    [dry] settings put global captive_portal_mode 0")
+        return
+    d.sh_soft("svc wifi disable")
+    time.sleep(2)
+    ok, _ = d.sh_soft("svc wifi enable")
+    d.report["wifi_reconnect"] = ok
+    d.log(f"    {'✓' if ok else '·'} Wi-Fi перезапущен (svc wifi disable/enable)")
+    ok2, _ = d.sh_soft("settings put global captive_portal_mode 0")
+    d.report["captive_portal_off"] = ok2
+    d.log(f"    {'✓' if ok2 else '·'} captive_portal_mode=0 (без проверки портала)")
+    if not ok:
+        d.report.setdefault("warnings", []).append("Не удалось перезапустить Wi-Fi (svc wifi)")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Zero-Touch deploy для новой приставки Tanix W2")
     parser.add_argument("--serial", help="serial устройства (adb devices)")
@@ -1557,6 +1581,7 @@ def main(argv: list[str] | None = None) -> int:
         # Android 14 после `adb install -r` может сбросить роль HOME — закрепляем в самом конце,
         # когда все APK уже стоят и система перестала трогать выбор домашнего экрана.
         stage_home_final(d)
+        stage_wifi(d)
     except KeyboardInterrupt:
         d.log("\nПрервано пользователем.")
         return 130
