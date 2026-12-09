@@ -843,3 +843,29 @@ adb -s <serial> shell "am start -n ru.azik.mytvlauncher/.MainActivity"
 
 **Запуск.** Скопировать в папку с EXE `deploy_new_box.py`, `apks\`, `wallpapers\` (и `python\`
 при необходимости) — инсталлятор ищет их рядом с собой.
+
+## 29. Версия 3.16 — устойчивость деплоя к падениям ADB (09.12.2026)
+
+Симптом на Streamer: на шаге 8 (назначение роли Ассистента) падал ADB-демон Windows
+(`Permission denied` при записи в `Temp\adb.log`, `cannot connect to daemon`), и
+`deploy_new_box.py` прерывался фатальной ошибкой.
+
+**Сделано в `deploy_new_box.py`:**
+- `Deploy.adb_cmd` повторяет упавшую команду до 3 раз; при ошибке демона
+  (`cannot connect to daemon`, `failed to start daemon`, `daemon not running`,
+  `daemon still not running`, `could not install *smartsocket*`, `adb server version`,
+  `protocol fault`, `cannot bind`) вызывает `adb_restart_server`:
+  `adb kill-server` → `adb start-server` → пауза 2 с, затем повтор.
+- `pick_serial` тоже переживает падение демона (3 попытки + рестарт) и только после этого
+  завершается с понятным сообщением.
+- `stage_accessibility_on` больше не падает: `settings put secure enabled_accessibility_services`,
+  `settings put secure assistant` и `cmd role add-role-holder ASSISTANT` выполняются через
+  `sh_soft` — при сбое печатается предупреждение, скрипт идёт дальше.
+- `_assign_home` / `stage_home` / `stage_home_final`: проверки HOME/a11y сделаны нефатальными.
+- Wi-Fi-фикс `stage_wifi` (из 3.15) остаётся в конце деплоя.
+
+**Проверено:** `adb kill-server`/`start-server` через новый helper возвращает устройство;
+симуляция двух `cannot connect to daemon` → 3 попытки команды, 2 рестарта сервера, успех;
+на Streamer повторно прогнаны `stage_accessibility_on` + `stage_home_final` — без ошибок,
+роль ASSISTANT и a11y на месте, HOME остаётся за службой доступности (известное поведение
+Google TV).

@@ -501,10 +501,25 @@ class Deploy:
         args = [self.adb, "-s", self.serial, *cmd]
         if self.dry_run:
             return subprocess.CompletedProcess(args, 0, "", "")
-        return subprocess.run(
-            args, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout,
-        )
+        attempts = 3
+        res = None
+        for attempt in range(1, attempts + 1):
+            try:
+                res = subprocess.run(
+                    args, capture_output=True, text=True, encoding="utf-8",
+                    errors="replace", timeout=timeout,
+                )
+            except subprocess.TimeoutExpired:
+                if attempt < attempts:
+                    adb_restart_server(self.adb, self.log)
+                    continue
+                raise
+            text = (res.stdout or "") + (res.stderr or "")
+            if res.returncode != 0 and _adb_daemon_error(text) and attempt < attempts:
+                adb_restart_server(self.adb, self.log)
+                continue
+            return res
+        return res
 
     def sh(self, command: str, timeout: int = 120) -> str:
         if self.dry_run:
@@ -590,8 +605,57 @@ def find_adb() -> str:
     )
 
 
+ADB_DAEMON_MARKERS = (
+    "cannot connect to daemon",
+    "failed to start daemon",
+    "daemon not running",
+    "daemon still not running",
+    "could not install *smartsocket*",
+    "adb server version",
+    "failed to check server version",
+    "protocol fault",
+    "cannot bind",
+)
+
+
+def _adb_daemon_error(text: str) -> bool:
+    low = (text or "").lower()
+    return any(marker in low for marker in ADB_DAEMON_MARKERS)
+
+
+def adb_restart_server(adb: str, log=print) -> None:
+    """Лечит «cannot connect to daemon»: kill-server → start-server → пауза 2 с."""
+    log("    ! ADB-демон недоступен — перезапускаю сервер (kill-server/start-server)")
+    for args in ([adb, "kill-server"], [adb, "start-server"]):
+        try:
+            subprocess.run(
+                args, capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=20,
+            )
+        except Exception:  # noqa: BLE001
+            pass
+    time.sleep(2)
+
+
 def pick_serial(adb: str, requested: str | None) -> str:
-    res = subprocess.run([adb, "devices"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    res = None
+    for attempt in range(1, 4):
+        try:
+            res = subprocess.run(
+                [adb, "devices"], capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=25,
+            )
+        except subprocess.TimeoutExpired:
+            res = None
+        if res is not None and not _adb_daemon_error((res.stdout or "") + (res.stderr or "")):
+            break
+        if attempt < 3:
+            adb_restart_server(adb)
+    if res is None or _adb_daemon_error((res.stdout or "") + (res.stderr or "")):
+        raise SystemExit(
+            "adb-сервер не отвечает (cannot connect to daemon). "
+            "Выполните: adb kill-server; adb start-server"
+        )
     devices = []
     for line in res.stdout.splitlines()[1:]:
         parts = line.split()
@@ -1200,20 +1264,27 @@ def stage_accessibility_on(d: Deploy) -> None:
 
     # После обновления APK Android сам снимает флажок службы доступности,
     # и кнопка микрофона на пульте перестаёт работать — включаем принудительно.
-    current = d.sh("settings get secure enabled_accessibility_services").strip()
+    current = d.sh_soft("settings get secure enabled_accessibility_services")[1].strip()
     parts = [p for p in current.split(":") if p and "null" not in p and p != comp]
     parts.append(comp)
-    d.sh(f"settings put secure enabled_accessibility_services '{':'.join(parts)}'")
-    d.sh("settings put secure accessibility_enabled 1")
+    ok, out = d.sh_soft(f"settings put secure enabled_accessibility_services '{':'.join(parts)}'")
+    if not ok:
+        d.log(f"    ! enabled_accessibility_services не записан: {out.strip()[:120]}")
+    d.sh_soft("settings put secure accessibility_enabled 1")
 
-    # Роль ассистента: прошивки сбрасывают её на обновлении пакета.
-    d.sh_soft(f"cmd role add-role-holder android.app.role.ASSISTANT {LAUNCHER}")
-    d.sh(f"settings put secure assistant {assistant}")
+    # Роль ассистента и settings put secure assistant — НЕ фатальны: на части прошивок
+    # и при сбое ADB-демона команда может не пройти, скрипт должен идти дальше.
+    ok, out = d.sh_soft(f"cmd role add-role-holder android.app.role.ASSISTANT {LAUNCHER}")
+    if not ok:
+        d.log(f"    ! cmd role add-role-holder ASSISTANT: {out.strip()[:120]}")
+    ok, out = d.sh_soft(f"settings put secure assistant {assistant}")
+    if not ok:
+        d.log(f"    ! settings put secure assistant: {out.strip()[:120]}")
     holders = d.sh_soft("cmd role get-role-holders android.app.role.ASSISTANT")[1]
 
     time.sleep(2)
-    enabled = d.sh("settings get secure enabled_accessibility_services").strip()
-    bound = d.sh("dumpsys accessibility | grep -m1 'Bound services'")
+    enabled = d.sh_soft("settings get secure enabled_accessibility_services")[1].strip()
+    bound = d.sh_soft("dumpsys accessibility | grep -m1 'Bound services'")[1]
     d.report["accessibility_ok"] = comp in enabled
     d.report["accessibility_bound"] = "ru.azik.mytvlauncher" in bound
     d.report["assistant_role"] = LAUNCHER in holders
@@ -1306,10 +1377,10 @@ def _assign_home(d: Deploy, quiet: bool = False) -> bool:
         ok, out = d.sh_soft(command)
         if not quiet:
             d.log(f"    {'✓' if ok else '·'} {command} → {(out.strip().splitlines() or [''])[-1][:90]}")
-    resolved = d.sh(
+    resolved = d.sh_soft(
         "cmd package resolve-activity --brief -a android.intent.action.MAIN "
         "-c android.intent.category.HOME"
-    )
+    )[1]
     return LAUNCHER in resolved
 
 
@@ -1336,10 +1407,10 @@ def stage_home(d: Deploy) -> None:
         d.log(f"    [dry] cmd package set-home-activity {LAUNCHER_ACTIVITY}")
         return
     home_ok = _assign_home(d)
-    resolved = d.sh(
+    resolved = d.sh_soft(
         "cmd package resolve-activity --brief -a android.intent.action.MAIN "
         "-c android.intent.category.HOME"
-    )
+    )[1]
     d.report["home_resolved"] = home_ok
     d.log(f"    HOME → {resolved.strip().splitlines()[-1] if resolved.strip() else '?'}")
     if not home_ok:
@@ -1414,13 +1485,15 @@ def stage_home_final(d: Deploy) -> None:
     # Android 14 снимает и флажок службы доступности при обновлении пакета. Без неё на
     # Google Streamer HOME не перехватывается (роль HOME система не отдаёт) — включаем заново.
     comp = f"{LAUNCHER}/ru.azik.mytvlauncher.remote.RemoteInputService"
-    enabled = d.sh("settings get secure enabled_accessibility_services").strip()
+    enabled = d.sh_soft("settings get secure enabled_accessibility_services")[1].strip()
     if comp not in enabled:
         d.log("    · служба доступности выключена после обновления APK — включаем заново")
-        d.sh(f"settings put secure enabled_accessibility_services '{comp}'")
-        d.sh("settings put secure accessibility_enabled 1")
+        ok, out = d.sh_soft(f"settings put secure enabled_accessibility_services '{comp}'")
+        if not ok:
+            d.log(f"    ! enabled_accessibility_services не записан: {out.strip()[:120]}")
+        d.sh_soft("settings put secure accessibility_enabled 1")
         time.sleep(2)
-        enabled = d.sh("settings get secure enabled_accessibility_services").strip()
+        enabled = d.sh_soft("settings get secure enabled_accessibility_services")[1].strip()
     a11y_ok = comp in enabled
     d.report["accessibility_ok_final"] = a11y_ok
     d.log(f"    {'✓' if a11y_ok else '!'} служба доступности: {enabled or 'null'}")
