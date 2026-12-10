@@ -942,3 +942,37 @@ TEMP. В Python это делается один раз при импорте (`
 
 **EXE.** 28 160 B, MD5 `5705541B41A61E9F1D5E167ACD38176E`.
 
+## 30. 3.21 — `restart_adb.bat` (10.12, 16:20)
+
+Причина, почему C#-подходы падали, а ручной запуск в PowerShell работал: `cmd /c ""C:\...\restart_adb.bat" "C:\...\adb.exe""` —
+`cmd.exe` снимает первую и последнюю кавычку всей строки после `/c`, из-за чего путь к bat превращался в мусор
+(`Системе не удаётся найти указанный файл`). Плюс предыдущая сборка 3.20 всё ещё содержала `&&`-цепочку.
+
+Теперь «самый тупой» путь — ровно как руками:
+- в корне репозитория лежит `restart_adb.bat` (249 B):
+  ```bat
+  @echo off
+  setlocal
+  set "ADB=%~1"
+  if "%ADB%"=="" set "ADB=adb"
+  taskkill /F /IM adb.exe /T >nul 2>&1
+  del /F /Q "%TEMP%\adb.log" >nul 2>&1
+  "%ADB%" kill-server >nul 2>&1
+  "%ADB%" start-server
+  set "RC=%ERRORLEVEL%"
+  "%ADB%" devices
+  exit /b %RC%
+  ```
+- EXE при старте перезаписывает рядом с собой `restart_adb.bat` (ASCII) и в `RestartAdbCore` запускает именно его:
+  `cmd.exe /c ""<bat>" "<adb.exe>""` — с двойным слоем кавычек, чтобы cmd их не срезал.
+- 2 попытки bat; если он всё равно вернул ≠0 (например, `adb.log` залочен так, что `del` не снимает) —
+  fallback: `RunAdb("start-server")`, который уводит `TMP`/`TEMP` в `%LOCALAPPDATA%\MyTVBox\adb-tmp`.
+- В лог пишутся `attempt N: bat_rc=…` и `fallback: private TEMP start_rc=…`.
+
+**Проверка (TEMP=dsh, `adb.log` залочен намертво через `FileShare.None`):** bat дважды вернул `-1`
+(`cannot open ... adb.log: Permission denied`), fallback `start_rc=0` → `ok=True`, `* daemon started successfully`,
+устройство `ap20116711945910e2a` в списке. На нормальном TEMP: `attempt 1: bat_rc=0`.
+
+**EXE.** 29 184 B, MD5 `D4022D3E5401B4E4C50FDB19B6221843`. Файлы: `restart_adb.bat`, `installer_src/Installer.cs`,
+`AndroidTV_Installer.exe`, `HANDOFF.md`.
+

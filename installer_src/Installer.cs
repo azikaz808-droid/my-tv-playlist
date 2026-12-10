@@ -86,6 +86,15 @@ namespace AndroidTvInstaller
             if (list.Count == 0)
             {
                 string low = (output ?? "").ToLowerInvariant();
+                if (low.Contains("adb.log") || low.Contains("permission denied") || low.Contains("cannot connect to daemon"))
+                {
+                    EnsureRestartBat();
+                    string oBat; RunCmd("\"\"" + RestartBatPath + "\" \"" + FindAdb() + "\"\"", 40, out oBat);
+                    string outRetry; RunAdb("devices", 20, out outRetry);
+                    list = ParseDevices(outRetry);
+                    if (list.Count > 0) return list;
+                    output = outRetry;
+                }
                 if (low.Contains("adb.log") || low.Contains("permission denied"))
                 {
                     string adbTmp = AdbTmpDir();
@@ -166,6 +175,26 @@ namespace AndroidTvInstaller
             return d;
         }
 
+        public static string RestartBatPath { get { return Path.Combine(AppDir, "restart_adb.bat"); } }
+
+        const string RestartBatBody =
+            "@echo off\r\n" +
+            "setlocal\r\n" +
+            "set \"ADB=%~1\"\r\n" +
+            "if \"%ADB%\"==\"\" set \"ADB=adb\"\r\n" +
+            "taskkill /F /IM adb.exe /T >nul 2>&1\r\n" +
+            "del /F /Q \"%TEMP%\\adb.log\" >nul 2>&1\r\n" +
+            "\"%ADB%\" kill-server >nul 2>&1\r\n" +
+            "\"%ADB%\" start-server\r\n" +
+            "set \"RC=%ERRORLEVEL%\"\r\n" +
+            "\"%ADB%\" devices\r\n" +
+            "exit /b %RC%\r\n";
+
+        public static void EnsureRestartBat()
+        {
+            try { File.WriteAllText(RestartBatPath, RestartBatBody, Encoding.ASCII); } catch { }
+        }
+
         static int RunCmd(string arguments, int timeoutSeconds, out string output)
         {
             output = "";
@@ -192,38 +221,31 @@ namespace AndroidTvInstaller
         }
 
         // Жёсткий перезапуск: taskkill adb.exe -> удалить adb.log -> kill/start через cmd с set TEMP/TMP.
+        // Самый надёжный путь: отдельный .bat, как ручной запуск в PowerShell.
         public static bool RestartAdbCore(out string output)
         {
             output = "";
+            EnsureRestartBat();
             string adb = FindAdb();
-            string adbTmp = AdbTmpDir();
-            string log = Path.Combine(Path.GetTempPath(), "adb.log");
-            string killCmd = "set \"TEMP=" + adbTmp + "\" && set \"TMP=" + adbTmp + "\" && set \"ADB_TRACE=\" && \"" + adb + "\" kill-server";
-            string startCmd = "set \"TEMP=" + adbTmp + "\" && set \"TMP=" + adbTmp + "\" && set \"ADB_TRACE=\" && \"" + adb + "\" start-server";
-            int rc = -1;
+            // cmd /c снимает первую и последнюю кавычку: нужен двойной слой.
+            string args = "\"\"" + RestartBatPath + "\" \"" + adb + "\"\"";
             StringBuilder all = new StringBuilder();
+            int rc = -1;
             for (int attempt = 1; attempt <= 2; attempt++)
             {
-                // 1) убить все adb.exe (включая зависший демон)
-                try
-                {
-                    ProcessStartInfo kill = new ProcessStartInfo("taskkill", "/F /IM adb.exe /T");
-                    kill.UseShellExecute = false; kill.CreateNoWindow = true;
-                    kill.RedirectStandardOutput = true; kill.RedirectStandardError = true;
-                    using (Process k = Process.Start(kill)) { if (k != null) k.WaitForExit(8000); }
-                }
-                catch { }
-                // 2) удалить залоченный лог
-                try { File.Delete(log); } catch { }
-                // 3) kill-server отдельной cmd (его код игнорируем), пауза, затем start-server
-                string oKill; RunCmd(killCmd, 20, out oKill);
-                Thread.Sleep(500);
-                try { File.Delete(log); } catch { }
-                string oStart; rc = RunCmd(startCmd, 35, out oStart);
-                all.AppendLine("attempt " + attempt + ": start_rc=" + rc);
-                all.AppendLine(oStart);
+                string o; rc = RunCmd(args, 60, out o);
+                all.AppendLine("attempt " + attempt + ": bat_rc=" + rc);
+                all.AppendLine(o);
                 if (rc == 0) break;
                 Thread.Sleep(700);
+            }
+            if (rc != 0)
+            {
+                // Если bat не смог (лок не снимается) — уводим TEMP в свою папку.
+                string oFallback; int rcFallback = RunAdb("start-server", 30, out oFallback);
+                all.AppendLine("fallback: private TEMP start_rc=" + rcFallback);
+                all.AppendLine(oFallback);
+                if (rcFallback == 0) rc = 0;
             }
             output = all.ToString().Trim();
             return rc == 0;
