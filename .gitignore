@@ -64,3 +64,4 @@ deploy_new_box.log
 /.gradle-home/
 
 selftest_result.json
+adb-tmp/

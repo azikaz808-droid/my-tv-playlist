@@ -86,22 +86,11 @@ namespace AndroidTvInstaller
             if (list.Count == 0)
             {
                 string low = (output ?? "").ToLowerInvariant();
-                if (low.Contains("adb.log") || low.Contains("permission denied") || low.Contains("cannot connect to daemon"))
+                if (low.Contains("cannot") || low.Contains("daemon") || low.Contains("error") || low.Contains("failed"))
                 {
-                    EnsureRestartBat();
-                    string oBat; RunCmd("\"\"" + RestartBatPath + "\" \"" + FindAdb() + "\"\"", 40, out oBat);
-                    string outRetry; RunAdb("devices", 20, out outRetry);
-                    list = ParseDevices(outRetry);
-                    if (list.Count > 0) return list;
-                    output = outRetry;
-                }
-                if (low.Contains("adb.log") || low.Contains("permission denied"))
-                {
-                    string adbTmp = AdbTmpDir();
-                    string adb = FindAdb();
-                    string cmd = "set \"TEMP=" + adbTmp + "\" && set \"TMP=" + adbTmp + "\" && set \"ADB_TRACE=\" && \"" + adb + "\" devices";
-                    string out2; RunCmd(cmd, 25, out out2);
-                    output = out2;
+                    string ignored;
+                    RestartAdbCore(out ignored);
+                    RunAdb("devices", 20, out output);
                     list = ParseDevices(output);
                 }
             }
@@ -128,7 +117,7 @@ namespace AndroidTvInstaller
         }
 
         /// Запускает adb с аргументами, собирает stdout+stderr. Возвращает exit code (-1 — таймаут).
-        public static int RunAdb(string arguments, int timeoutSeconds, out string output, bool noAdbTrace = true)
+        public static int RunAdb(string arguments, int timeoutSeconds, out string output)
         {
             output = "";
             try
@@ -137,19 +126,11 @@ namespace AndroidTvInstaller
                 psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
                 psi.UseShellExecute = false; psi.CreateNoWindow = true;
                 psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
-                // ADB_TRACE включает запись %TEMP%\adb.log; залоченный файл валит adb на Windows.
-                if (noAdbTrace)
-                {
-                    try { psi.EnvironmentVariables.Remove("ADB_TRACE"); } catch { }
-                    // Отдельный TEMP: залоченный %TEMP%\adb.log не мешает запуску демона.
-                    try
-                    {
-                        string adbTmp = AdbTmpDir();
-                        psi.EnvironmentVariables["TMP"] = adbTmp;
-                        psi.EnvironmentVariables["TEMP"] = adbTmp;
-                    }
-                    catch { }
-                }
+                // adb на Windows всегда пишет %TEMP%\adb.log и падает, если файл залочен.
+                // Уводим TEMP/TMP только для adb — лог создаётся в своей папке и не конфликтует.
+                string adbTmp = AdbTmpDir();
+                psi.EnvironmentVariables["TMP"] = adbTmp;
+                psi.EnvironmentVariables["TEMP"] = adbTmp;
                 StringBuilder sb = new StringBuilder();
                 using (Process p = Process.Start(psi))
                 {
@@ -168,85 +149,19 @@ namespace AndroidTvInstaller
 
         public static string AdbTmpDir()
         {
-            string d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyTVBox", "adb-tmp");
+            string d = Path.Combine(AppDir, "adb-tmp");
             try { Directory.CreateDirectory(d); return d; } catch { }
-            d = Path.Combine(Path.GetTempPath(), "MyTVBox", "adb-tmp");
-            try { Directory.CreateDirectory(d); } catch { }
-            return d;
+            return Path.GetTempPath();
         }
 
-        public static string RestartBatPath { get { return Path.Combine(AppDir, "restart_adb.bat"); } }
-
-        const string RestartBatBody =
-            "@echo off\r\n" +
-            "setlocal\r\n" +
-            "set \"ADB=%~1\"\r\n" +
-            "if \"%ADB%\"==\"\" set \"ADB=adb\"\r\n" +
-            "taskkill /F /IM adb.exe /T >nul 2>&1\r\n" +
-            "del /F /Q \"%TEMP%\\adb.log\" >nul 2>&1\r\n" +
-            "\"%ADB%\" kill-server >nul 2>&1\r\n" +
-            "\"%ADB%\" start-server\r\n" +
-            "set \"RC=%ERRORLEVEL%\"\r\n" +
-            "\"%ADB%\" devices\r\n" +
-            "exit /b %RC%\r\n";
-
-        public static void EnsureRestartBat()
-        {
-            try { File.WriteAllText(RestartBatPath, RestartBatBody, Encoding.ASCII); } catch { }
-        }
-
-        static int RunCmd(string arguments, int timeoutSeconds, out string output)
-        {
-            output = "";
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe", "/c " + arguments);
-                psi.UseShellExecute = false; psi.CreateNoWindow = true;
-                psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
-                psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
-                StringBuilder sb = new StringBuilder();
-                using (Process p = Process.Start(psi))
-                {
-                    p.OutputDataReceived += delegate (object o, DataReceivedEventArgs e) { if (e.Data != null) { lock (sb) sb.AppendLine(e.Data); } };
-                    p.ErrorDataReceived += delegate (object o, DataReceivedEventArgs e) { if (e.Data != null) { lock (sb) sb.AppendLine(e.Data); } };
-                    p.BeginOutputReadLine(); p.BeginErrorReadLine();
-                    bool exited = p.WaitForExit(timeoutSeconds * 1000);
-                    if (!exited) { try { p.Kill(); } catch { } }
-                    try { p.WaitForExit(3000); } catch { }
-                    lock (sb) output = sb.ToString().Trim();
-                    return exited ? p.ExitCode : -1;
-                }
-            }
-            catch (Exception ex) { output = ex.Message; return -1; }
-        }
-
-        // Жёсткий перезапуск: taskkill adb.exe -> удалить adb.log -> kill/start через cmd с set TEMP/TMP.
-        // Самый надёжный путь: отдельный .bat, как ручной запуск в PowerShell.
         public static bool RestartAdbCore(out string output)
         {
-            output = "";
-            EnsureRestartBat();
-            string adb = FindAdb();
-            // cmd /c снимает первую и последнюю кавычку: нужен двойной слой.
-            string args = "\"\"" + RestartBatPath + "\" \"" + adb + "\"\"";
             StringBuilder all = new StringBuilder();
-            int rc = -1;
-            for (int attempt = 1; attempt <= 2; attempt++)
-            {
-                string o; rc = RunCmd(args, 60, out o);
-                all.AppendLine("attempt " + attempt + ": bat_rc=" + rc);
-                all.AppendLine(o);
-                if (rc == 0) break;
-                Thread.Sleep(700);
-            }
-            if (rc != 0)
-            {
-                // Если bat не смог (лок не снимается) — уводим TEMP в свою папку.
-                string oFallback; int rcFallback = RunAdb("start-server", 30, out oFallback);
-                all.AppendLine("fallback: private TEMP start_rc=" + rcFallback);
-                all.AppendLine(oFallback);
-                if (rcFallback == 0) rc = 0;
-            }
+            string o; int rcKill = RunAdb("kill-server", 20, out o);
+            all.AppendLine("kill_rc=" + rcKill); all.AppendLine(o);
+            string o2; int rc = RunAdb("start-server", 30, out o2);
+            all.AppendLine("start_rc=" + rc); all.AppendLine(o2);
+            string o3; RunAdb("devices", 20, out o3); all.AppendLine(o3);
             output = all.ToString().Trim();
             return rc == 0;
         }

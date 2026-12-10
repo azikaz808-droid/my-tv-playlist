@@ -976,3 +976,25 @@ TEMP. В Python это делается один раз при импорте (`
 **EXE.** 29 184 B, MD5 `D4022D3E5401B4E4C50FDB19B6221843`. Файлы: `restart_adb.bat`, `installer_src/Installer.cs`,
 `AndroidTV_Installer.exe`, `HANDOFF.md`.
 
+## 31. 3.23 — почему порт не помог и что сделано (10.12, 16:33)
+
+Проверил идею «другого порта» руками, до кода: `ANDROID_ADB_SERVER_PORT=5038` → adb пишет
+`* daemon not running; starting now at tcp:5038`, и всё равно падает:
+`main.cpp:54 cannot open C:\Users\...\Temp\adb.log: Permission denied`.
+
+Вывод: этот adb на Windows **всегда** открывает `%TEMP%\adb.log`, имя файла от порта не зависит
+(`ADB_SERVER_PORT` adb вообще не читает, читает `ANDROID_ADB_SERVER_PORT`). Поэтому смена порта
+ lock не обходит — файл остаётся тем же.
+
+Что реально обходит лок (и осталось единственной манипуляцией): для **своих** процессов adb
+подменяем `TMP`/`TEMP` на `<папка EXE>\adb-tmp`. Никаких `taskkill`, `cmd` и `.bat` в коде больше нет:
+`RestartAdbCore` = `kill-server` (код игнорируется) → `start-server` → `devices`.
+
+**Проверка:** при `%TEMP%\adb.log`, залоченном намертво (`FileShare.None`):
+`ok=True`, `kill_rc=0`, `start_rc=0`, `* daemon started successfully`, устройство `ap20116711945910e2a`;
+лог создан в `adb-tmp\adb.log` (1542 B). Нормальный TEMP — тоже `ok=True`.
+
+**EXE.** 26 112 B, MD5 `E420464B5C2E1E34735DA9362BD34112`. Файлы: `installer_src/Installer.cs`,
+`AndroidTV_Installer.exe`, `HANDOFF.md`, `.gitignore` (adb-tmp/). `restart_adb.bat` оставлен как ручной
+инструмент, код его не вызывает.
+
