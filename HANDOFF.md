@@ -1117,3 +1117,32 @@ APK: `apks/app-3.29.apk`, 8 514 041 B, MD5 DD4585D3F3712F1B01B6B921CC269404, ver
 357–459, плашки 468–549 (иконка/значение/подпись), прогноз 564–767 — низ прогноза на 24px выше края
 карточки, ничего не обрезано. Крашей нет, Спорт и Крипта переключаются штатно.
 APK: `apks/app-3.30.apk`, 8 515 297 B, MD5 DC5711419C5E62B53E2B5857120ABACC, versionCode 92.
+---
+
+## 38. 3.32 — офлайн-распознавание Vosk на Android 11
+
+Экранная кнопка микрофона на Tanix больше не вызывает Google: для SDK <= 30 работает офлайн-распознавание
+`com.alphacephei:vosk-android:0.3.47` + `jna 5.13.0@aar` с моделью `vosk-model-small-ru-0.22` (46 МБ zip,
+87 МБ в assets, распаковывается в `files/vosk` при первом запуске). `VoiceSearchController.start()` на SDK <= 30
+уходит в `startVosk()`: `AudioRecord` 16 кГц/моно/16 бит -> `org.vosk.Recognizer` -> текст в прежний
+`onResultCb` (окно выбора YouTube/Seena/Alpac). На SDK >= 31 остаётся штатный `SpeechRecognizer`.
+Модель прогревается в фоне (`preloadVosk` из `HomeScreen`), поэтому первое нажатие не ждёт загрузки.
+Порог речи поднят до RMS 900 и 3 кадров подряд, сегменты короче 2 символов игнорируются — шум не открывает поиск.
+
+Проверка на Tanix (ap20116711945910e2a): модель распакована и загружается с диска, `vosk: microphone started`,
+фоновый шум отбрасывается (`short segment ignored`), сессия корректно завершается без краша.
+APK: `apks/app-3.32.apk`, 4A527D0C30F209FA24ADFE878FFD419B, 94467106 B, versionCode 94.
+
+---
+
+## 39. 3.33 — хирургический откат голоса (без Vosk)
+
+Vosk удалён полностью: из `build.gradle.kts` убраны `vosk-android` и `jna`, из `app/src/main/assets` — модель
+`vosk-model-small-ru-0.22` (87 МБ). `VoiceSearchController.kt` переписан на самый простой вариант 2.6.x:
+только `SpeechRecognizer` + `RecognizerIntent.ACTION_RECOGNIZE_SPEECH` с `EXTRA_LANGUAGE_MODEL_FREE_FORM`
+и `EXTRA_LANGUAGE="ru-RU"`, без `AudioRecord`, без `MODE_IN_COMMUNICATION`, без ручного захвата фокуса.
+`HomeScreen.kt` возвращён к состоянию 3.30 (убран только вызов прогрева Vosk, логика UI не менялась);
+виджеты, карусель, фокус и `deploy_new_box.py` не тронуты.
+APK вернулся к ~8 МБ: `apks/app-3.33.apk`, 8 506 096 B, MD5 BB103DEF04A54059CBD12BD1C9D7A40B, versionCode 95.
+Проверка на Tanix (ap20116711945910e2a): лаунчер в фокусе, крашей нет, в APK нет ни одной записи vosk/jna,
+штатный распознаватель отвечает `readyForSpeech` → `endOfSpeech` (при тишине — error 7).
