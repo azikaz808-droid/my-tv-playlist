@@ -451,6 +451,8 @@ BROWSER_SPLIT_NAMES = (
     "Browser_dpi.apk",
 )
 BROWSER_PKG = "com.internet.tvbrowser"
+BROWSER_TV_BRO_PKG = "com.phlox.tvwebbrowser.gecko"
+BROWSER_TV_BRO_NAMES = ("TVbro.apk", "TVBro.apk", "tvbro.apk", "TV Bro.apk")
 
 EXPECTED_PACKAGES = {
     "app-debug.apk": LAUNCHER,
@@ -874,6 +876,31 @@ def _install_browser_split(d: Deploy, folder: Path) -> str | None:
     return None
 
 
+def _is_tv_bro_apk(name: str) -> bool:
+    return name.lower().replace(" ", "").startswith("tvbro")
+
+
+def _install_tv_bro(d: Deploy, folder: Path) -> str | None:
+    """TV Bro ставится одним APK (на Tanix/Android 11 — вместо split-браузера)."""
+    apk = next((folder / n for n in BROWSER_TV_BRO_NAMES if (folder / n).is_file()), None)
+    if apk is None:
+        apk = next((p for p in folder.glob("*.apk") if _is_tv_bro_apk(p.name)), None)
+    if apk is None:
+        d.log("    • TV Bro: apks/TVBro.apk не найден")
+        return None
+    d.log(f"    • Браузер TV Bro ({apk.name})")
+    if d.dry_run:
+        d.log(f"      [dry] adb install -r {apk.name}")
+        return BROWSER_TV_BRO_PKG
+    ok, msg = d.install(apk)
+    if ok:
+        d.log(f"      ✓ {BROWSER_TV_BRO_PKG}")
+        return BROWSER_TV_BRO_PKG
+    d.report.setdefault("install_failures", []).append({"apk": apk.name, "error": msg})
+    d.log(f"      ! ошибка установки TV Bro: {msg}")
+    return None
+
+
 def stage_install(d: Deploy, apk_files: list[Path], skip: bool) -> list[str]:
     d.log(f"\n[2/9] Установка приложений ({len(apk_files)})")
     if skip:
@@ -885,8 +912,8 @@ def stage_install(d: Deploy, apk_files: list[Path], skip: bool) -> list[str]:
     if raw_sdk.isdigit():
         device_sdk = int(raw_sdk)
     for apk in apk_files:
-        if apk.name in BROWSER_SPLIT_NAMES:
-            continue  # ставится ниже одним install-multiple
+        if apk.name in BROWSER_SPLIT_NAMES or _is_tv_bro_apk(apk.name):
+            continue  # браузер ставится ниже отдельными путями
         pkg = EXPECTED_PACKAGES.get(apk.name) or Repo.read(apk)
         need = apk_min_sdk(apk)
         if need and device_sdk and need > device_sdk:
@@ -903,9 +930,14 @@ def stage_install(d: Deploy, apk_files: list[Path], skip: bool) -> list[str]:
             failed.append({"apk": apk.name, "package": pkg or "", "error": msg})
             d.log(f"      ! ошибка: {msg}")
     # Split-браузер: base+arch+ru+dpi только через install-multiple.
-    browser_pkg = _install_browser_split(d, apk_files[0].parent)
+    folder = apk_files[0].parent
+    # 3.35: TV Bro (один APK) приоритетнее split-браузера; split остаётся fallback.
+    browser_pkg = _install_tv_bro(d, folder)
+    if browser_pkg is None:
+        browser_pkg = _install_browser_split(d, folder)
     if browser_pkg:
         installed.append(browser_pkg)
+    d.report["browser"] = browser_pkg or "none"
     d.report["installed"] = installed
     d.report["install_failures"] = failed
     d.report["install_skipped"] = skipped

@@ -1146,3 +1146,27 @@ Vosk удалён полностью: из `build.gradle.kts` убраны `vosk
 APK вернулся к ~8 МБ: `apks/app-3.33.apk`, 8 506 096 B, MD5 BB103DEF04A54059CBD12BD1C9D7A40B, versionCode 95.
 Проверка на Tanix (ap20116711945910e2a): лаунчер в фокусе, крашей нет, в APK нет ни одной записи vosk/jna,
 штатный распознаватель отвечает `readyForSpeech` → `endOfSpeech` (при тишине — error 7).
+
+---
+
+## 40. 3.35 — браузер новостей: TV Bro вместо split-браузера
+
+Пользователь поставил на Tanix TV Bro вручную: пакет `com.phlox.tvwebbrowser.gecko` (APK `apks/TVbro.apk`).
+`openNewsArticle` больше не привязан к `com.internet.tvbrowser`: константа `BROWSER_PACKAGES` перебирает
+сначала TV Bro, затем старый сплит-браузер как резерв, и только если нет ни одного — открывает `ArticleActivity`.
+Интент по-прежнему `ACTION_VIEW` + `setPackage(browserPkg)` + `NEW_TASK|CLEAR_TASK`, с проверкой абсолютного URL.
+
+`deploy_new_box.py`: добавлены `BROWSER_TV_BRO_PKG`, `BROWSER_TV_BRO_NAMES`, `_is_tv_bro_apk()`,
+`_install_tv_bro()`. В `stage_install` TV Bro ставится одним APK приоритетно (в т.ч. на Android 11/Tanix),
+split-браузер `Browser_*.apk` остался fallback'ом; в отчёт пишется `browser`. TV Bro пропускается в общем
+цикле установки, чтобы не ставить его дважды.
+
+Заодно исправлен перехват фокуса после обновления APK: из `BootReceiver` убран `MY_PACKAGE_REPLACED`
+(остался только `BOOT_COMPLETED`), а `KeepAliveService.scheduleBootRecovery()` поднимает лаунчер только
+на первой попытке — иначе watchdog каждые 5 с выдёргивал лаунчер поверх TV Bro сразу после установки.
+a11y после установки по-прежнему включает deploy-скрипт.
+
+Проверка на Tanix (ap20116711945910e2a): `cmd package resolve-activity` для https отдаёт
+`com.phlox.tvwebbrowser.gecko/.activity.main.MainActivity`; `am start` VIEW открывает TV Bro и фокус остаётся
+в нём (`mCurrentFocus=...tvwebbrowser.gecko`), BACK/HOME возвращают наш лаунчер (a11y активна, `isHome=true`).
+APK: `apks/app-3.35.apk`, 8 519 851 B, MD5 A796E6C81D22BAB7782C0E5F74DE72BD, versionCode 96.
