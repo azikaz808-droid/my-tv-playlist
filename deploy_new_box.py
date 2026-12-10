@@ -841,8 +841,24 @@ def apk_min_sdk(apk: Path) -> int | None:
     return result
 
 
+def _device_sdk(d: Deploy) -> int:
+    """Версия SDK подключённой приставки (0 — не удалось определить)."""
+    try:
+        res = d.adb_cmd("shell", "getprop", "ro.build.version.sdk", timeout=20)
+        return int(((res.stdout or "").strip() or "0"))
+    except Exception:  # noqa: BLE001
+        return 0
+
+
 def _install_browser_split(d: Deploy, folder: Path) -> str | None:
     """Split-браузер ставится только одной командой install-multiple."""
+    sdk = _device_sdk(d)
+    if sdk and sdk < 32:
+        d.log(f"      • Android {sdk}: split-браузер требует minSdk 32 — пропущено,"
+              " новости откроются во встроенной читалке")
+        d.report.setdefault("warnings", []).append(
+            f"Browser split: Android {sdk} < 32, пропущено")
+        return None
     parts = [folder / name for name in BROWSER_SPLIT_NAMES if (folder / name).is_file()]
     d.log(f"    • Браузер (split APK, {len(parts)}/{len(BROWSER_SPLIT_NAMES)} частей)")
     if len(parts) != len(BROWSER_SPLIT_NAMES):
@@ -862,6 +878,10 @@ def _install_browser_split(d: Deploy, folder: Path) -> str | None:
     if res.returncode == 0 and "Success" in out:
         d.log(f"      ✓ {BROWSER_PKG}")
         return BROWSER_PKG
+    if "OLDER_SDK" in out:
+        d.log("      • браузеру нужен Android 12+ — пропущено, новости откроются во встроенной читалке")
+        d.report.setdefault("warnings", []).append("Browser split: INSTALL_FAILED_OLDER_SDK")
+        return None
     d.report.setdefault("install_failures", []).append({"apk": "Browser_*.apk", "error": out})
     d.log(f"      ! ошибка install-multiple: {out}")
     return None

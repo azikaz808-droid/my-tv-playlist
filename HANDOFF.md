@@ -998,3 +998,33 @@ TEMP. В Python это делается один раз при импорте (`
 `AndroidTV_Installer.exe`, `HANDOFF.md`, `.gitignore` (adb-tmp/). `restart_adb.bat` оставлен как ручной
 инструмент, код его не вызывает.
 
+
+## 32. Версия 3.24 — Android 11: спорт, голос, браузер (10.12.2026)
+
+**Спорт-виджет (обрезка текста).** SportsEventCard (ui/SportsWidget.kt): заголовок 11 sp,
+лига 8 sp, оба maxLines = 1 + overflow = TextOverflow.Ellipsis; счёт тоже maxLines = 1.
+Текст больше не наезжает на счёт/время.
+
+**Голос на Android 11 (зависший оверлей).** В VoiceSearchController добавлен жёсткий сторожевой
+таймер TIMEOUT_MS = 9_000: rmTimeout() (в listenNow() после audio-focus) → если за 9 с нет ни
+onResults, ни onError, recognizer отменяется, фокус/микрофон освобождаются, оверлей получает
+«Время вышло — попробуйте ещё раз». onError теперь логируется (code=), таймер отменяется
+в onResults/onError/stop. В VoiceOverlay добавлен крестик «✕» в правом верхнем углу
+(clickable { onCancel() }) рядом с «Отмена».
+
+**Проверка на Tanix W2 (Android 11, p20116711945910e2a, 3.24):** KEYCODE_SEARCH (84) →
+	rigger remote=true, eginVoice remote=true, warmup gotAudio=true, holding AudioRecord;
+через 9 с — hard timeout 9000ms: no results, no error, bandonAudioFocus, AudioRecord released
+(hard-timeout); на экране «Время вышло — попробуйте ещё раз» + «✕» + «Отмена». Раньше здесь
+оверлей висел бесконечно.
+
+**Браузер на Android 11.** Причина: все части Browser_*.apk объявлены с minSdkVersion 32,
+а Tanix — SDK 30; install-multiple даёт INSTALL_FAILED_OLDER_SDK: Requires newer sdk version #32
+(current version is #30). Поэтому в _install_browser_split появился _device_sdk(): при SDK < 32
+шаг пропускается с пояснением (не ошибка), а OLDER_SDK превращается в понятное предупреждение.
+В лаунчере openNewsArticle теперь проверяет getPackageInfo("com.internet.tvbrowser"): если пакета
+нет — сразу открывает ArticleActivity (WebView), без попытки резолва в дефолтный браузер.
+Проверено на Tanix: пакета нет, ArticleActivity открывается (WebView 112.0.5615.136 загрузился).
+
+**Сборка.** ersionCode = 87, ersionName = "3.24"; APK pks/app-3.24.apk (8 513 299 B,
+MD5 F4FBCBF16EA35660A741944B4F701106), установлен на Tanix.
