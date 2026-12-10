@@ -921,5 +921,24 @@ TEMP. В Python это делается один раз при импорте (`
 
 **Проверка кнопки (3.19).** Сквозной тест `AndroidTV_Installer.exe --adb-test` при эксклюзивно залоченном `%TEMP%\adb.log`: `kill_rc=0`, `start_rc=0`, `* daemon started successfully`, `adb devices` видит устройство; лог adb пишется в `<LOCALAPPDATA>\MyTVBox\adb-tmp\adb.log` (в песочнице — fallback `%TEMP%\MyTVBox\adb-tmp`). В это же время обычный `adb devices` с тем же залоченным файлом падает с `cannot open ... adb.log: Permission denied` — то есть фикс действительно обходит лок.
 
-**EXE.** 26 112 B, MD5 `D6F2387E271A4A76A7C2D61E3BA02996`, `--selftest` ok (device ap20116711945910e2a).
+**3.20 — жёсткий костыль.** `Program.RestartAdbCore(out output)` (используется кнопкой и `--adb-test`):
+1) `taskkill /F /IM adb.exe /T` (убить зависшие adb), 2) `File.Delete(%TEMP%\adb.log)` до и после taskkill,
+3) запуск через `cmd.exe /c set "TEMP=<adbTmp>" && set "TMP=<adbTmp>" && set "ADB_TRACE=" && "<adb>" kill-server && "<adb>" start-server`.
+`cmd` гарантирует переменные даже если `ProcessStartInfo.EnvironmentVariables` почему-то не доходят. `Devices()` при пустом
+списке и ошибке про adb.log/permission повторяет `adb devices` через тот же `cmd` с `set TEMP/TMP` (fallback).
+
+**Проверено 3.20 (при эксклюзивно залоченном `%TEMP%\adb.log`):** `--adb-test` → `ok=True`,
+`* daemon started successfully`, `adb devices` видит ap20116711945910e2a; `--selftest` → `{"ok":true, ...}`.
+Обычный `adb devices` с тем же локом по-прежнему падает — фикс обходит лок.
+
+**Важно (3.20, вторая сборка).** В `cmd`-строке нельзя объединять `kill-server && start-server`: на машинах, где
+`adb kill-server` возвращает ненулевой код (демона нет), `&&` не даёт запуститься `start-server`, и EXE показывает
+старую ошибку `cannot connect to daemon` — именно это было в скриншоте. Теперь kill и start — два отдельных
+`cmd /c`: код kill игнорируется, между ними пауза 500 мс, `start-server` выполняется всегда; при неудаче — второй
+круг (taskkill → удаление adb.log → kill → start). В лог пишется `attempt N: start_rc=…`.
+
+**Проверка (залоченный `%TEMP%\adb.log`):** `--adb-test` → `ok=True`, `attempt 1: start_rc=0`,
+`* daemon started successfully`, устройство ap20116711945910e2a в списке.
+
+**EXE.** 28 160 B, MD5 `5705541B41A61E9F1D5E167ACD38176E`.
 

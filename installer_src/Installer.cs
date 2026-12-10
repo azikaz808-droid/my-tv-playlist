@@ -80,21 +80,40 @@ namespace AndroidTvInstaller
         public static List<string> Devices(out string error)
         {
             error = null;
-            List<string> list = new List<string>();
             string output;
-            int rc = RunAdb("devices", 20, out output);
-            if (rc == -1 && string.IsNullOrEmpty(output)) { error = "adb timeout"; return list; }
+            RunAdb("devices", 20, out output);
+            List<string> list = ParseDevices(output);
+            if (list.Count == 0)
+            {
+                string low = (output ?? "").ToLowerInvariant();
+                if (low.Contains("adb.log") || low.Contains("permission denied"))
+                {
+                    string adbTmp = AdbTmpDir();
+                    string adb = FindAdb();
+                    string cmd = "set \"TEMP=" + adbTmp + "\" && set \"TMP=" + adbTmp + "\" && set \"ADB_TRACE=\" && \"" + adb + "\" devices";
+                    string out2; RunCmd(cmd, 25, out out2);
+                    output = out2;
+                    list = ParseDevices(output);
+                }
+            }
+            if (list.Count == 0 && !string.IsNullOrEmpty(output))
+            {
+                string low = output.ToLowerInvariant();
+                if (low.Contains("cannot") || low.Contains("error") || low.Contains("permission")) error = output;
+            }
+            return list;
+        }
+
+        static List<string> ParseDevices(string output)
+        {
+            List<string> list = new List<string>();
+            if (string.IsNullOrEmpty(output)) return list;
             foreach (string raw in output.Split('\n'))
             {
                 string line = raw.Trim();
                 if (line.Length == 0 || line.StartsWith("List of")) continue;
                 string[] parts = line.Split('\t');
                 if (parts.Length >= 2 && parts[1].Trim() == "device") list.Add(parts[0].Trim());
-            }
-            if (list.Count == 0 && !string.IsNullOrEmpty(output))
-            {
-                string low = output.ToLowerInvariant();
-                if (low.Contains("cannot") || low.Contains("error") || low.Contains("permission")) error = output;
             }
             return list;
         }
@@ -116,10 +135,7 @@ namespace AndroidTvInstaller
                     // Отдельный TEMP: залоченный %TEMP%\adb.log не мешает запуску демона.
                     try
                     {
-                        string adbTmp = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                                                     "MyTVBox", "adb-tmp");
-                        try { Directory.CreateDirectory(adbTmp); }
-                        catch { adbTmp = Path.Combine(Path.GetTempPath(), "MyTVBox", "adb-tmp"); Directory.CreateDirectory(adbTmp); }
+                        string adbTmp = AdbTmpDir();
                         psi.EnvironmentVariables["TMP"] = adbTmp;
                         psi.EnvironmentVariables["TEMP"] = adbTmp;
                     }
@@ -141,20 +157,87 @@ namespace AndroidTvInstaller
             catch (Exception ex) { output = ex.Message; return -1; }
         }
 
+        public static string AdbTmpDir()
+        {
+            string d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyTVBox", "adb-tmp");
+            try { Directory.CreateDirectory(d); return d; } catch { }
+            d = Path.Combine(Path.GetTempPath(), "MyTVBox", "adb-tmp");
+            try { Directory.CreateDirectory(d); } catch { }
+            return d;
+        }
+
+        static int RunCmd(string arguments, int timeoutSeconds, out string output)
+        {
+            output = "";
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe", "/c " + arguments);
+                psi.UseShellExecute = false; psi.CreateNoWindow = true;
+                psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
+                psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
+                StringBuilder sb = new StringBuilder();
+                using (Process p = Process.Start(psi))
+                {
+                    p.OutputDataReceived += delegate (object o, DataReceivedEventArgs e) { if (e.Data != null) { lock (sb) sb.AppendLine(e.Data); } };
+                    p.ErrorDataReceived += delegate (object o, DataReceivedEventArgs e) { if (e.Data != null) { lock (sb) sb.AppendLine(e.Data); } };
+                    p.BeginOutputReadLine(); p.BeginErrorReadLine();
+                    bool exited = p.WaitForExit(timeoutSeconds * 1000);
+                    if (!exited) { try { p.Kill(); } catch { } }
+                    try { p.WaitForExit(3000); } catch { }
+                    lock (sb) output = sb.ToString().Trim();
+                    return exited ? p.ExitCode : -1;
+                }
+            }
+            catch (Exception ex) { output = ex.Message; return -1; }
+        }
+
+        // Жёсткий перезапуск: taskkill adb.exe -> удалить adb.log -> kill/start через cmd с set TEMP/TMP.
+        public static bool RestartAdbCore(out string output)
+        {
+            output = "";
+            string adb = FindAdb();
+            string adbTmp = AdbTmpDir();
+            string log = Path.Combine(Path.GetTempPath(), "adb.log");
+            string killCmd = "set \"TEMP=" + adbTmp + "\" && set \"TMP=" + adbTmp + "\" && set \"ADB_TRACE=\" && \"" + adb + "\" kill-server";
+            string startCmd = "set \"TEMP=" + adbTmp + "\" && set \"TMP=" + adbTmp + "\" && set \"ADB_TRACE=\" && \"" + adb + "\" start-server";
+            int rc = -1;
+            StringBuilder all = new StringBuilder();
+            for (int attempt = 1; attempt <= 2; attempt++)
+            {
+                // 1) убить все adb.exe (включая зависший демон)
+                try
+                {
+                    ProcessStartInfo kill = new ProcessStartInfo("taskkill", "/F /IM adb.exe /T");
+                    kill.UseShellExecute = false; kill.CreateNoWindow = true;
+                    kill.RedirectStandardOutput = true; kill.RedirectStandardError = true;
+                    using (Process k = Process.Start(kill)) { if (k != null) k.WaitForExit(8000); }
+                }
+                catch { }
+                // 2) удалить залоченный лог
+                try { File.Delete(log); } catch { }
+                // 3) kill-server отдельной cmd (его код игнорируем), пауза, затем start-server
+                string oKill; RunCmd(killCmd, 20, out oKill);
+                Thread.Sleep(500);
+                try { File.Delete(log); } catch { }
+                string oStart; rc = RunCmd(startCmd, 35, out oStart);
+                all.AppendLine("attempt " + attempt + ": start_rc=" + rc);
+                all.AppendLine(oStart);
+                if (rc == 0) break;
+                Thread.Sleep(700);
+            }
+            output = all.ToString().Trim();
+            return rc == 0;
+        }
+
         static void AdbTest()
         {
-            string log = Path.Combine(Path.GetTempPath(), "adb.log");
-            try { File.Delete(log); } catch { }
-            string o1; int rc1 = RunAdb("kill-server", 15, out o1);
-            try { File.Delete(log); } catch { }
-            string o2; int rc = RunAdb("start-server", 25, out o2);
+            string output; bool ok = RestartAdbCore(out output);
             string ads; RunAdb("devices", 20, out ads);
             try { Console.OutputEncoding = Encoding.UTF8; } catch { }
-            Console.WriteLine("kill_rc=" + rc1);
-            Console.WriteLine("start_rc=" + rc);
-            Console.WriteLine("start_out=" + o2.Replace("\r", " ").Replace("\n", " | "));
+            Console.WriteLine("ok=" + ok);
+            Console.WriteLine("out=" + output.Replace("\r", " ").Replace("\n", " | "));
             Console.WriteLine("devices=" + ads.Replace("\r", " ").Replace("\n", " | "));
-            Environment.Exit(rc == 0 ? 0 : 1);
+            Environment.Exit(ok ? 0 : 1);
         }
 
         static void SelfTest()
@@ -469,10 +552,8 @@ namespace AndroidTvInstaller
             Append("▶ adb kill-server / start-server (ADB_TRACE off)", true);
             Thread t = new Thread(delegate ()
             {
-                string o1; Program.RunAdb("kill-server", 15, out o1, true);
-                try { File.Delete(adbLog); } catch { }
-                string o2; int rc = Program.RunAdb("start-server", 25, out o2, true);
-                AppendUi(rc == 0 ? "✓ ADB перезапущен" : "✗ ADB: " + Short(o2, 140), rc != 0);
+                string o2; bool ok = Program.RestartAdbCore(out o2);
+                AppendUi(ok ? "✓ ADB перезапущен" : "✗ ADB: " + Short(o2, 140), !ok);
                 try
                 {
                     Invoke((MethodInvoker)delegate
