@@ -890,3 +890,32 @@ phase», а маппинг FS_LEAGUES[za] искал точное совпаде
 
 **Сборка.** Версия 3.17 / versionCode 86, APK pks/app-3.17.apk (8 614 435 B, MD5
 CDB513F899C4F40C6D1E16E896C50975), установлен на Google Streamer 61231HFAG1GTNX.
+
+## 29. 3.18 — ADB не стартует на приставке: залоченный adb.log
+
+**Симптом.** В EXE кнопка «Перезапустить ADB» на приставке: `✗ ADB: ... cannot open
+C:\Users\LA\AppData\Local\Temp\adb.log: Permission denied` — демон не поднимается.
+
+**Причина.** `adb` пишет трейс в `%TEMP%\adb.log`, когда задана переменная `ADB_TRACE`; файл может быть
+залочен антивирусом/другим процессом, и `start-server` падает без старта. Пустая переменная тоже считается
+заданной, поэтому её надо именно убирать из окружения.
+
+**Фикс (C#).** `Program.RunAdb(..., bool noAdbTrace = false)` — при `true` делает
+`psi.EnvironmentVariables.Remove("ADB_TRACE")`. `RestartAdb`: перед `kill-server` и перед `start-server`
+удаляет `Path.Combine(Path.GetTempPath(), "adb.log")` (`try/catch`), оба вызова — с `noAdbTrace: true`,
+в лог пишется `▶ adb kill-server / start-server (ADB_TRACE off)`.
+
+**Фикс (Python).** `deploy_new_box.py`: после импортов `os.environ.pop("ADB_TRACE", None)`;
+функция `_clean_adb_log()` удаляет `os.path.join(tempfile.gettempdir(), "adb.log")`; вызывается перед
+каждым adb в `adb_restart_server()` и в `pick_serial()`. Проверено: `ast.parse` ok; импорт модуля с
+`ADB_TRACE=1` оставляет переменную пустой; залоченный файл удаляется.
+
+**Изоляция TEMP.** `TEMP`/`TMP` для adb подменяются на `<LOCALAPPDATA>\MyTVBox\adb-tmp` (запасной —
+`%TEMP%\MyTVBox\adb-tmp`): adb пишет лог в отдельную папку и не зависит от залоченного файла в системном
+TEMP. В Python это делается один раз при импорте (`_adb_tmp_dir()` + `os.environ`), в C# — в `RunAdb`
+(`noAdbTrace` по умолчанию `true`, создаёт папку и подменяет `TMP`/`TEMP`). Проверка: при заблокированном
+`%TEMP%\adb.log` (эксклюзивный хэндл) `adb start-server` с изолированным TEMP завершился `rc=0`,
+`* daemon started successfully`, `adb devices` — работает.
+
+**EXE.** Пересобран: 25 600 B, MD5 `26EBB772DE633524FAC013A0D82AC310`, `--selftest` ok (device 61231HFAG1GTNX).
+

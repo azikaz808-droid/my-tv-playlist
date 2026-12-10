@@ -37,6 +37,53 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+# Windows: ADB_TRACE заставляет adb писать %TEMP%\adb.log; залоченный антивирусом файл валит
+# start-server с "Permission denied". Переменную убираем из окружения и чистим файл перед adb.
+os.environ.pop("ADB_TRACE", None)
+
+
+def _adb_tmp_dir() -> Path:
+    """Отдельный TMP для adb: пробуем LOCALAPPDATA, запасной — системный TEMP."""
+    for base in (os.environ.get("LOCALAPPDATA"), tempfile.gettempdir()):
+        if not base:
+            continue
+        try:
+            d = Path(base) / "MyTVBox" / "adb-tmp"
+            d.mkdir(parents=True, exist_ok=True)
+            return d
+        except OSError:
+            continue
+    return Path(tempfile.gettempdir())
+
+
+_ADB_TMP = _adb_tmp_dir()
+try:
+    os.environ["TMP"] = str(_ADB_TMP)
+    os.environ["TEMP"] = str(_ADB_TMP)
+except OSError:
+    pass
+
+
+def _adb_env() -> dict[str, str]:
+    """Окружение для запуска adb: без ADB_TRACE и с отдельным TEMP (adb.log не залочить)."""
+    env = dict(os.environ)
+    env.pop("ADB_TRACE", None)
+    try:
+        adb_tmp = _adb_tmp_dir()
+        env["TMP"] = str(adb_tmp)
+        env["TEMP"] = str(adb_tmp)
+    except OSError:
+        pass
+    return env
+
+
+def _clean_adb_log() -> None:
+    """Удаляет залоченный adb.log, чтобы adb мог стартовать (ошибка не критична)."""
+    try:
+        os.remove(os.path.join(tempfile.gettempdir(), "adb.log"))
+    except OSError:
+        pass
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -627,10 +674,11 @@ def adb_restart_server(adb: str, log=print) -> None:
     """Лечит «cannot connect to daemon»: kill-server → start-server → пауза 2 с."""
     log("    ! ADB-демон недоступен — перезапускаю сервер (kill-server/start-server)")
     for args in ([adb, "kill-server"], [adb, "start-server"]):
+        _clean_adb_log()
         try:
             subprocess.run(
                 args, capture_output=True, text=True, encoding="utf-8",
-                errors="replace", timeout=20,
+                errors="replace", timeout=20, env=_adb_env(),
             )
         except Exception:  # noqa: BLE001
             pass
@@ -639,11 +687,12 @@ def adb_restart_server(adb: str, log=print) -> None:
 
 def pick_serial(adb: str, requested: str | None) -> str:
     res = None
+    _clean_adb_log()
     for attempt in range(1, 4):
         try:
             res = subprocess.run(
                 [adb, "devices"], capture_output=True, text=True,
-                encoding="utf-8", errors="replace", timeout=25,
+                encoding="utf-8", errors="replace", timeout=25, env=_adb_env(),
             )
         except subprocess.TimeoutExpired:
             res = None

@@ -112,7 +112,7 @@ namespace AndroidTvInstaller
         }
 
         /// Запускает adb с аргументами, собирает stdout+stderr. Возвращает exit code (-1 — таймаут).
-        public static int RunAdb(string arguments, int timeoutSeconds, out string output)
+        public static int RunAdb(string arguments, int timeoutSeconds, out string output, bool noAdbTrace = true)
         {
             output = "";
             try
@@ -121,6 +121,22 @@ namespace AndroidTvInstaller
                 psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
                 psi.UseShellExecute = false; psi.CreateNoWindow = true;
                 psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
+                // ADB_TRACE включает запись %TEMP%\adb.log; залоченный файл валит adb на Windows.
+                if (noAdbTrace)
+                {
+                    try { psi.EnvironmentVariables.Remove("ADB_TRACE"); } catch { }
+                    // Отдельный TEMP: залоченный %TEMP%\adb.log не мешает запуску демона.
+                    try
+                    {
+                        string adbTmp = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                                                     "MyTVBox", "adb-tmp");
+                        try { Directory.CreateDirectory(adbTmp); }
+                        catch { adbTmp = Path.Combine(Path.GetTempPath(), "MyTVBox", "adb-tmp"); Directory.CreateDirectory(adbTmp); }
+                        psi.EnvironmentVariables["TMP"] = adbTmp;
+                        psi.EnvironmentVariables["TEMP"] = adbTmp;
+                    }
+                    catch { }
+                }
                 StringBuilder sb = new StringBuilder();
                 using (Process p = Process.Start(psi))
                 {
@@ -212,8 +228,8 @@ namespace AndroidTvInstaller
         {
             this.dryRun = dryRun;
             Text = "AndroidTV Installer — Мой ТВ бокс";
-            ClientSize = new Size(820, 720);
-            MinimumSize = new Size(760, 660);
+            ClientSize = new Size(900, 720);
+            MinimumSize = new Size(840, 660);
             BackColor = Bg; ForeColor = Fg;
             Font = new Font("Segoe UI", 9.5f);
             StartPosition = FormStartPosition.CenterScreen;
@@ -237,7 +253,7 @@ namespace AndroidTvInstaller
             subtitle.ForeColor = Dim; subtitle.AutoSize = true; subtitle.Location = new Point(27, 54);
 
             // ---------- Блок «Подключение» ----------
-            Panel conn = Card(24, 84, 772, 152, "ПОДКЛЮЧЕНИЕ");
+            Panel conn = Card(24, 84, 852, 152, "ПОДКЛЮЧЕНИЕ");
 
             usbDot = new Dot(); usbDot.Location = new Point(16, 40); usbDot.Fill = Red;
             wifiDot = new Dot(); wifiDot.Location = new Point(150, 40); wifiDot.Fill = Red;
@@ -279,24 +295,24 @@ namespace AndroidTvInstaller
             codeBox.KeyDown += delegate (object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; PairAndConnect(); } };
 
             // ---------- Список устройств ----------
-            Panel devCard = Card(24, 248, 772, 64, "");
+            Panel devCard = Card(24, 248, 852, 64, "");
             devices = new ComboBox();
             devices.DropDownStyle = ComboBoxStyle.DropDownList;
             devices.BackColor = CardBg; devices.ForeColor = Fg; devices.FlatStyle = FlatStyle.Flat;
             devices.Font = new Font("Segoe UI", 10f);
-            devices.Location = new Point(14, 18); devices.Width = 276;
+            devices.Location = new Point(14, 18); devices.Width = 300;
 
             Button refresh = MakeButton("Обновить устройства", false);
-            refresh.Location = new Point(356, 15); refresh.Width = 190;
+            refresh.Location = new Point(316, 15); refresh.Size = new Size(150, 30);
             refresh.Click += delegate { PollConnections(); };
 
             restartAdb = MakeButton("Перезапустить ADB", false);
-            restartAdb.Location = new Point(446, 15); restartAdb.Width = 160;
+            restartAdb.Location = new Point(474, 15); restartAdb.Size = new Size(180, 30);
             restartAdb.Click += delegate { RestartAdb(); };
 
             deviceInfo = new Label();
             deviceInfo.Text = "поиск устройств…"; deviceInfo.ForeColor = Dim; deviceInfo.AutoSize = true;
-            deviceInfo.Location = new Point(614, 22);
+            deviceInfo.Location = new Point(664, 24);
 
             devCard.Controls.Add(devices); devCard.Controls.Add(refresh); devCard.Controls.Add(restartAdb); devCard.Controls.Add(deviceInfo);
 
@@ -305,13 +321,13 @@ namespace AndroidTvInstaller
             log.BackColor = Color.FromArgb(14, 14, 14); log.ForeColor = Color.FromArgb(200, 214, 200);
             log.BorderStyle = BorderStyle.None; log.ReadOnly = true;
             log.Font = new Font("Consolas", 9f);
-            log.Location = new Point(24, 328); log.Size = new Size(772, 302);
+            log.Location = new Point(24, 328); log.Size = new Size(852, 302);
             log.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             log.DetectUrls = false;
 
             progress = new ProgressBar();
             progress.Style = ProgressBarStyle.Marquee; progress.Visible = false;
-            progress.Location = new Point(24, 646); progress.Size = new Size(772, 6);
+            progress.Location = new Point(24, 646); progress.Size = new Size(852, 6);
             progress.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
             install = MakeButton("Установить систему", true);
@@ -444,11 +460,14 @@ namespace AndroidTvInstaller
         {
             if (restartingAdb) return;
             restartingAdb = true; restartAdb.Enabled = false;
-            Append("▶ adb kill-server / start-server", true);
+            string adbLog = Path.Combine(Path.GetTempPath(), "adb.log");
+            try { File.Delete(adbLog); } catch { }
+            Append("▶ adb kill-server / start-server (ADB_TRACE off)", true);
             Thread t = new Thread(delegate ()
             {
-                string o1; Program.RunAdb("kill-server", 15, out o1);
-                string o2; int rc = Program.RunAdb("start-server", 25, out o2);
+                string o1; Program.RunAdb("kill-server", 15, out o1, true);
+                try { File.Delete(adbLog); } catch { }
+                string o2; int rc = Program.RunAdb("start-server", 25, out o2, true);
                 AppendUi(rc == 0 ? "✓ ADB перезапущен" : "✗ ADB: " + Short(o2, 140), rc != 0);
                 try
                 {
