@@ -383,7 +383,14 @@ AGGRESSIVE_PROTECT_PREFIXES = (
     # системные фреймворки Google (без них ломается стабильность/ассистент)
     "com.google.android.gsf",
     "com.google.android.gms",
-    "com.google.android.katniss",
+    "com.google.android.katniss",       # Google TV-ассистент (голосовой пульт)
+    "com.google.android.googlequicksearchbox",  # поиск/Now/ассистент
+    "com.google.android.apps.googleassistant",
+    "com.google.android.marvin",        # TalkBack/доступность
+    "com.google.android.speech",        # распознавание/синтез речи
+    "com.google.android.voicesearch",
+    "com.google.android.leanbacklauncher",  # стоковый TV-лаунчер: сервисы нужны ассистенту
+    "com.google.android.tvrecommendations",  # контент-рекомендации для ассистента
     # наши приложения
     "ru.azik.mytvlauncher",
     "com.youtube.commensal",

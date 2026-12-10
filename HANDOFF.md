@@ -1070,3 +1070,25 @@ prefs (`widgetsRaw == null`) больше не собирает список и�
 
 **Сборка:** versionCode 89, versionName 3.26, `apks/app-3.26.apk` (8821102 B, MD5 `DDCEE0DB7A8939080ADF454B3558DCDA`).
 MD5 `DDCEE0DB7A8939080ADF454B3558DCDA`).
+
+---
+
+## 35. 3.28 — погода крупнее, новость в браузер, защита голосовых пакетов
+
+**Погода.** В `WeatherWidget.kt` 7-дневка увеличена: `DaysHeight 96→152dp`, колонка `54→74dp`,
+день `11→15sp`, иконка `21→38sp`, tMax `17→28sp`, tMin `13→22sp`; текущая температура
+`58→74sp`; метрики (влажность/ветер/давление/осадки) `19/17/10→27/22/12sp`.
+
+**Новость в браузер.** Причина «стартовой страницы»: `com.internet.tvbrowser/MainActivity` —
+`singleTask` с фильтром VIEW; уже запущенный экземпляр получал новый VIEW без пересоздания и
+оставался на домашней странице. Теперь: проверка абсолютного URL (иначе — ArticleActivity),
+лог `NewsWidget: opening url=<url> target=<activity>`, флаг `CLEAR_TASK` (пересоздание с данными).
+
+**Голос на Tanix.** `deploy_report.json` удалённых пакетов с `tts|speech|voice` не содержит;
+`com.google.android.tts` и `com.google.android.katniss` уже были в PROTECT. Добавлены:
+`com.google.android.googlequicksearchbox`, `com.google.android.apps.googleassistant`,
+`com.google.android.marvin`, `com.google.android.speech`, `com.google.android.voicesearch`,
+`com.google.android.leanbacklauncher`, `com.google.android.tvrecommendations`.
+Восстановить пакеты (если удалялись): `adb shell pm install-existing --user 0 <package>` —
+для `com.google.android.googlequicksearchbox`, `com.google.android.tts`,
+`com.google.android.katniss`.
