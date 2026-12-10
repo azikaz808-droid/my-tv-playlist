@@ -1028,3 +1028,25 @@ onResults, ни onError, recognizer отменяется, фокус/микро�
 
 **Сборка.** ersionCode = 87, ersionName = "3.24"; APK pks/app-3.24.apk (8 513 299 B,
 MD5 F4FBCBF16EA35660A741944B4F701106), установлен на Tanix.
+
+## 33. Версия 3.25 — совместимый сплит-браузер, чистый спорт (10.12.2026)
+
+**Браузер теперь ставится на Android 11.** Пользователь заменил части в pks/: у нового набора
+minSdkVersion 29, ersionCode 523, split='config.armeabi_v7a' / 'config.ru' / 'config.hdpi'.
+Проверено на Tanix W2 (SDK 30): db install-multiple -r Browser_base/arch/ru/dpi → Success,
+пакет com.internet.tvbrowser появился; тестовый ACTION_VIEW открывает com.internet.tvbrowser/.MainActivity.
+
+**deploy_new_box.py:** из _install_browser_split убраны проверка SDK < 32 и ветка OLDER_SDK —
+сплит ставится одной командой install-multiple и на Tanix, и на Google TV.
+
+**Спорт-виджет:** из SportsEventCard полностью убрана строка лиги (и иконка) — остались только время,
+команды и счёт; заголовок maxLines=1 + TextOverflow.Ellipsis, по вертикали по центру.
+
+**Новости:** клик по-прежнему уходит строго в com.internet.tvbrowser с rticle.url; добавлен лог
+NewsWidget: browser url=... pkg=com.internet.tvbrowser. Проверено: кэш 
+ews_prefs.xml содержит
+реальные URL статей (https://meduza.io/news/2026/12/09/..., https://www.theguardian.com/media/...),
+а не главные страницы. Если пакета браузера нет — fallback ArticleActivity.
+
+**Сборка:** ersionCode = 88, ersionName = "3.25"; pks/app-3.25.apk (8 513 052 B,
+MD5 BC9A00255259AA50F85BC9C12B8CCEF5), установлен на Tanix, доступность включена.
