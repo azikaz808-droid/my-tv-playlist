@@ -1617,6 +1617,14 @@ def stage_home_final(d: Deploy) -> None:
         d.log("    · HOME системно не отдан (Android 14 Google TV) — кнопка Home перехватывается службой доступности")
 
 
+    # 3.36: после установки обязательно поднимаем наш лаунчер — на Google TV система
+    # может остаться на стоковом launcherx даже при включённой службе доступности.
+    d.sh_soft(f"am start -n {LAUNCHER_ACTIVITY}")
+    time.sleep(3)
+    resumed = _top_activity(d)
+    d.report["launcher_resumed_final"] = LAUNCHER in resumed
+    d.log(f"    {'✓' if LAUNCHER in resumed else '!'} лаунчер на экране: {(resumed.strip()[:80] or '—')}")
+
 def restore(d: Deploy, report_path: Path) -> None:
     data = json.loads(report_path.read_text(encoding="utf-8"))
     removed = data.get("removed_user0", [])

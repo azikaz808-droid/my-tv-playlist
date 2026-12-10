@@ -1170,3 +1170,23 @@ a11y после установки по-прежнему включает deploy
 `com.phlox.tvwebbrowser.gecko/.activity.main.MainActivity`; `am start` VIEW открывает TV Bro и фокус остаётся
 в нём (`mCurrentFocus=...tvwebbrowser.gecko`), BACK/HOME возвращают наш лаунчер (a11y активна, `isHome=true`).
 APK: `apks/app-3.35.apk`, 8 519 851 B, MD5 A796E6C81D22BAB7782C0E5F74DE72BD, versionCode 96.
+
+## 37. 3.36 — холодный старт Google Streamer и HOME после ребута (m06790, 2026-12-11)
+
+**Проблема:** на Google Streamer после Home/перезагрузки грузился стоковый launcherx; холодный старт был ANR (>20 с).
+
+**Причина ANR:** первая композиция MainActivity делала все тяжёлые чтения прямо на main thread (SportsProvider.cached, ChannelsWidget/painterResource, обои, movies, news) — не укладывались в 5 с, окно не получало фокус → `Input dispatching timed out`.
+
+**Сделано (Android 98 / 3.36):**
+- `data/DeviceProfile.kt`: `isGoogleTv()`, `STOCK_LAUNCHERS` (launcherx, tvlauncher, setupwraith), `GOOGLE_TV_LAUNCHER`.
+- `BootReceiver`: на Google TV `launch` через 8 с; на китайских боксах — как 3.35 (максимально рано); `WRITE_SECURE_SETTINGS` не нужен.
+- `KeepAliveService`: watchdog HOME раз в 45 с; `bootRecovery` 30 попыток с 1 с (на Google TV — с нашим лаунчером).
+- `RemoteInputService`: на Google TV при `HOME`-окне `launcherx` — отложенный (1,5 с) возврат на наш лаунчер; при старте — `reclaimHomeIfNeeded` (в т.ч. `com.android.tv.settings`).
+- `MainActivity`: сплэш-заглушка, композиция только после `onWindowFocusChanged` (или 1,5 с) — окно получает фокус мгновенно, ANR исчез.
+- `HomeContent`: все чтения в `LaunchedEffect + Dispatchers.IO` (спорт, обои, YouTube, movies, news, seena, alpac); живые обновления остаются на 15 с.
+- `deploy_new_box.py` `stage_home_final`: после установки `am start` + `sleep 3` + `_top_activity`; отчёт `launcher_resumed_final`. `--profile` определяет GOOGLE_CERTIFIED (нужны a11y + whitelist; `cmd package set-home-activity` на Google TV игнорируется).
+- Verification (Streamer 192.168.1.130:5555): холодный старт → `ru.azik.mytvlauncher/.MainActivity` за **0,9 с** (было >20 с ANR); HOME → наш лаунчер; a11y `Bound services`; `role holder HOME` = наш launcher, но Google TV резолвит `launcherx` (priority=2, `set-home-activity` печатает Success и не действует) — перехват держится службой a11y.
+
+**Ограничение:** на загрузке Google TV до перехвата возможен кратковременный системный `FallbackHome/MainSettings`; лаунчер появляется через несколько секунд и HOME снова возвращает его (ребут официально не проверять — Google TV гасит ADB).
+- **3.36 финал:** задержка возврата с `launcherx` снижена до **0.4 с** (`RemoteInputService`, только Google TV; на Tanix путь не менялся). Собран code **99**, APK 8 513 853 B, MD5 `686B613B3FDDD510776482B7822168CD`, установлен на Streamer; a11y `Bound services/{TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED}`, `WRITE_SECURE_SETTINGS granted`, `deviceidle whitelist user,ru.azik.mytvlauncher,10122`.
+- Проверка без ребута: запуск `launcherx` → наш экран за ~1.5 с; из системных настроек HOME → **через 0.5–1.0 с** наш лаунчер. Ребут не выполнялся (Google TV гасит ADB).
