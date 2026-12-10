@@ -18,13 +18,15 @@ namespace AndroidTvInstaller
         [STAThread]
         static void Main(string[] args)
         {
-            bool selftest = false, dryRun = false;
+            bool selftest = false, dryRun = false, adbTest = false;
             foreach (string a in args)
             {
                 if (a == "--selftest") selftest = true;
                 if (a == "--dry-run") dryRun = true;
+                if (a == "--adb-test") adbTest = true;
             }
             if (selftest) { SelfTest(); return; }
+            if (adbTest) { AdbTest(); return; }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new InstallerForm(dryRun));
@@ -79,35 +81,21 @@ namespace AndroidTvInstaller
         {
             error = null;
             List<string> list = new List<string>();
-            try
+            string output;
+            int rc = RunAdb("devices", 20, out output);
+            if (rc == -1 && string.IsNullOrEmpty(output)) { error = "adb timeout"; return list; }
+            foreach (string raw in output.Split('\n'))
             {
-                ProcessStartInfo psi = new ProcessStartInfo(FindAdb(), "devices");
-                psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
-                psi.UseShellExecute = false; psi.CreateNoWindow = true;
-                psi.StandardOutputEncoding = Encoding.UTF8;
-                using (Process p = Process.Start(psi))
-                {
-                    StringBuilder output = new StringBuilder();
-                    DateTime deadline = DateTime.Now.AddSeconds(20);
-                    while (DateTime.Now < deadline)
-                    {
-                        string line = p.StandardOutput.ReadLine();
-                        if (line == null) break;
-                        output.AppendLine(line);
-                    }
-                    if (!p.HasExited) { try { p.Kill(); } catch { } }
-                    p.WaitForExit(3000);
-                    error = p.StandardError.ReadToEnd();
-                    foreach (string raw in output.ToString().Split('\n'))
-                    {
-                        string line = raw.Trim();
-                        if (line.Length == 0 || line.StartsWith("List of")) continue;
-                        string[] parts = line.Split('\t');
-                        if (parts.Length >= 2 && parts[1].Trim() == "device") list.Add(parts[0].Trim());
-                    }
-                }
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("List of")) continue;
+                string[] parts = line.Split('\t');
+                if (parts.Length >= 2 && parts[1].Trim() == "device") list.Add(parts[0].Trim());
             }
-            catch (Exception ex) { error = ex.Message; }
+            if (list.Count == 0 && !string.IsNullOrEmpty(output))
+            {
+                string low = output.ToLowerInvariant();
+                if (low.Contains("cannot") || low.Contains("error") || low.Contains("permission")) error = output;
+            }
             return list;
         }
 
@@ -151,6 +139,22 @@ namespace AndroidTvInstaller
                 }
             }
             catch (Exception ex) { output = ex.Message; return -1; }
+        }
+
+        static void AdbTest()
+        {
+            string log = Path.Combine(Path.GetTempPath(), "adb.log");
+            try { File.Delete(log); } catch { }
+            string o1; int rc1 = RunAdb("kill-server", 15, out o1);
+            try { File.Delete(log); } catch { }
+            string o2; int rc = RunAdb("start-server", 25, out o2);
+            string ads; RunAdb("devices", 20, out ads);
+            try { Console.OutputEncoding = Encoding.UTF8; } catch { }
+            Console.WriteLine("kill_rc=" + rc1);
+            Console.WriteLine("start_rc=" + rc);
+            Console.WriteLine("start_out=" + o2.Replace("\r", " ").Replace("\n", " | "));
+            Console.WriteLine("devices=" + ads.Replace("\r", " ").Replace("\n", " | "));
+            Environment.Exit(rc == 0 ? 0 : 1);
         }
 
         static void SelfTest()

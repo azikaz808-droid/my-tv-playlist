@@ -917,5 +917,9 @@ TEMP. В Python это делается один раз при импорте (`
 `%TEMP%\adb.log` (эксклюзивный хэндл) `adb start-server` с изолированным TEMP завершился `rc=0`,
 `* daemon started successfully`, `adb devices` — работает.
 
-**EXE.** Пересобран: 25 600 B, MD5 `26EBB772DE633524FAC013A0D82AC310`, `--selftest` ok (device 61231HFAG1GTNX).
+**Унификация.** `Program.Devices()` больше не запускает adb напрямую — он тоже идёт через `RunAdb("devices")`, поэтому изолированный TEMP/`ADB_TRACE` применяется ко всем вызовам adb из EXE (список устройств, рестарт, установка, pair).
+
+**Проверка кнопки (3.19).** Сквозной тест `AndroidTV_Installer.exe --adb-test` при эксклюзивно залоченном `%TEMP%\adb.log`: `kill_rc=0`, `start_rc=0`, `* daemon started successfully`, `adb devices` видит устройство; лог adb пишется в `<LOCALAPPDATA>\MyTVBox\adb-tmp\adb.log` (в песочнице — fallback `%TEMP%\MyTVBox\adb-tmp`). В это же время обычный `adb devices` с тем же залоченным файлом падает с `cannot open ... adb.log: Permission denied` — то есть фикс действительно обходит лок.
+
+**EXE.** 26 112 B, MD5 `D6F2387E271A4A76A7C2D61E3BA02996`, `--selftest` ok (device ap20116711945910e2a).
 
