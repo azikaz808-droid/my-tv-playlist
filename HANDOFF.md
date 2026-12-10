@@ -1031,22 +1031,42 @@ MD5 F4FBCBF16EA35660A741944B4F701106), установлен на Tanix.
 
 ## 33. Версия 3.25 — совместимый сплит-браузер, чистый спорт (10.12.2026)
 
-**Браузер теперь ставится на Android 11.** Пользователь заменил части в pks/: у нового набора
-minSdkVersion 29, ersionCode 523, split='config.armeabi_v7a' / 'config.ru' / 'config.hdpi'.
-Проверено на Tanix W2 (SDK 30): db install-multiple -r Browser_base/arch/ru/dpi → Success,
-пакет com.internet.tvbrowser появился; тестовый ACTION_VIEW открывает com.internet.tvbrowser/.MainActivity.
+**Браузер теперь ставится на Android 11.** Новые части в `apks/` имеют `minSdkVersion 29`
+(versionCode 523): `Browser_base.apk`, `Browser_arch.apk`, `Browser_ru.apk`, `Browser_dpi.apk`.
+Проверено на Tanix W2 (SDK 30): `adb install-multiple -r ...` → `Success`, пакет
+`com.internet.tvbrowser` появился; `ACTION_VIEW` открывает `com.internet.tvbrowser/.MainActivity`.
 
-**deploy_new_box.py:** из _install_browser_split убраны проверка SDK < 32 и ветка OLDER_SDK —
-сплит ставится одной командой install-multiple и на Tanix, и на Google TV.
+**deploy_new_box.py:** из `_install_browser_split` убраны проверка SDK < 32 и ветка `OLDER_SDK`.
 
-**Спорт-виджет:** из SportsEventCard полностью убрана строка лиги (и иконка) — остались только время,
-команды и счёт; заголовок maxLines=1 + TextOverflow.Ellipsis, по вертикали по центру.
+**Спорт-виджет:** строка лиги из карточки удалена — только время, команды и счёт.
 
-**Новости:** клик по-прежнему уходит строго в com.internet.tvbrowser с rticle.url; добавлен лог
-NewsWidget: browser url=... pkg=com.internet.tvbrowser. Проверено: кэш 
-ews_prefs.xml содержит
-реальные URL статей (https://meduza.io/news/2026/12/09/..., https://www.theguardian.com/media/...),
-а не главные страницы. Если пакета браузера нет — fallback ArticleActivity.
+**Новости:** клик уходит строго в `com.internet.tvbrowser` с URL статьи, лог
+`NewsWidget: browser url=... pkg=com.internet.tvbrowser`. Кэш `news_prefs.xml` содержит реальные
+URL статей, а не главные страницы. Без браузера — fallback `ArticleActivity`.
 
-**Сборка:** ersionCode = 88, ersionName = "3.25"; pks/app-3.25.apk (8 513 052 B,
-MD5 BC9A00255259AA50F85BC9C12B8CCEF5), установлен на Tanix, доступность включена.
+**Сборка:** versionCode 88, versionName 3.25, `apks/app-3.25.apk` (8 513 052 B,
+MD5 `BC9A00255259AA50F85BC9C12B8CCEF5`).
+
+## 34. Версия 3.26 — три виджета по умолчанию, лёгкий старт (10.12.2026)
+
+**1. Спорт.** Добавлен `contentPadding = PaddingValues(bottom = 16.dp)` у `LazyVerticalGrid`, чтобы
+нижний ряд не заезжал под док; карточка 54dp (было 46), шрифты 15sp (время, команды, счёт),
+колонка времени 50dp, зазоры сетки 7dp.
+
+**2. Дефолт новой установки — ровно три виджета: Витрина, Погода, YouTube.**
+`LauncherPrefs.widgets = listOf("channels", "weather", "youtube")`; первый запуск без сохранённых
+prefs (`widgetsRaw == null`) больше не собирает список из старых флагов `show_weather/show_crypto`,
+а возвращает эти же три. `stage_prefs` в `deploy_new_box.py` пишет
+`widgets = "channels|weather|youtube"` и глушит миграции (`widgets_v36_migrated`,
+`widgets_news_migrated`), иначе лаунчер при первом старте включил бы весь каталог.
+
+**3. Ступенчатая загрузка.** Погода — сразу; YouTube — +2 с; крипта/спорт — +4 с (только если
+включены); фильмы — +5 с; новости — кэш сразу, сеть +6 с. Все сетевые вызовы — в `Dispatchers.IO`.
+Стартовый фокус карусели теперь запрашивается один раз (раньше `requestFocus` повторялся 40 раз
+каждые 0.5 с и разворачивал ручное переключение назад).
+
+**Проверки на Tanix (чистая установка):** `Carousel: ids=[channels, weather, youtube]`;
+якоря переключаются `channels → weather → youtube`; крашей нет.
+
+**Сборка:** versionCode 89, versionName 3.26, `apks/app-3.26.apk` (8821102 B, MD5 `DDCEE0DB7A8939080ADF454B3558DCDA`).
+MD5 `DDCEE0DB7A8939080ADF454B3558DCDA`).

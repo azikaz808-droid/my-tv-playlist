@@ -1136,6 +1136,7 @@ def stage_prefs(d: Deploy, opacity: float) -> None:
     if d.dry_run:
         d.log(f"    order: {'|'.join(GOLDEN_ORDER)}")
         d.log(f"    extra: {'|'.join(GOLDEN_EXTRA)}")
+        d.log("    widgets: channels|weather|youtube (3 по умолчанию)")
         d.log("    theme: black | widget_opacity: %.2f | icon_opacity: 1.00" % opacity)
         return
     d.sh_soft(f"am force-stop {LAUNCHER}")
@@ -1153,6 +1154,11 @@ def stage_prefs(d: Deploy, opacity: float) -> None:
         "show_clock": ("boolean", "true"),
         "show_weather": ("boolean", "true"),
         "show_crypto": ("boolean", "true"),
+        # 3.26: на чистой установке включены только Витрина, Погода и YouTube.
+        # Флаги миграций глушим, иначе лаунчер при первом запуске сам добавит все виджеты.
+        "widgets": ("string", "channels|weather|youtube"),
+        "widgets_v36_migrated": ("boolean", "true"),
+        "widgets_news_migrated": ("boolean", "true"),
     }
     ui = _prefs_upsert(_read_launcher_prefs(d, "launcher_ui.xml"), ui_values)
 
